@@ -165,6 +165,7 @@ import {
   assertDriveSessionMatchesAccount,
   assertOrgDriveAuthorizationEligibility,
   buildBranchDriveDisconnectPayload,
+  buildBranchDriveFolderSyncUpdateIfNeeded,
   buildOrgDriveDisconnectPayload,
   clearDriveSession,
   downloadOriginalClosingExcelFromDrive,
@@ -179,7 +180,10 @@ import {
   selectBranchesForDriveDisconnect,
   uploadAndVerifyClosingExcelToDrive,
 } from '../services/driveService';
-import { clearUnifiedDriveFolderCache } from '../services/unifiedDriveService';
+import {
+  buildUnifiedMonthFolderMapKey,
+  clearUnifiedDriveFolderCache,
+} from '../services/unifiedDriveService';
 import {
   assertValidIsoCalendarDate,
   downloadXlsxBytes,
@@ -3459,7 +3463,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         revision: targetRevision,
       });
 
-      // 2. Upload to Unified Daily Drive Hierarchy (<Org Root>/الفروع/<Branch>/<YYYY>/<MM>/<DD>)
+      // 2. Upload to Unified Daily Drive Hierarchy:
+      //    <Org Root>/الفروع/<Branch - Code>/<YYYY>/<MM>/<DD>/<الإقفال الصباحي | الإقفال المسائي>
       //    and strictly verify metadata + binary + exceljs content
       const uploadResult = await uploadAndVerifyClosingExcelToDrive({
         token: session.accessToken,
@@ -3487,17 +3492,57 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       const nowIso = new Date().toISOString();
 
-      // 3. Cache verified month folder ref in Organization metadata if new/updated
-      const monthKey = `${branch.id}_${yearMonth}`;
-      const existingMonthRef = targetOrg.driveMonthFolderIds?.[monthKey];
+      // 3. Cache verified unified month folder ref under a dedicated namespace key (`unified_<branchId>_<YYYY-MM>`)
+      //    so pre-existing legacy `<branchId>_<YYYY-MM>` references are NEVER overwritten or deleted.
+      const unifiedMonthKey = buildUnifiedMonthFolderMapKey(branch.id, yearMonth);
+      const existingMonthRef = targetOrg.driveMonthFolderIds?.[unifiedMonthKey];
       if (!existingMonthRef || existingMonthRef.folderId !== uploadResult.monthFolder.folderId) {
         try {
           await updateDoc(doc(db, 'organizations', targetOrgId), {
-            [`driveMonthFolderIds.${monthKey}`]: uploadResult.monthFolder,
+            [`driveMonthFolderIds.${unifiedMonthKey}`]: uploadResult.monthFolder,
             updatedAt: nowIso,
           });
+          setCurrentOrg((prev) =>
+            prev && prev.id === targetOrgId
+              ? {
+                  ...prev,
+                  driveMonthFolderIds: {
+                    ...(prev.driveMonthFolderIds || {}),
+                    [unifiedMonthKey]: uploadResult.monthFolder,
+                  },
+                  updatedAt: nowIso,
+                }
+              : prev
+          );
         } catch (folderSyncErr) {
-          console.warn('Notice updating cached month folder ref:', folderSyncErr);
+          console.warn('Notice updating cached unified month folder ref:', folderSyncErr);
+        }
+      }
+
+      // 3b. Sync active branch's Drive folder reference to the verified unified V3 branch folder
+      //     (strict 3-key update matching `canOrgOwnerSyncBranchDriveFolder` in firestore.rules)
+      //     ONLY if the branch is active and any of the 3 fields actually changed.
+      const branchFolderSyncPayload = buildBranchDriveFolderSyncUpdateIfNeeded(
+        branch,
+        uploadResult.branchFolder
+      );
+      if (branchFolderSyncPayload) {
+        try {
+          await updateDoc(doc(db, 'branches', branch.id), branchFolderSyncPayload);
+          setBranches((prev) =>
+            prev.map((b) =>
+              b.id === branch.id && b.orgId === targetOrgId
+                ? { ...b, ...branchFolderSyncPayload }
+                : b
+            )
+          );
+          setCurrentBranch((prev) =>
+            prev && prev.id === branch.id && prev.orgId === targetOrgId
+              ? { ...prev, ...branchFolderSyncPayload }
+              : prev
+          );
+        } catch (branchFolderSyncErr) {
+          console.warn('Notice syncing branch unified Drive folder ref:', branchFolderSyncErr);
         }
       }
 

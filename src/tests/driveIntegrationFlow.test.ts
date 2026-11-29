@@ -484,6 +484,14 @@ async function runDriveIntegrationTests() {
       isActive: true,
       createdAt: '2026-11-01T08:00:00.000Z',
     };
+    const testOwnerActor = {
+      uid: testOrg.ownerId,
+      orgId: testOrg.id,
+      role: 'manager' as const,
+      isActive: true,
+      displayName: testOrg.ownerName,
+      email: testOrg.ownerEmail,
+    };
 
     const readyOrg: Organization = {
       ...testOrg,
@@ -557,6 +565,7 @@ async function runDriveIntegrationTests() {
       closing: closingV1,
       revision: 1,
       excelPayload: payloadV1,
+      actor: testOwnerActor,
     });
 
     assert.equal(uploadV1.revision, 1);
@@ -564,9 +573,17 @@ async function runDriveIntegrationTests() {
     assert.equal(uploadV1.orgFolder.folderName, `AL EQFAL - ${testOrg.name} - ${testOrg.id}`);
     assert.equal(uploadV1.branchFolder.folderName, `${testBranch.name} - ${testBranch.code}`);
     assert.equal(uploadV1.monthFolder.yearMonth, '2026-11');
+    assert.equal(uploadV1.monthFolder.folderName, '11');
     assert.equal(uploadV1.monthFolder.branchId, testBranch.id);
+    assert.equal(uploadV1.monthFolder.hierarchyVersion, 'unified_v3');
+    assert.equal(uploadV1.categoryFolderName, 'الإقفال الصباحي');
+    assert.ok(uploadV1.categoryFolderId);
+    assert.ok(uploadV1.dayFolderId);
     assert.ok(
-      mockDrive.items.get(uploadV1.monthFolder.folderId)?.parents.includes(uploadV1.branchFolder.folderId)
+      mockDrive.items.get(uploadV1.fileId)?.parents.includes(uploadV1.categoryFolderId!)
+    );
+    assert.ok(
+      mockDrive.items.get(uploadV1.categoryFolderId!)?.parents.includes(uploadV1.dayFolderId!)
     );
 
     console.log('4. Verifying Retry Idempotency (No Duplicate Drive Files Created)...');
@@ -577,14 +594,15 @@ async function runDriveIntegrationTests() {
       closing: closingV1,
       revision: 1,
       excelPayload: payloadV1,
+      actor: testOwnerActor,
     });
     assert.equal(retryV1.fileId, uploadV1.fileId);
     assert.equal(retryV1.updatedExisting, true);
 
-    const filesInMonthFolder = Array.from(mockDrive.items.values()).filter((it) =>
-      it.parents.includes(uploadV1.monthFolder.folderId)
+    const filesInCategoryFolder = Array.from(mockDrive.items.values()).filter((it) =>
+      it.parents.includes(uploadV1.categoryFolderId!)
     );
-    assert.equal(filesInMonthFolder.length, 1);
+    assert.equal(filesInCategoryFolder.length, 1);
 
     console.log('5. Verifying Mandatory Failure Gate: Corrupted Read-Back Blocks archived State...');
     mockDrive.setCorruptNextAltMedia(true);
@@ -597,6 +615,7 @@ async function runDriveIntegrationTests() {
           closing: closingV1,
           revision: 1,
           excelPayload: payloadV1,
+          actor: testOwnerActor,
         }),
       /SHA-256/
     );
@@ -608,6 +627,7 @@ async function runDriveIntegrationTests() {
       closing: closingV1,
       revision: 1,
       excelPayload: payloadV1,
+      actor: testOwnerActor,
     });
 
     console.log('6. Simulating Admin Correction (0.1 + 0.2 = 0.30) & Downloading Original v1 via alt=media...');
@@ -670,14 +690,15 @@ async function runDriveIntegrationTests() {
       revision: 2,
       excelPayload: payloadV2,
       forbiddenPreviousFileId: uploadV1.fileId,
+      actor: testOwnerActor,
     });
     assert.notEqual(uploadV2.fileId, uploadV1.fileId);
     assert.equal(uploadV2.revision, 2);
 
-    const finalFilesInMonth = Array.from(mockDrive.items.values()).filter((it) =>
-      it.parents.includes(uploadV1.monthFolder.folderId)
+    const finalFilesInCategory = Array.from(mockDrive.items.values()).filter((it) =>
+      it.parents.includes(uploadV1.categoryFolderId!)
     );
-    assert.equal(finalFilesInMonth.length, 2);
+    assert.equal(finalFilesInCategory.length, 2);
 
     // =========================================================================
     // NEW MULTI-ORG & OAUTH LIFECYCLE TESTS (Tests 8 - 12)
@@ -809,19 +830,46 @@ async function runDriveIntegrationTests() {
     assert.equal(getActiveDriveSession(org2.id)?.accessToken, TOKEN_ORG_2);
     assert.equal(getActiveDriveSession(), null);
 
+    const owner1Actor = {
+      uid: org1.ownerId,
+      orgId: org1.id,
+      role: 'manager' as const,
+      isActive: true,
+      displayName: org1.ownerName,
+      email: org1.ownerEmail,
+    };
+    const owner2Actor = {
+      uid: org2.ownerId,
+      orgId: org2.id,
+      role: 'manager' as const,
+      isActive: true,
+      displayName: org2.ownerName,
+      email: org2.ownerEmail,
+    };
+
     const provOrg1 = await provisionOrganizationDriveHierarchy({
       token: sessionOrg1.accessToken,
       org: org1,
       branches: [branchOrg1],
       yearMonth: '2026-11',
+      actor: owner1Actor,
     });
     const provOrg2 = await provisionOrganizationDriveHierarchy({
       token: sessionOrg2.accessToken,
       org: org2,
       branches: [branchOrg2],
       yearMonth: '2026-11',
+      actor: owner2Actor,
     });
     assert.notEqual(provOrg1.orgFolder.folderId, provOrg2.orgFolder.folderId);
+    assert.equal(provOrg1.branchesContainerFolder.folderName, 'الفروع');
+    assert.equal(provOrg2.branchesContainerFolder.folderName, 'الفروع');
+    assert.ok(
+      provOrg1.branchResults[0].branchFolder.parents?.includes(provOrg1.branchesContainerFolder.folderId)
+    );
+    assert.ok(
+      provOrg2.branchResults[0].branchFolder.parents?.includes(provOrg2.branchesContainerFolder.folderId)
+    );
     assert.equal(mockDrive.items.get(provOrg1.orgFolder.folderId)?.ownerSub, 'google_sub_org_01');
     assert.equal(mockDrive.items.get(provOrg2.orgFolder.folderId)?.ownerSub, 'google_sub_org_02');
 
@@ -847,6 +895,7 @@ async function runDriveIntegrationTests() {
       closing: closingOrg2,
       revision: 1,
       excelPayload: payloadOrg2,
+      actor: owner2Actor,
     });
     assert.equal(mockDrive.items.get(uploadOrg2.fileId)?.ownerSub, 'google_sub_org_02');
 
@@ -873,6 +922,7 @@ async function runDriveIntegrationTests() {
           org: org1,
           branches: [branchOrg2],
           yearMonth: '2026-11',
+          actor: owner1Actor,
         }),
       /رفض عزل المؤسسات/
     );
@@ -895,6 +945,7 @@ async function runDriveIntegrationTests() {
           closing: closingOrg2,
           revision: 1,
           excelPayload: payloadOrg2,
+          actor: owner1Actor,
         }),
       /رفض عزل المؤسسات/
     );

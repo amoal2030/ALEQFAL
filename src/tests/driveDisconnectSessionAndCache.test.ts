@@ -21,11 +21,13 @@ import assert from 'node:assert/strict';
 import type { Branch, Organization } from '../types';
 import {
   buildBranchDriveDisconnectPayload,
+  buildBranchDriveFolderSyncUpdateIfNeeded,
   buildOrgDriveDisconnectPayload,
   clearDriveSession,
   executeOrgDriveDisconnect,
   getActiveDriveSession,
   isBranchActiveForDriveLink,
+  requestDriveAuthorization,
   selectBranchesForDriveDisconnect,
 } from '../services/driveService';
 import {
@@ -140,6 +142,68 @@ async function seedUnifiedFolderCacheForOrgs(): Promise<void> {
     });
   } finally {
     globalThis.fetch = originalFetch;
+  }
+}
+
+async function seedDriveSessionViaMockGis(params: {
+  org: Organization;
+  token: string;
+  sub: string;
+  expiresIn: number;
+}): Promise<void> {
+  const prevWindow = (globalThis as any).window;
+  const prevFetch = globalThis.fetch;
+  const prevClientId = process.env.VITE_GOOGLE_DRIVE_CLIENT_ID;
+  process.env.VITE_GOOGLE_DRIVE_CLIENT_ID = 'test-cache-lifecycle-client-id.apps.googleusercontent.com';
+  (globalThis as any).window = {
+    google: {
+      accounts: {
+        oauth2: {
+          initTokenClient: (cfg: any) => ({
+            requestAccessToken: () => {
+              cfg.callback({
+                access_token: params.token,
+                expires_in: params.expiresIn,
+              });
+            },
+          }),
+        },
+      },
+    },
+  };
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    const url = typeof input === 'string' ? input : input.toString();
+    if (url.includes('/userinfo')) {
+      return new Response(
+        JSON.stringify({
+          sub: params.sub,
+          email: params.org.ownerEmail,
+          email_verified: true,
+          name: params.org.ownerName,
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    return new Response(JSON.stringify({ error: { message: 'Unexpected URL' } }), { status: 404 });
+  }) as typeof fetch;
+  try {
+    await requestDriveAuthorization({
+      orgId: params.org.id,
+      googleUid: params.sub,
+      email: params.org.ownerEmail,
+    });
+  } finally {
+    globalThis.fetch = prevFetch;
+    if (prevWindow === undefined) {
+      delete (globalThis as any).window;
+    } else {
+      (globalThis as any).window = prevWindow;
+    }
+    if (prevClientId === undefined) {
+      delete process.env.VITE_GOOGLE_DRIVE_CLIENT_ID;
+    } else {
+      process.env.VITE_GOOGLE_DRIVE_CLIENT_ID = prevClientId;
+    }
   }
 }
 
@@ -404,6 +468,136 @@ async function main() {
           `Workers & Payroll collection '${coll}' must remain absent (default-deny) in firestore.rules`
         );
       }
+    }
+  );
+
+  await runCase(
+    'Cache coordination: clearDriveSession(orgA) clears ONLY orgA folder cache & session while preserving orgB; clearDriveSession() clears ALL (logout/switch)',
+    async () => {
+      clearDriveSession();
+      await seedUnifiedFolderCacheForOrgs();
+      assert.equal(getUnifiedDriveFolderCacheSize(ORG_A.id), 1);
+      assert.equal(getUnifiedDriveFolderCacheSize(ORG_B.id), 1);
+
+      // Scoped clear (e.g. single-org 401 or account mismatch)
+      clearDriveSession(ORG_A.id);
+      assert.equal(getUnifiedDriveFolderCacheSize(ORG_A.id), 0);
+      assert.equal(
+        getUnifiedDriveFolderCacheSize(ORG_B.id),
+        1,
+        'Clearing ORG_A session must NOT clear ORG_B folder cache'
+      );
+
+      // Full clear (e.g. logout / full switch)
+      clearDriveSession();
+      assert.equal(getUnifiedDriveFolderCacheSize(ORG_B.id), 0);
+      assert.equal(getUnifiedDriveFolderCacheSize(), 0);
+    }
+  );
+
+  await runCase(
+    'Cache coordination: passive session expiration in getActiveDriveSession(orgA) clears orgA folder cache without touching orgB',
+    async () => {
+      clearDriveSession();
+      await seedUnifiedFolderCacheForOrgs();
+      assert.equal(getUnifiedDriveFolderCacheSize(ORG_A.id), 1);
+      assert.equal(getUnifiedDriveFolderCacheSize(ORG_B.id), 1);
+
+      // Seed an already-expired session for ORG_A by advancing Date.now()
+      const origNow = Date.now;
+      try {
+        const fakeStart = 1_700_000_000_000;
+        Date.now = () => fakeStart;
+        // Seed live sessions via GIS mock helper already in file
+        await seedDriveSessionViaMockGis({
+          org: ORG_A,
+          token: 'tok_exp_live_a',
+          sub: 'sub_owner_a',
+          expiresIn: 300,
+        });
+        await seedDriveSessionViaMockGis({
+          org: ORG_B,
+          token: 'tok_exp_live_b',
+          sub: 'sub_owner_b',
+          expiresIn: 3600,
+        });
+        assert.ok(getActiveDriveSession(ORG_A.id));
+        assert.ok(getActiveDriveSession(ORG_B.id));
+
+        // Advance past ORG_A expiry (300 - 120 = 180s) but before ORG_B expiry
+        Date.now = () => fakeStart + 250_000;
+        assert.equal(getActiveDriveSession(ORG_A.id), null);
+        assert.equal(
+          getUnifiedDriveFolderCacheSize(ORG_A.id),
+          0,
+          'Expired ORG_A session must clear ORG_A unified folder cache'
+        );
+        assert.ok(getActiveDriveSession(ORG_B.id), 'ORG_B session must remain active');
+        assert.equal(
+          getUnifiedDriveFolderCacheSize(ORG_B.id),
+          1,
+          'ORG_B unified folder cache must remain intact'
+        );
+      } finally {
+        Date.now = origNow;
+      }
+    }
+  );
+
+  await runCase(
+    'Branch Drive sync helper: returns exact 3-key update for active outdated branch, null when already synced or inactive/suspended',
+    () => {
+      const legacyBranch: Branch = {
+        id: 'br_sync_1',
+        orgId: ORG_A.id,
+        name: 'فرع الرياض',
+        code: 'RYD1',
+        isActive: true,
+        lifecycleStatus: 'active',
+        driveFolderId: 'fld_legacy_direct_branch',
+        driveFolderName: 'فرع الرياض - RYD1',
+        driveFolderLink: 'https://drive.google.com/drive/folders/fld_legacy_direct_branch',
+        createdAt: '2026-01-01T00:00:00.000Z',
+      };
+      const verifiedV3 = {
+        folderId: 'fld_v3_unified_branch',
+        folderName: 'فرع الرياض - RYD1',
+        webViewLink: 'https://drive.google.com/drive/folders/fld_v3_unified_branch',
+      };
+
+      const update = buildBranchDriveFolderSyncUpdateIfNeeded(legacyBranch, verifiedV3);
+      assert.ok(update, 'Active branch with legacy folder ID must receive V3 sync payload');
+      assert.deepEqual(Object.keys(update!).sort(), [
+        'driveFolderId',
+        'driveFolderLink',
+        'driveFolderName',
+      ]);
+      assert.equal(update!.driveFolderId, 'fld_v3_unified_branch');
+      assert.equal(update!.driveFolderName, 'فرع الرياض - RYD1');
+      assert.equal(
+        update!.driveFolderLink,
+        'https://drive.google.com/drive/folders/fld_v3_unified_branch'
+      );
+
+      // Already synced -> returns null (zero redundant Firestore writes)
+      const syncedBranch: Branch = { ...legacyBranch, ...update! };
+      assert.equal(buildBranchDriveFolderSyncUpdateIfNeeded(syncedBranch, verifiedV3), null);
+
+      // Suspended / inactive / purged branch -> returns null (never writes to inactive branch)
+      assert.equal(
+        buildBranchDriveFolderSyncUpdateIfNeeded(
+          { ...legacyBranch, isActive: false, lifecycleStatus: 'suspended' },
+          verifiedV3
+        ),
+        null
+      );
+      assert.equal(
+        buildBranchDriveFolderSyncUpdateIfNeeded(
+          { ...legacyBranch, isActive: true, lifecycleStatus: 'purged_from_db' },
+          verifiedV3
+        ),
+        null
+      );
     }
   );
 

@@ -20,6 +20,8 @@ export interface DriveMonthFolderRef {
   branchId: string;
   yearMonth: string;
   updatedAt: string;
+  /** Optional namespace tag distinguishing unified `<YYYY>/<MM>` refs from legacy `<YYYY-MM>` refs */
+  hierarchyVersion?: 'legacy_v1' | 'unified_v3';
 }
 
 export type DriveHealthStatus = 'untested' | 'verified' | 'failed' | 'disconnected';

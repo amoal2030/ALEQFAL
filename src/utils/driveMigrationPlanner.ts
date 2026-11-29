@@ -31,6 +31,7 @@ import {
   buildUnifiedOrgFolderName,
   ensureOrgImportantDocsFolder,
   ensureUnifiedDailyFolderPath,
+  getUnifiedOperationFolderName,
   moveUnifiedDriveFile,
   parseUnifiedDocumentDate,
 } from '../services/unifiedDriveService';
@@ -53,7 +54,8 @@ function buildTargetPathPreview(params: {
   try {
     const parsed = parseUnifiedDocumentDate(params.record.documentDate);
     const branchFolderName = buildUnifiedBranchFolderName(params.branch);
-    return `${orgRootName} / ${UNIFIED_BRANCHES_FOLDER_NAME} / ${branchFolderName} / ${parsed.year} / ${parsed.month} / ${parsed.day}`;
+    const categoryName = getUnifiedOperationFolderName(params.record.documentType);
+    return `${orgRootName} / ${UNIFIED_BRANCHES_FOLDER_NAME} / ${branchFolderName} / ${parsed.year} / ${parsed.month} / ${parsed.day} / ${categoryName}`;
   } catch {
     return null;
   }
@@ -194,7 +196,7 @@ export function buildLegacyDriveMigrationPlan(params: {
       continue;
     }
 
-    // Check if already inside the exact unified destination folder
+    // Check if already inside the exact unified destination folder (7th-level operation category folder)
     const currentParentFolder = file.parents[0] ? folderById.get(file.parents[0]) : undefined;
     const isAlreadyInUnifiedFolder =
       Boolean(currentParentFolder) &&
@@ -202,10 +204,11 @@ export function buildLegacyDriveMigrationPlan(params: {
         currentParentFolder!.appProperties.role === 'org_important_docs' &&
         currentParentFolder!.appProperties.orgId === org.id) ||
         (rec.documentType !== 'org_important_document' &&
-          currentParentFolder!.appProperties.role === 'day_folder' &&
+          currentParentFolder!.appProperties.role === 'operation_category_folder' &&
           currentParentFolder!.appProperties.orgId === org.id &&
           currentParentFolder!.appProperties.branchId === rec.branchId &&
-          currentParentFolder!.appProperties.date === rec.documentDate));
+          currentParentFolder!.appProperties.date === rec.documentDate &&
+          currentParentFolder!.appProperties.documentType === rec.documentType));
 
     if (isAlreadyInUnifiedFolder) {
       items.push({
@@ -377,8 +380,9 @@ export async function executeMigrationPlanItem(params: {
         org: params.org,
         branch,
         date: rec.documentDate,
+        documentType: rec.documentType,
       });
-      targetFolderId = resolved.dayFolder.folderId;
+      targetFolderId = resolved.targetFolder.folderId;
     }
 
     await moveUnifiedDriveFile({

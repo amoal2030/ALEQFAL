@@ -38,8 +38,15 @@ import {
   DriveTokenSession,
   OrgDriveProvisionResult,
 } from '../../services/driveService';
-import type { DriveMigrationPlan, LegacyPlatformRecordRef } from '../../types/unifiedDrive';
-import { listOrganizationDriveInventory } from '../../services/unifiedDriveService';
+import {
+  UNIFIED_OPERATION_FOLDER_NAMES,
+  type DriveMigrationPlan,
+  type LegacyPlatformRecordRef,
+} from '../../types/unifiedDrive';
+import {
+  buildUnifiedMonthFolderMapKey,
+  listOrganizationDriveInventory,
+} from '../../services/unifiedDriveService';
 import { buildLegacyDriveMigrationPlan } from '../../utils/driveMigrationPlanner';
 
 export const SettingsView: React.FC = () => {
@@ -106,6 +113,9 @@ export const SettingsView: React.FC = () => {
     if (!result.orgFolder?.folderId || !result.orgFolder?.verifiedViaGet) {
       throw new Error('لم يكتمل التحقق الفعلي من مجلد المؤسسة في Google Drive عبر files.get.');
     }
+    if (!result.branchesContainerFolder?.folderId || !result.branchesContainerFolder?.verifiedViaGet) {
+      throw new Error('لم يكتمل التحقق الفعلي من مجلد حاوية «الفروع» في Google Drive عبر files.get.');
+    }
     if (result.branchResults.length !== expectedBranchCount) {
       throw new Error(
         `لم تكتمل مزامنة جميع الفروع: تم التحقق من (${result.branchResults.length}) من أصل (${expectedBranchCount}) فرع.`
@@ -113,15 +123,10 @@ export const SettingsView: React.FC = () => {
     }
     for (const br of result.branchResults) {
       if (!br.branchFolder?.folderId || !br.branchFolder?.verifiedViaGet) {
-        throw new Error(`تعذر التحقق الفعلي من مجلد الفرع "${br.branchName}" في Google Drive.`);
-      }
-      if (!br.monthFolder?.folderId) {
-        throw new Error(
-          `تعذر التحقق الفعلي من مجلد الشهر "${currentYearMonth}" للفرع "${br.branchName}" في Google Drive.`
-        );
+        throw new Error(`تعذر التحقق الفعلي من مجلد الفرع "${br.branchName}" داخل «الفروع» في Google Drive.`);
       }
     }
-    const expectedTotal = 1 + expectedBranchCount * 2;
+    const expectedTotal = 2 + expectedBranchCount;
     if (result.verifiedCount !== expectedTotal) {
       throw new Error(
         `عدد المجلدات المتحقق منها (${result.verifiedCount}) لا يطابق العدد المطلوب (${expectedTotal}).`
@@ -242,7 +247,15 @@ export const SettingsView: React.FC = () => {
         token: session.accessToken,
         org: targetOrg,
         branches: orgBranches,
-        yearMonth: currentYearMonth,
+        actor: {
+          uid: currentUser!.uid,
+          orgId: targetOrgId,
+          role: userProfile!.role,
+          isActive: userProfile!.isActive,
+          displayName: userProfile!.displayName,
+          email: session.email,
+          googleUid: session.sub,
+        },
       });
 
       assertCompleteProvisionResult(provisionResult, orgBranches.length);
@@ -273,12 +286,11 @@ export const SettingsView: React.FC = () => {
           folderName: r.branchFolder.folderName,
           webViewLink: r.branchFolder.webViewLink,
         })),
-        monthFolderMap: provisionResult.monthFolderMap,
       });
 
       if (activeOrgIdRef.current === targetOrgId) {
         setDriveSuccess(
-          `تم التحقق الفعلي من حساب (${session.email}) ومجلد المؤسسة "${provisionResult.orgFolder.folderName}" وتهيئة (${provisionResult.branchResults.length}) فرع لشهر ${currentYearMonth}، واجتياز اختبار الكتابة والقراءة بنجاح (${writeReadResult.cleanupMessage}).`
+          `تم التحقق الفعلي من حساب (${session.email}) ومجلد المؤسسة "${provisionResult.orgFolder.folderName}" وحاوية «الفروع» مع تهيئة (${provisionResult.branchResults.length}) فرع وفق الهيكل الموحّد، واجتياز اختبار الكتابة والقراءة بنجاح (${writeReadResult.cleanupMessage}).`
         );
       }
     } catch (err: any) {
@@ -368,7 +380,15 @@ export const SettingsView: React.FC = () => {
         token: session.accessToken,
         org: targetOrg,
         branches: orgBranches,
-        yearMonth: currentYearMonth,
+        actor: {
+          uid: currentUser!.uid,
+          orgId: targetOrgId,
+          role: userProfile!.role,
+          isActive: userProfile!.isActive,
+          displayName: userProfile!.displayName,
+          email: session.email,
+          googleUid: session.sub,
+        },
       });
 
       // Never treat Firestore write alone as proof; ensure every folder passed Drive verification first
@@ -398,12 +418,11 @@ export const SettingsView: React.FC = () => {
           folderName: r.branchFolder.folderName,
           webViewLink: r.branchFolder.webViewLink,
         })),
-        monthFolderMap: provisionResult.monthFolderMap,
       });
 
       if (activeOrgIdRef.current === targetOrgId) {
         setDriveSuccess(
-          `تم التحقق الفعلي من مجلد المؤسسة وتحديث مجلدات (${provisionResult.branchResults.length}) فرع لشهر ${currentYearMonth}، واجتياز اختبار الكتابة والقراءة في حساب (${session.email}) بنجاح (${writeReadResult.cleanupMessage}).`
+          `تم التحقق الفعلي من مجلد المؤسسة وحاوية «الفروع» ومزامنة (${provisionResult.branchResults.length}) فرع وفق الهيكل الموحّد، واجتياز اختبار الكتابة والقراءة في حساب (${session.email}) بنجاح (${writeReadResult.cleanupMessage}).`
         );
       }
     } catch (err: any) {
@@ -583,7 +602,15 @@ export const SettingsView: React.FC = () => {
         token: session.accessToken,
         org: targetOrg,
         branches: orgBranches,
-        yearMonth: currentYearMonth,
+        actor: {
+          uid: currentUser!.uid,
+          orgId: targetOrgId,
+          role: userProfile!.role,
+          isActive: userProfile!.isActive,
+          displayName: userProfile!.displayName,
+          email: session.email,
+          googleUid: session.sub,
+        },
       });
 
       assertCompleteProvisionResult(provisionResult, orgBranches.length);
@@ -611,12 +638,11 @@ export const SettingsView: React.FC = () => {
           folderName: r.branchFolder.folderName,
           webViewLink: r.branchFolder.webViewLink,
         })),
-        monthFolderMap: provisionResult.monthFolderMap,
       });
 
       if (activeOrgIdRef.current === targetOrgId) {
         setDriveSuccess(
-          `نجح فحص جاهزية Google Drive (كتابة وقراءة فعلية ومطابقة المحتوى) لحساب (${session.email}). ${writeReadResult.cleanupMessage}`
+          `نجح فحص جاهزية Google Drive (التحقق من الهيكل الموحّد واختبار الكتابة والقراءة ومطابقة المحتوى) لحساب (${session.email}). ${writeReadResult.cleanupMessage}`
         );
       }
     } catch (err: any) {
@@ -1103,16 +1129,22 @@ export const SettingsView: React.FC = () => {
                         <div className="flex items-center gap-1.5 font-bold text-[#0B1B32] dark:text-slate-200 text-[11px]">
                           <FolderTree className="w-3.5 h-3.5 text-[#1764FF] dark:text-[#6CA2FF]" />
                           <span>
-                            {tr('مجلدات الفروع وشهر', 'Branch Folders & Month', 'برانچ فولڈرز اور مہینہ')}{' '}
-                            {currentYearMonth}:
+                            {tr(
+                              'مجلدات الفروع داخل حاوية «الفروع»:',
+                              'Branch Folders inside «الفروع»:',
+                              '«الفروع» کے اندر برانچ فولڈرز:'
+                            )}
                           </span>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {branches.map((branch) => {
-                            const monthKey = `${branch.id}_${currentYearMonth}`;
-                            const monthRef = currentOrg.driveMonthFolderIds?.[monthKey];
-                            const targetFolderId = monthRef?.folderId || branch.driveFolderId;
-                            const targetLink = monthRef?.webViewLink || branch.driveFolderLink;
+                            const unifiedMonthKey = buildUnifiedMonthFolderMapKey(
+                              branch.id,
+                              currentYearMonth
+                            );
+                            const unifiedMonthRef = currentOrg.driveMonthFolderIds?.[unifiedMonthKey];
+                            const targetFolderId = branch.driveFolderId || unifiedMonthRef?.folderId;
+                            const targetLink = branch.driveFolderLink || unifiedMonthRef?.webViewLink;
                             return (
                               <div
                                 key={branch.id}
@@ -1120,17 +1152,21 @@ export const SettingsView: React.FC = () => {
                               >
                                 <div className="min-w-0">
                                   <div className="font-bold text-[#0B1B32] dark:text-slate-200 truncate">
-                                    {branch.name} ({branch.code})
+                                    {branch.name} - {branch.code}
                                   </div>
                                   <div className="text-[10px] text-slate-400 truncate">
                                     {branch.driveFolderId
-                                      ? monthRef?.folderId
+                                      ? unifiedMonthRef?.folderId
                                         ? tr(
-                                            `مجلد الفرع + ${currentYearMonth} جاهزان`,
-                                            `Branch + ${currentYearMonth} ready`,
-                                            `برانچ + ${currentYearMonth} تیار`
+                                            `مجلد الفرع الموحّد جاهز • أرشيف ${currentYearMonth} نشط`,
+                                            `Unified branch folder ready • ${currentYearMonth} active`,
+                                            `متحد برانچ فولڈر تیار • ${currentYearMonth} فعال`
                                           )
-                                        : tr('مجلد الفرع مربوط', 'Branch folder linked', 'برانچ فولڈر منسلک')
+                                        : tr(
+                                            'مجلد الفرع مربوط داخل «الفروع»',
+                                            'Branch folder linked under «الفروع»',
+                                            'برانچ فولڈر «الفروع» کے اندر منسلک ہے'
+                                          )
                                       : tr('بانتظار مزامنة مجلد الفرع', 'Pending folder sync', 'فولڈر ہم آہنگی زیر التواء')}
                                   </div>
                                 </div>
@@ -1160,25 +1196,39 @@ export const SettingsView: React.FC = () => {
                     <div className="pt-2 border-t border-[#DCE6FA] dark:border-[#1F3B66] space-y-2">
                       <div className="font-bold text-[#0B1B32] dark:text-slate-200 text-[11px]">
                         {tr(
-                          'الهيكل الموحّد المعتمد لجميع الأقسام:',
-                          'Approved Unified Folder Hierarchy:',
-                          'تمام سیکشنز کے لیے منظور شدہ متحد ڈھانچہ:'
+                          'الهيكل المؤسسي الموحّد المعتمد للأرشيف:',
+                          'Approved Unified Organization Archive Hierarchy:',
+                          'آرکائیو کے لیے منظور شدہ متحد ڈھانچہ:'
                         )}
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                        <div className="p-2.5 rounded-lg bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66]">
+                        <div className="p-2.5 rounded-lg bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] space-y-1.5">
                           <div className="font-bold text-[#1764FF] dark:text-[#6CA2FF]">
-                            {tr('ملفات الفروع اليومية (مباشرة داخل اليوم):', 'Daily Branch Files (Directly in Day):', 'روزانہ برانچ فائلیں:')}
+                            {tr(
+                              'أرشيف الفروع اليومي المصنّف حسب نوع العملية:',
+                              'Daily Branch Archive Grouped by Operation Category:',
+                              'آپریشن کی قسم کے مطابق روزانہ برانچ آرکائیو:'
+                            )}
                           </div>
-                          <div className="text-slate-600 dark:text-slate-300 mt-0.5 font-mono text-[10px]">
-                            الفروع / {'<الفرع>'} / YYYY / MM / DD
+                          <div className="text-slate-600 dark:text-slate-300 font-mono text-[10px] leading-relaxed">
+                            الفروع / {'<اسم الفرع - كود الفرع>'} / YYYY / MM / DD / {'<نوع العملية>'}
+                          </div>
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                            {Object.values(UNIFIED_OPERATION_FOLDER_NAMES).join(' • ')}
+                          </div>
+                          <div className="text-[10px] text-slate-400 dark:text-slate-500 leading-relaxed">
+                            {tr(
+                              'تُنشأ مجلدات السنوات والأشهر والأيام والعمليات تلقائياً عند الحاجة فقط (دون مجلدات فارغة)، مع بقاء الأرشيف السابق قابلاً للوصول عبر معرفاته الثابتة.',
+                              'Year, month, day, and operation folders are created lazily on demand (no empty folders); legacy files remain accessible by their immutable Drive file IDs.',
+                              'سال، مہینہ، دن اور آپریشن فولڈرز صرف ضرورت پڑنے پر خودکار بنتے ہیں، اور پرانی فائلیں محفوظ رہتی ہیں۔'
+                            )}
                           </div>
                         </div>
-                        <div className="p-2.5 rounded-lg bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66]">
+                        <div className="p-2.5 rounded-lg bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] space-y-1.5">
                           <div className="font-bold text-[#048264] dark:text-[#08C99B]">
                             {tr('مستندات المؤسسة العامة:', 'Organization General Documents:', 'ادارے کی اہم دستاویزات:')}
                           </div>
-                          <div className="text-slate-600 dark:text-slate-300 mt-0.5 font-mono text-[10px]">
+                          <div className="text-slate-600 dark:text-slate-300 font-mono text-[10px]">
                             مستندات المؤسسة المهمة
                           </div>
                         </div>
@@ -1248,7 +1298,7 @@ export const SettingsView: React.FC = () => {
                     <span>
                       {syncLoading
                         ? tr('جاري مزامنة المجلدات والفحص...', 'Syncing Folders & Testing...', 'فولڈرز ہم آہنگ ہو رہے ہیں...')
-                        : tr('مزامنة مجلدات الفروع والشهر الحالي', 'Sync Branch & Monthly Folders', 'برانچ اور ماہانہ فولڈرز ہم آہنگ کریں')}
+                        : tr('مزامنة مجلدات الفروع (الهيكل الموحّد)', 'Sync Unified Branch Folders', 'متحد برانچ فولڈرز ہم آہنگ کریں')}
                     </span>
                   </button>
 
@@ -1339,9 +1389,9 @@ export const SettingsView: React.FC = () => {
                       </code>{' '}
                       فقط، ويتحقق من هوية المالك، ثم ينشئ مجلد المؤسسة{' '}
                       <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#122543] font-mono text-[#1764FF] dark:text-[#6CA2FF]">
-                        AL EQFAL - {currentOrg?.name}
+                        AL EQFAL - {currentOrg?.name} - {currentOrg?.id}
                       </code>{' '}
-                      ومجلدات الفروع داخل Google Drive الخاص بالمالك.
+                      وحاوية «الفروع» ومجلدات الفروع داخل Google Drive الخاص بالمالك وفق الهيكل الموحّد.
                     </>
                   ) : language === 'en' ? (
                     <>
@@ -1355,9 +1405,9 @@ export const SettingsView: React.FC = () => {
                       </code>{' '}
                       scope, verifies owner identity, and creates{' '}
                       <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#122543] font-mono text-[#1764FF] dark:text-[#6CA2FF]">
-                        AL EQFAL - {currentOrg?.name}
+                        AL EQFAL - {currentOrg?.name} - {currentOrg?.id}
                       </code>{' '}
-                      along with branch subfolders inside the owner&apos;s Google Drive.
+                      with the «الفروع» container and unified branch folders inside the owner&apos;s Google Drive.
                     </>
                   ) : (
                     <>
@@ -1371,9 +1421,9 @@ export const SettingsView: React.FC = () => {
                       </code>{' '}
                       کی اجازت طلب کرے گا اور مالک کے Google Drive میں{' '}
                       <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#122543] font-mono text-[#1764FF] dark:text-[#6CA2FF]">
-                        AL EQFAL - {currentOrg?.name}
+                        AL EQFAL - {currentOrg?.name} - {currentOrg?.id}
                       </code>{' '}
-                      اور برانچ فولڈرز بنائے گا۔
+                      اور «الفروع» کے اندر برانچ فولڈرز بنائے گا۔
                     </>
                   )}
                 </p>

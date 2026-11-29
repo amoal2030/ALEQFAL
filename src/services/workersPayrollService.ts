@@ -980,8 +980,8 @@ export async function adminCorrectApprovedPayrollItem(params: {
 
 /**
  * Unified Google Drive integration for Worker Advance & Withdrawal proof attachments.
- * Saves directly inside `<Org Root> / الفروع / <Branch> / <YYYY> / <MM> / <DD>`
- * with NO per-type subfolder, enforcing organization owner Drive access & retry idempotency.
+ * Saves inside `<Org Root> / الفروع / <Branch - Code> / <YYYY> / <MM> / <DD> / سلف وسحبيات العمال`,
+ * enforcing organization owner Drive access & retry idempotency.
  */
 export async function uploadWorkerAdvanceProofToDrive(params: {
   token: string;
@@ -1019,8 +1019,8 @@ export async function uploadWorkerAdvanceProofToDrive(params: {
 
 /**
  * Unified Google Drive integration for Payroll Payment proof attachments.
- * Saves directly inside `<Org Root> / الفروع / <Branch> / <YYYY> / <MM> / <DD>`
- * with NO per-type subfolder, enforcing organization owner Drive access & retry idempotency.
+ * Saves inside `<Org Root> / الفروع / <Branch - Code> / <YYYY> / <MM> / <DD> / دفعات الرواتب`,
+ * enforcing organization owner Drive access & retry idempotency.
  */
 export async function uploadPayrollPaymentProofToDrive(params: {
   token: string;

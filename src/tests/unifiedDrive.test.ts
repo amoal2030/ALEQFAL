@@ -19,6 +19,7 @@ import { AddressInfo } from 'node:net';
 import type { Branch, ClosingArchiveRecord, Organization, ShiftClosing, UserProfile } from '../types';
 import {
   UNIFIED_BRANCHES_FOLDER_NAME,
+  UNIFIED_OPERATION_FOLDER_NAMES,
   UNIFIED_ORG_IMPORTANT_DOCS_FOLDER_NAME,
   UnifiedDriveActorContext,
   UnifiedDriveError,
@@ -501,10 +502,11 @@ async function runUnifiedDriveTests() {
     assert.equal(folderCountAfterConcurrent, 6); // Org + الفروع + Branch + 2026 + 11 + 24
 
     // -----------------------------------------------------------------------
-    // 2. Upload All 5 Daily Document Types Directly Inside Day Folder (Zero Type Subfolders)
+    // 2. Upload All 5 Daily Document Types Into Their Dedicated Operation Category Subfolders
+    //    + Verify Lazy Creation (Zero Empty Category Subfolders)
     //    + Org Important Document Inside مستندات المؤسسة المهمة
     // -----------------------------------------------------------------------
-    console.log('2. Testing All 5 Daily Document Types Directly Inside Day Folder + Org Important Docs...');
+    console.log('2. Testing All 5 Daily Document Types Routed to Category Folders + Lazy Creation + Org Important Docs...');
     const morningUpload = await uploadUnifiedDriveFile({
       token: TOKEN_ORG_A,
       actor: ownerA,
@@ -517,6 +519,15 @@ async function runUnifiedDriveTests() {
       mimeType: 'application/pdf',
       bytes: new Uint8Array(Buffer.from('MORNING-CLOSING-DATA')),
     });
+
+    // Lazy creation check: after uploading ONLY closing_morning, ONLY 'الإقفال الصباحي' exists inside Day folder!
+    const subfoldersAfterMorningOnly = Array.from(mock.items.values()).filter(
+      (i) =>
+        i.mimeType === 'application/vnd.google-apps.folder' &&
+        i.parents.includes(path1.dayFolder.folderId)
+    );
+    assert.equal(subfoldersAfterMorningOnly.length, 1, 'Must lazily create ONLY the needed category folder');
+    assert.equal(subfoldersAfterMorningOnly[0].name, UNIFIED_OPERATION_FOLDER_NAMES.closing_morning);
 
     const eveningUpload = await uploadUnifiedDriveFile({
       token: TOKEN_ORG_A,
@@ -568,17 +579,31 @@ async function runUnifiedDriveTests() {
       bytes: new Uint8Array(Buffer.from('PAYROLL-PAYMENT-PDF')),
     });
 
-    // ALL 5 daily files MUST sit DIRECTLY inside dayFolder with ZERO per-type subfolders
-    for (const u of [morningUpload, eveningUpload, purchaseUpload, advanceUpload, payrollUpload]) {
-      assert.equal(u.record.parentFolderId, path1.dayFolder.folderId);
-      assert.ok(mock.items.get(u.record.fileId)?.parents.includes(path1.dayFolder.folderId));
+    // Verify each of the 5 daily uploads landed in its exact Arabic operation category folder inside dayFolder
+    const expectedRouting: Array<[typeof morningUpload, string, string]> = [
+      [morningUpload, UNIFIED_OPERATION_FOLDER_NAMES.closing_morning, 'closing_morning'],
+      [eveningUpload, UNIFIED_OPERATION_FOLDER_NAMES.closing_evening, 'closing_evening'],
+      [purchaseUpload, UNIFIED_OPERATION_FOLDER_NAMES.purchase, 'purchase'],
+      [advanceUpload, UNIFIED_OPERATION_FOLDER_NAMES.worker_advance, 'worker_advance'],
+      [payrollUpload, UNIFIED_OPERATION_FOLDER_NAMES.payroll_payment, 'payroll_payment'],
+    ];
+    for (const [uploadRes, expectedFolderName, expectedDocType] of expectedRouting) {
+      const parentFolder = mock.items.get(uploadRes.record.parentFolderId);
+      assert.ok(parentFolder, `Parent category folder must exist for ${expectedDocType}`);
+      assert.equal(parentFolder!.name, expectedFolderName);
+      assert.equal(parentFolder!.appProperties.role, 'operation_category_folder');
+      assert.equal(parentFolder!.appProperties.documentType, expectedDocType);
+      assert.equal(parentFolder!.appProperties.orgId, orgA.id);
+      assert.equal(parentFolder!.appProperties.branchId, branchA1.id);
+      assert.ok(parentFolder!.parents.includes(path1.dayFolder.folderId));
+      assert.ok(mock.items.get(uploadRes.record.fileId)?.parents.includes(parentFolder!.id));
     }
     const subfoldersInsideDay = Array.from(mock.items.values()).filter(
       (i) =>
         i.mimeType === 'application/vnd.google-apps.folder' &&
         i.parents.includes(path1.dayFolder.folderId)
     );
-    assert.equal(subfoldersInsideDay.length, 0, 'Must NOT create per-type subfolders inside Day folder');
+    assert.equal(subfoldersInsideDay.length, 5, 'Exactly 5 category folders created after all 5 operation types');
 
     // Organization Important Document at <Org Root> / مستندات المؤسسة المهمة
     const orgDocUpload = await uploadUnifiedDriveFile({
@@ -720,6 +745,7 @@ async function runUnifiedDriveTests() {
       revision: 1,
       excelPayload: legacyExcel,
       folderStrategy: 'legacy_month',
+      actor: ownerA,
     });
 
     // Access legacy file via unified service by canonical fileId
@@ -997,8 +1023,9 @@ async function runUnifiedDriveTests() {
     // 13. Retry Idempotency Without Duplicate Files
     // -----------------------------------------------------------------------
     console.log('13. Testing Retry Idempotency (Sequential & Concurrent Retries Never Duplicate)...');
-    const filesInDayBeforeRetry = Array.from(mock.items.values()).filter(
-      (i) => !i.trashed && i.parents.includes(path1.dayFolder.folderId)
+    const morningCategoryFolderId = morningUpload.record.parentFolderId;
+    const filesInCategoryBeforeRetry = Array.from(mock.items.values()).filter(
+      (i) => !i.trashed && i.parents.includes(morningCategoryFolderId)
     ).length;
 
     const retryRes1 = await uploadUnifiedDriveFile({
@@ -1016,10 +1043,10 @@ async function runUnifiedDriveTests() {
     assert.equal(retryRes1.record.fileId, morningUpload.record.fileId);
     assert.equal(retryRes1.reusedExisting, true);
 
-    const filesInDayAfterRetry = Array.from(mock.items.values()).filter(
-      (i) => !i.trashed && i.parents.includes(path1.dayFolder.folderId)
+    const filesInCategoryAfterRetry = Array.from(mock.items.values()).filter(
+      (i) => !i.trashed && i.parents.includes(morningCategoryFolderId)
     ).length;
-    assert.equal(filesInDayAfterRetry, filesInDayBeforeRetry);
+    assert.equal(filesInCategoryAfterRetry, filesInCategoryBeforeRetry);
 
     // -----------------------------------------------------------------------
     // 14. Cross-Organization Isolation (Even With Known fileId)
@@ -1099,7 +1126,18 @@ async function runUnifiedDriveTests() {
       actor: ownerA,
     });
     assert.equal(unifiedClosingUpload.dayFolderId, path1.dayFolder.folderId);
-    assert.ok(mock.items.get(unifiedClosingUpload.fileId)?.parents.includes(path1.dayFolder.folderId));
+    assert.equal(unifiedClosingUpload.categoryFolderName, UNIFIED_OPERATION_FOLDER_NAMES.closing_evening);
+    assert.ok(unifiedClosingUpload.categoryFolderId);
+    assert.ok(
+      mock.items
+        .get(unifiedClosingUpload.fileId)
+        ?.parents.includes(unifiedClosingUpload.categoryFolderId!)
+    );
+    assert.ok(
+      mock.items
+        .get(unifiedClosingUpload.categoryFolderId!)
+        ?.parents.includes(path1.dayFolder.folderId)
+    );
 
     // -----------------------------------------------------------------------
     // 16. Legacy Inventory & Resumable Migration Planner (Non-Destructive)

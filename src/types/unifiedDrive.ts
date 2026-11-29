@@ -11,11 +11,16 @@
  * Approved Unified Folder Hierarchy (All Organizations):
  *   <Organization Root Folder>
  *     ├── الفروع
- *     │     └── <Branch Folder>
+ *     │     └── <Branch Name - Branch Code>
  *     │           └── <YYYY>
  *     │                 └── <MM>
  *     │                       └── <DD>
- *     │                             └── [All daily files directly here — NO per-type subfolders]
+ *     │                             ├── الإقفال الصباحي
+ *     │                             ├── الإقفال المسائي
+ *     │                             ├── مشتريات اليوم
+ *     │                             ├── سلف وسحبيات العمال
+ *     │                             └── دفعات الرواتب
+ *     │                             (Operation folders are created lazily on demand — never pre-created empty)
  *     └── مستندات المؤسسة المهمة
  *           └── [General organization-level documents]
  */
@@ -24,7 +29,15 @@ import type { UserRole } from './index';
 
 export const UNIFIED_BRANCHES_FOLDER_NAME = 'الفروع';
 export const UNIFIED_ORG_IMPORTANT_DOCS_FOLDER_NAME = 'مستندات المؤسسة المهمة';
-export const UNIFIED_DRIVE_SCHEMA_VERSION = '2';
+export const UNIFIED_DRIVE_SCHEMA_VERSION = '3';
+
+export const UNIFIED_OPERATION_FOLDER_NAMES = {
+  closing_morning: 'الإقفال الصباحي',
+  closing_evening: 'الإقفال المسائي',
+  purchase: 'مشتريات اليوم',
+  worker_advance: 'سلف وسحبيات العمال',
+  payroll_payment: 'دفعات الرواتب',
+} as const;
 
 export type UnifiedDriveDocumentType =
   | 'closing_morning'
@@ -53,6 +66,7 @@ export type UnifiedDriveFolderRole =
   | 'year_folder'
   | 'month_folder'
   | 'day_folder'
+  | 'operation_category_folder'
   | 'org_important_docs';
 
 export type UnifiedDriveErrorCode =
@@ -117,14 +131,31 @@ export interface UnifiedDriveDailyPathResolution {
   month: string; // MM
   day: string; // DD
   yearMonth: string; // YYYY-MM
+  documentType?: UnifiedDriveDailyDocumentType;
   orgFolder: UnifiedDriveFolderNode;
   branchesContainerFolder: UnifiedDriveFolderNode;
   branchFolder: UnifiedDriveFolderNode;
   yearFolder: UnifiedDriveFolderNode;
   monthFolder: UnifiedDriveFolderNode;
   dayFolder: UnifiedDriveFolderNode;
+  /** Lazily created operation category folder inside `<DD>` when `documentType` is provided */
+  categoryFolder?: UnifiedDriveFolderNode;
+  /** Effective upload destination (`categoryFolder` when `documentType` is provided, else `dayFolder`) */
+  targetFolder: UnifiedDriveFolderNode;
   /** Human-readable unified folder path for logs & UI */
   displayPath: string;
+}
+
+export interface UnifiedOrgBaseHierarchyResolution {
+  orgId: string;
+  orgFolder: UnifiedDriveFolderNode;
+  branchesContainerFolder: UnifiedDriveFolderNode;
+  branchFolders: Array<{
+    branchId: string;
+    branchName: string;
+    branchFolder: UnifiedDriveFolderNode;
+  }>;
+  verifiedCount: number;
 }
 
 export interface UnifiedDriveImportantDocsResolution {

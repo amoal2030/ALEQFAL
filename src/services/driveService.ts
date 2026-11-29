@@ -31,7 +31,12 @@ import {
   verifyOriginalArchivedExcelFromDrive,
 } from './excelReportService';
 import type { UnifiedDriveActorContext } from '../types/unifiedDrive';
-import { ensureUnifiedDailyFolderPath } from './unifiedDriveService';
+import {
+  assertUnifiedDriveAccess,
+  clearUnifiedDriveFolderCache,
+  ensureUnifiedDailyFolderPath,
+  ensureUnifiedOrganizationBaseHierarchy,
+} from './unifiedDriveService';
 
 export interface DriveTokenSession {
   orgId: string;
@@ -58,12 +63,15 @@ export interface BranchDriveProvisionResult {
   branchId: string;
   branchName: string;
   branchFolder: DriveFolderRef;
-  monthFolder: DriveMonthFolderRef;
+  /** Retained as optional for backward compatibility; unified provisioning no longer pre-creates legacy YYYY-MM folders */
+  monthFolder?: DriveMonthFolderRef;
 }
 
 export interface OrgDriveProvisionResult {
   orgFolder: DriveFolderRef;
+  branchesContainerFolder: DriveFolderRef;
   branchResults: BranchDriveProvisionResult[];
+  /** Read-only copy of existing org.driveMonthFolderIds (legacy entries preserved untouched) */
   monthFolderMap: Record<string, DriveMonthFolderRef>;
   verifiedCount: number;
 }
@@ -500,24 +508,28 @@ export const getActiveDriveSession = (orgId?: string | null): DriveTokenSession 
   const session = activeSessionsByOrg.get(orgId);
   if (!session) return null;
   if (session.orgId !== orgId || !session.accessToken || !session.verified) {
-    activeSessionsByOrg.delete(orgId);
+    clearDriveSession(orgId);
     return null;
   }
   if (Date.now() >= session.expiresAt) {
-    activeSessionsByOrg.delete(orgId);
+    clearDriveSession(orgId);
     return null;
   }
   return session;
 };
 
 /**
- * Clears in-memory Drive session for a specific organization, or all organizations when omitted.
+ * Clears in-memory Drive session AND unified folder cache for a specific organization,
+ * or all organizations when omitted.
  */
 export const clearDriveSession = (orgId?: string | null): void => {
-  if (orgId && orgId.trim()) {
-    activeSessionsByOrg.delete(orgId);
+  const normalizedOrgId = orgId && orgId.trim() ? orgId.trim() : undefined;
+  if (normalizedOrgId) {
+    activeSessionsByOrg.delete(normalizedOrgId);
+    clearUnifiedDriveFolderCache(normalizedOrgId);
   } else {
     activeSessionsByOrg.clear();
+    clearUnifiedDriveFolderCache();
   }
 };
 
@@ -584,6 +596,49 @@ export const buildBranchDriveDisconnectPayload = <TDeleteSentinel>(
   driveFolderName: createDeleteField(),
   driveFolderLink: createDeleteField(),
 });
+
+/**
+ * Builds the strict 3-field branch Drive folder sync update payload matching
+ * `canOrgOwnerSyncBranchDriveFolder` in `firestore.rules`, ONLY when:
+ * - The branch is active (`isBranchActiveForDriveLink(branch)`), AND
+ * - `verifiedBranchFolder` carries a valid `folderId`, AND
+ * - At least one of `driveFolderId`, `driveFolderName`, `driveFolderLink` differs from the branch doc.
+ *
+ * Returns `null` when the branch is inactive/suspended or already synced (no redundant write).
+ */
+export const buildBranchDriveFolderSyncUpdateIfNeeded = (
+  branch: Pick<
+    Branch,
+    'isActive' | 'lifecycleStatus' | 'driveFolderId' | 'driveFolderName' | 'driveFolderLink'
+  >,
+  verifiedBranchFolder?: Pick<DriveFolderRef, 'folderId' | 'folderName' | 'webViewLink'> | null
+): {
+  driveFolderId: string;
+  driveFolderName: string;
+  driveFolderLink: string;
+} | null => {
+  if (!isBranchActiveForDriveLink(branch)) return null;
+  const folderId = verifiedBranchFolder?.folderId?.trim();
+  if (!folderId) return null;
+  const folderName = (verifiedBranchFolder?.folderName || '').trim();
+  const folderLink =
+    (verifiedBranchFolder?.webViewLink || '').trim() ||
+    `https://drive.google.com/drive/folders/${folderId}`;
+
+  if (
+    branch.driveFolderId === folderId &&
+    (branch.driveFolderName || '') === folderName &&
+    (branch.driveFolderLink || '') === folderLink
+  ) {
+    return null;
+  }
+
+  return {
+    driveFolderId: folderId,
+    driveFolderName: folderName,
+    driveFolderLink: folderLink,
+  };
+};
 
 /**
  * Executes the Google Drive disconnect commit sequence safely:
@@ -1114,24 +1169,38 @@ export async function ensureDriveFolder(params: {
 }
 
 /**
- * Provisions and strictly verifies the full organization hierarchy in the owner's Google Drive:
- *   My Drive (created without parents field; matched via name, mimeType, trashed=false, and appProperties)
+ * Provisions and strictly verifies the approved Unified base hierarchy in the owner's Google Drive:
+ *   My Drive (created without parents field; matched via appProperties / ID / exact name)
  *     └── AL EQFAL - [Organization Name] - [OrgID]
- *           └── [Branch Name] - [Branch Code]
- *                 └── [YYYY-MM]
+ *           └── الفروع
+ *                 └── [Branch Name] - [Branch Code]
+ *
+ * Guarantees:
+ * - Does NOT create legacy direct branch folders under `<Org Root>`.
+ * - Does NOT create legacy `<YYYY-MM>` folders.
+ * - Does NOT pre-create empty year/month/day/operation category folders (created lazily on actual archive/upload).
+ * - Preserves any pre-existing legacy Drive folders and `org.driveMonthFolderIds` entries untouched.
  */
 export async function provisionOrganizationDriveHierarchy(params: {
   token: string;
   org: Organization;
   branches: Branch[];
+  /** Accepted for backward signature compatibility only; ignored by unified base provisioning */
   yearMonth?: string;
+  actor: UnifiedDriveActorContext;
 }): Promise<OrgDriveProvisionResult> {
-  const { token, org, branches } = params;
-  const targetYearMonth = params.yearMonth || new Date().toISOString().slice(0, 7);
+  const { token, org, branches, actor } = params;
 
   if (!org?.id) {
     throw new Error('بيانات المؤسسة غير مكتملة لتهيئة مجلدات Google Drive.');
   }
+
+  assertUnifiedDriveAccess({
+    actor,
+    org,
+    operation: 'provision_org_drive_hierarchy',
+  });
+
   for (const b of branches) {
     if (b.orgId !== org.id) {
       throw new Error(
@@ -1139,85 +1208,57 @@ export async function provisionOrganizationDriveHierarchy(params: {
       );
     }
   }
-  if (!/^\d{4}-\d{2}$/.test(targetYearMonth)) {
-    throw new Error('صيغة الشهر غير صحيحة. يجب أن تكون بصيغة YYYY-MM (مثل 2026-11).');
-  }
 
-  // 1. Organization Folder (placed in My Drive automatically by omitting parents; never uses 'root')
-  const orgFolderName = `AL EQFAL - ${org.name.trim()} - ${org.id}`;
-  const orgFolder = await ensureDriveFolder({
+  const base = await ensureUnifiedOrganizationBaseHierarchy({
     token,
-    folderName: orgFolderName,
-    folderRoleLabel: 'مجلد المؤسسة',
-    existingFolderId: org.driveFolderId || undefined,
-    appProperties: {
-      systemId: 'al_eqfal',
-      role: 'org_root',
-      orgId: org.id,
-    },
+    actor,
+    org,
+    branches,
+    bypassCache: true,
   });
 
-  // 2. Branch Folders & Target Month Folders (strict concrete parentId checks)
-  const branchResults: BranchDriveProvisionResult[] = [];
+  const orgFolder: DriveFolderRef = {
+    folderId: base.orgFolder.folderId,
+    folderName: base.orgFolder.folderName,
+    webViewLink: base.orgFolder.webViewLink,
+    parents: base.orgFolder.parents,
+    reused: base.orgFolder.reused,
+    verifiedViaGet: base.orgFolder.verifiedViaGet,
+  };
+
+  const branchesContainerFolder: DriveFolderRef = {
+    folderId: base.branchesContainerFolder.folderId,
+    folderName: base.branchesContainerFolder.folderName,
+    webViewLink: base.branchesContainerFolder.webViewLink,
+    parents: base.branchesContainerFolder.parents,
+    reused: base.branchesContainerFolder.reused,
+    verifiedViaGet: base.branchesContainerFolder.verifiedViaGet,
+  };
+
+  const branchResults: BranchDriveProvisionResult[] = base.branchFolders.map((bf) => ({
+    branchId: bf.branchId,
+    branchName: bf.branchName,
+    branchFolder: {
+      folderId: bf.branchFolder.folderId,
+      folderName: bf.branchFolder.folderName,
+      webViewLink: bf.branchFolder.webViewLink,
+      parents: bf.branchFolder.parents,
+      reused: bf.branchFolder.reused,
+      verifiedViaGet: bf.branchFolder.verifiedViaGet,
+    },
+  }));
+
+  // Preserve existing map entries untouched (never delete legacy refs, never add legacy YYYY-MM refs)
   const monthFolderMap: Record<string, DriveMonthFolderRef> = {
     ...(org.driveMonthFolderIds || {}),
   };
 
-  for (const branch of branches) {
-    const branchFolderName = `${branch.name.trim()} - ${branch.code.trim()}`;
-    const branchFolder = await ensureDriveFolder({
-      token,
-      folderName: branchFolderName,
-      folderRoleLabel: `مجلد الفرع (${branch.name.trim()})`,
-      parentId: orgFolder.folderId,
-      existingFolderId: branch.driveFolderId || undefined,
-      appProperties: {
-        systemId: 'al_eqfal',
-        role: 'branch_folder',
-        orgId: org.id,
-        branchId: branch.id,
-      },
-    });
-
-    const monthKey = `${branch.id}_${targetYearMonth}`;
-    const existingMonthRef = monthFolderMap[monthKey];
-    const monthFolderRef = await ensureDriveFolder({
-      token,
-      folderName: targetYearMonth,
-      folderRoleLabel: `مجلد الشهر (${targetYearMonth}) للفرع (${branch.name.trim()})`,
-      parentId: branchFolder.folderId,
-      existingFolderId: existingMonthRef?.folderId || undefined,
-      appProperties: {
-        systemId: 'al_eqfal',
-        role: 'month_folder',
-        orgId: org.id,
-        branchId: branch.id,
-        yearMonth: targetYearMonth,
-      },
-    });
-
-    const monthEntry: DriveMonthFolderRef = {
-      folderId: monthFolderRef.folderId,
-      folderName: monthFolderRef.folderName,
-      webViewLink: monthFolderRef.webViewLink,
-      branchId: branch.id,
-      yearMonth: targetYearMonth,
-      updatedAt: new Date().toISOString(),
-    };
-
-    monthFolderMap[monthKey] = monthEntry;
-
-    branchResults.push({
-      branchId: branch.id,
-      branchName: branch.name,
-      branchFolder,
-      monthFolder: monthEntry,
-    });
-  }
-
   // Final strict completeness check before returning
   if (!orgFolder.folderId || !orgFolder.verifiedViaGet) {
-    throw new Error(`تعذر إتمام التحقق الفعلي من مجلد المؤسسة "${orgFolderName}".`);
+    throw new Error(`تعذر إتمام التحقق الفعلي من مجلد المؤسسة "${orgFolder.folderName}".`);
+  }
+  if (!branchesContainerFolder.folderId || !branchesContainerFolder.verifiedViaGet) {
+    throw new Error('تعذر إتمام التحقق الفعلي من مجلد حاوية «الفروع» في Google Drive.');
   }
   if (branchResults.length !== branches.length) {
     throw new Error(
@@ -1228,21 +1269,21 @@ export async function provisionOrganizationDriveHierarchy(params: {
     if (!br.branchFolder.folderId || !br.branchFolder.verifiedViaGet) {
       throw new Error(`تعذر التحقق الفعلي من مجلد الفرع "${br.branchName}".`);
     }
-    if (!br.monthFolder.folderId) {
-      throw new Error(`تعذر التحقق الفعلي من مجلد الشهر "${targetYearMonth}" للفرع "${br.branchName}".`);
-    }
   }
 
   return {
     orgFolder,
+    branchesContainerFolder,
     branchResults,
     monthFolderMap,
-    verifiedCount: 1 + branchResults.length * 2,
+    verifiedCount: 2 + branchResults.length,
   };
 }
 
 /**
- * Ensures a specific month folder (YYYY-MM) exists under a specific branch folder on demand
+ * @deprecated Legacy v1 helper (`<Org Root>/<Branch>/<YYYY-MM>`).
+ * Retained strictly for backward-compatibility verification tests only.
+ * New production flows MUST use `ensureUnifiedOrganizationBaseHierarchy` / `ensureUnifiedDailyFolderPath`.
  */
 export async function ensureBranchMonthDriveFolder(params: {
   token: string;
@@ -1723,6 +1764,8 @@ export interface ClosingExcelDriveUploadResult {
   orgFolder: DriveFolderRef;
   branchFolder: DriveFolderRef;
   dayFolderId?: string;
+  categoryFolderId?: string;
+  categoryFolderName?: string;
   unifiedDisplayPath?: string;
   payloadHash: string;
   revision: number;
@@ -1817,8 +1860,8 @@ async function listMatchingClosingExcelFiles(params: {
 }
 
 /**
- * Uploads an approved closing's .xlsx workbook to Google Drive under
- *   AL EQFAL - {org.name} - {org.id} / {branch.name} - {branch.code} / {YYYY-MM}
+ * Uploads an approved closing's .xlsx workbook to Google Drive under the approved Unified Hierarchy:
+ *   AL EQFAL - {org.name} - {org.id} / الفروع / {branch.name} - {branch.code} / {YYYY} / {MM} / {DD} / {الإقفال الصباحي | الإقفال المسائي}
  * Prevents duplicates per (closingId, revision) via appProperties search + PATCH on retry,
  * strictly enforces new Drive file ID when re-archiving after admin correction,
  * and reads the file back via files.get + files.get?alt=media + exceljs verification
@@ -1832,8 +1875,8 @@ export async function uploadAndVerifyClosingExcelToDrive(params: {
   revision: number;
   excelPayload: GeneratedClosingExcel;
   forbiddenPreviousFileId?: string;
-  folderStrategy?: 'legacy_month' | 'unified_daily';
-  actor?: UnifiedDriveActorContext;
+  folderStrategy?: 'unified_daily' | 'legacy_month';
+  actor: UnifiedDriveActorContext;
 }): Promise<ClosingExcelDriveUploadResult> {
   const {
     token,
@@ -1843,7 +1886,7 @@ export async function uploadAndVerifyClosingExcelToDrive(params: {
     revision,
     excelPayload,
     forbiddenPreviousFileId,
-    folderStrategy = 'legacy_month',
+    folderStrategy = 'unified_daily',
     actor,
   } = params;
 
@@ -1865,31 +1908,36 @@ export async function uploadAndVerifyClosingExcelToDrive(params: {
     throw new Error('رقم إصدار الأرشفة غير صالح.');
   }
 
+  assertUnifiedDriveAccess({
+    actor,
+    org,
+    branch,
+    recordOrgId: closing.orgId,
+    operation: 'upload_closing_excel',
+  });
+
+  const documentType = closing.period === 'morning' ? 'closing_morning' : 'closing_evening';
+
   // 1. Resolve target folder hierarchy:
-  //    - 'unified_daily': <Org Root> / الفروع / <Branch> / <YYYY> / <MM> / <DD> (direct inside Day folder)
-  //    - 'legacy_month':  <Org Root> / <Branch> / <YYYY-MM> (backward-compatible default)
+  //    - 'unified_daily' (default): <Org Root> / الفروع / <Branch - Code> / <YYYY> / <MM> / <DD> / <الإقفال الصباحي | الإقفال المسائي>
+  //    - 'legacy_month' (explicit legacy test compat only): <Org Root> / <Branch - Code> / <YYYY-MM>
   let orgFolder: DriveFolderRef;
   let branchFolder: DriveFolderRef;
   let monthFolder: DriveMonthFolderRef;
   let targetParentFolderId: string;
   let dayFolderId: string | undefined;
+  let categoryFolderId: string | undefined;
+  let categoryFolderName: string | undefined;
   let unifiedDisplayPath: string | undefined;
 
   if (folderStrategy === 'unified_daily') {
-    const effectiveActor: UnifiedDriveActorContext = actor || {
-      uid: org.ownerId,
-      orgId: org.id,
-      role: 'manager',
-      isActive: true,
-      displayName: org.ownerName,
-      email: org.ownerEmail,
-    };
     const unified = await ensureUnifiedDailyFolderPath({
       token,
-      actor: effectiveActor,
+      actor,
       org,
       branch,
       date: closing.date,
+      documentType,
     });
     orgFolder = {
       folderId: unified.orgFolder.folderId,
@@ -1914,9 +1962,12 @@ export async function uploadAndVerifyClosingExcelToDrive(params: {
       branchId: branch.id,
       yearMonth: unified.yearMonth,
       updatedAt: new Date().toISOString(),
+      hierarchyVersion: 'unified_v3',
     };
-    targetParentFolderId = unified.dayFolder.folderId;
+    targetParentFolderId = unified.targetFolder.folderId;
     dayFolderId = unified.dayFolder.folderId;
+    categoryFolderId = unified.categoryFolder?.folderId;
+    categoryFolderName = unified.categoryFolder?.folderName;
     unifiedDisplayPath = unified.displayPath;
   } else {
     const legacy = await ensureBranchMonthDriveFolder({
@@ -1932,7 +1983,6 @@ export async function uploadAndVerifyClosingExcelToDrive(params: {
   }
 
   // 2. Search inside target folder for existing file matching (closingId, revision) to prevent duplicates on retry
-  const documentType = closing.period === 'morning' ? 'closing_morning' : 'closing_evening';
   const searchAppProperties: Record<string, string> = {
     systemId: 'al_eqfal',
     role: 'closing_excel',
@@ -2035,7 +2085,7 @@ export async function uploadAndVerifyClosingExcelToDrive(params: {
       folderName: excelPayload.fileName,
       operation: 'create',
       folderId: targetFileIdToPatch,
-      parentId: monthFolder.folderId,
+      parentId: targetParentFolderId,
       orgId: org.id,
     });
   }
@@ -2091,7 +2141,7 @@ export async function uploadAndVerifyClosingExcelToDrive(params: {
         folderName: excelPayload.fileName,
         operation: 'get',
         folderId: fileId,
-        parentId: monthFolder.folderId,
+        parentId: targetParentFolderId,
         orgId: org.id,
       });
     }
@@ -2105,7 +2155,7 @@ export async function uploadAndVerifyClosingExcelToDrive(params: {
         folderName: excelPayload.fileName,
         operation: 'get',
         folderId: fileId,
-        parentId: monthFolder.folderId,
+        parentId: targetParentFolderId,
         orgId: org.id,
       });
     }
@@ -2122,7 +2172,7 @@ export async function uploadAndVerifyClosingExcelToDrive(params: {
       folderName: excelPayload.fileName,
       operation: 'get',
       folderId: fileId,
-      parentId: monthFolder.folderId,
+      parentId: targetParentFolderId,
       orgId: org.id,
     });
   }
@@ -2212,6 +2262,8 @@ export async function uploadAndVerifyClosingExcelToDrive(params: {
     orgFolder,
     branchFolder,
     ...(dayFolderId ? { dayFolderId } : {}),
+    ...(categoryFolderId ? { categoryFolderId } : {}),
+    ...(categoryFolderName ? { categoryFolderName } : {}),
     ...(unifiedDisplayPath ? { unifiedDisplayPath } : {}),
     payloadHash: excelPayload.payloadHash,
     revision,

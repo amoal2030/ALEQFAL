@@ -30,7 +30,10 @@ import {
   savePurchaseInvoice,
 } from '../../services/purchaseService';
 import { getActiveDriveSession } from '../../services/driveService';
-import { uploadUnifiedDriveFile } from '../../services/unifiedDriveService';
+import {
+  PurchaseDriveAttachmentCacheEntry,
+  resolvePurchaseAttachmentsForDriveSubmit,
+} from '../../services/unifiedDriveService';
 import {
   AlertCircle,
   Building2,
@@ -229,6 +232,10 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
   const [showValidationErrors, setShowValidationErrors] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const submittingLockRef = useRef<boolean>(false);
+  const draftPurchaseIdRef = useRef<string | null>(null);
+  const uploadedAttachmentCacheRef = useRef<Map<string, PurchaseDriveAttachmentCacheEntry>>(
+    new Map()
+  );
   const [formError, setFormError] = useState<string | null>(null);
   const [savedBanner, setSavedBanner] = useState<SavedSessionBanner | null>(null);
 
@@ -243,6 +250,12 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
       }
     };
   }, []);
+
+  // Reset draft purchase ID & cached attachment Drive refs whenever active org changes
+  useEffect(() => {
+    draftPurchaseIdRef.current = null;
+    uploadedAttachmentCacheRef.current.clear();
+  }, [currentOrg?.id]);
 
   const loadSuppliersAndRecent = useCallback(async () => {
     if (!userProfile || !currentOrg?.id || !canEnterPurchases) return;
@@ -469,6 +482,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
   };
 
   const handleRemoveAttachment = (localId: string) => {
+    uploadedAttachmentCacheRef.current.delete(localId);
     setAttachments((prev) => {
       const target = prev.find((a) => a.localId === localId);
       if (target?.previewUrl) {
@@ -480,6 +494,8 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
   };
 
   const resetForm = (keepBanner = false) => {
+    draftPurchaseIdRef.current = null;
+    uploadedAttachmentCacheRef.current.clear();
     setSelectedSupplierId('');
     setSupplierSearch('');
     setDate(getTodayIsoDate());
@@ -569,12 +585,15 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
     setIsSubmitting(true);
 
     try {
-      const preparedPurchaseId = `pur_${Date.now().toString(36)}_${Math.random()
-        .toString(36)
-        .slice(2, 10)}`;
+      if (!draftPurchaseIdRef.current) {
+        draftPurchaseIdRef.current = `pur_${Date.now().toString(36)}_${Math.random()
+          .toString(36)
+          .slice(2, 10)}`;
+      }
+      const preparedPurchaseId = draftPurchaseIdRef.current;
 
       // Organization Owner ONLY: when an active RAM Drive session exists, upload invoice
-      // attachment files directly to the unified daily folder (<Org>/الفروع/<Branch>/<YYYY>/<MM>/<DD>).
+      // attachment files to the unified category folder (<Org>/الفروع/<Branch - Code>/<YYYY>/<MM>/<DD>/مشتريات اليوم).
       // Branch Managers & Supervisors NEVER link personal Google accounts or access Drive directly.
       const isOrgOwnerWithDrive = Boolean(
         userProfile.role === 'manager' &&
@@ -585,44 +604,23 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
         ? getActiveDriveSession(currentOrg.id)
         : null;
 
-      const resolvedAttachments = [];
-      for (const att of attachments) {
-        if (activeDriveSession && att.file) {
-          const bytes = new Uint8Array(await att.file.arrayBuffer());
-          const uploaded = await uploadUnifiedDriveFile({
-            token: activeDriveSession.accessToken,
-            actor: {
-              uid: userProfile.uid,
-              orgId: currentOrg.id,
-              role: userProfile.role,
-              isActive: userProfile.isActive,
-              displayName: userProfile.displayName,
-              email: userProfile.email,
-            },
-            org: currentOrg,
-            branch: effectiveBranch,
-            documentType: 'purchase',
-            documentDate: date,
-            recordId: preparedPurchaseId,
-            fileName: att.fileName,
-            mimeType: att.mimeType,
-            bytes,
-          });
-          resolvedAttachments.push({
-            fileName: att.fileName,
-            fileSize: att.fileSize,
-            mimeType: att.mimeType,
-            driveFileId: uploaded.record.fileId,
-            driveWebViewLink: uploaded.record.webViewLink,
-          });
-        } else {
-          resolvedAttachments.push({
-            fileName: att.fileName,
-            fileSize: att.fileSize,
-            mimeType: att.mimeType,
-          });
-        }
-      }
+      const resolvedAttachments = await resolvePurchaseAttachmentsForDriveSubmit({
+        attachments,
+        uploadedCache: uploadedAttachmentCacheRef.current,
+        purchaseId: preparedPurchaseId,
+        org: currentOrg,
+        branch: effectiveBranch,
+        documentDate: date,
+        activeDriveSession,
+        actor: {
+          uid: userProfile.uid,
+          orgId: currentOrg.id,
+          role: userProfile.role,
+          isActive: userProfile.isActive,
+          displayName: userProfile.displayName,
+          email: userProfile.email,
+        },
+      });
 
       const result = await savePurchaseInvoice({
         purchaseId: preparedPurchaseId,

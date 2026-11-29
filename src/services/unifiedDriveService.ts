@@ -18,7 +18,13 @@
  *      from direct Drive account access).
  *    - Having a `fileId` or Google Drive link is NEVER treated as sufficient authorization.
  * 3. Approved Unified Folder Hierarchy (idempotent discovery + reuse, zero duplicates):
- *      <Org Root> / الفروع / <Branch Name - Code> / <YYYY> / <MM> / <DD> / [All daily files directly here]
+ *      <Org Root> / الفروع / <Branch Name - Code> / <YYYY> / <MM> / <DD> / <Operation Category>
+ *        - closing_morning  → الإقفال الصباحي
+ *        - closing_evening  → الإقفال المسائي
+ *        - purchase         → مشتريات اليوم
+ *        - worker_advance   → سلف وسحبيات العمال
+ *        - payroll_payment  → دفعات الرواتب
+ *        (Operation category folders are created lazily on demand — never pre-created empty)
  *      <Org Root> / مستندات المؤسسة المهمة / [Org-level documents]
  * 4. Canonical `fileId` Model:
  *    - All view/download/update/rename/move/trash/restore operations resolve strictly by immutable `fileId`.
@@ -37,10 +43,12 @@ import type { Branch, Organization } from '../types';
 import {
   UNIFIED_BRANCHES_FOLDER_NAME,
   UNIFIED_DRIVE_SCHEMA_VERSION,
+  UNIFIED_OPERATION_FOLDER_NAMES,
   UNIFIED_ORG_IMPORTANT_DOCS_FOLDER_NAME,
   UnifiedDriveActorContext,
   UnifiedDriveAuditAction,
   UnifiedDriveAuditEvent,
+  UnifiedDriveDailyDocumentType,
   UnifiedDriveDailyPathResolution,
   UnifiedDriveDiagnosticEntry,
   UnifiedDriveDocumentType,
@@ -53,6 +61,7 @@ import {
   UnifiedDriveRestoreResult,
   UnifiedDriveTrashResult,
   UnifiedDriveUploadResult,
+  UnifiedOrgBaseHierarchyResolution,
 } from '../types/unifiedDrive';
 import { clearDriveSession } from './driveService';
 
@@ -175,6 +184,30 @@ export function buildUnifiedBranchFolderName(branch: Pick<Branch, 'name' | 'code
   const code = (branch.code || '').trim();
   const name = (branch.name || '').trim();
   return code ? `${name} - ${code}` : name;
+}
+
+/**
+ * Resolves the canonical Arabic operation category folder name for a daily document type.
+ */
+export function getUnifiedOperationFolderName(
+  documentType: UnifiedDriveDailyDocumentType
+): string {
+  const name = UNIFIED_OPERATION_FOLDER_NAMES[documentType];
+  if (!name) {
+    throw new UnifiedDriveError(
+      'INVALID_INPUT',
+      `نوع العملية غير مدعوم لتحديد مجلد الأرشيف (${String(documentType)}).`
+    );
+  }
+  return name;
+}
+
+/**
+ * Separated namespace key inside `organizations/{orgId}.driveMonthFolderIds` for unified
+ * `<YYYY>/<MM>` folders so legacy `${branchId}_${yearMonth}` entries are never overwritten or deleted.
+ */
+export function buildUnifiedMonthFolderMapKey(branchId: string, yearMonth: string): string {
+  return `unified_${branchId.trim()}_${yearMonth.trim()}`;
 }
 
 /**
@@ -676,7 +709,18 @@ async function ensureUnifiedFolder(params: {
   appProperties: Record<string, string>;
   bypassCache?: boolean;
 }): Promise<UnifiedDriveFolderNode> {
-  const cacheKey = `${params.orgId}|${params.parentId || 'MY_DRIVE'}|${params.role}|${params.folderName}`;
+  const identityKey = [
+    params.appProperties.branchId || '',
+    params.appProperties.year || '',
+    params.appProperties.month || '',
+    params.appProperties.date || '',
+    params.appProperties.documentType || '',
+  ]
+    .filter(Boolean)
+    .join(':');
+  const cacheKey = `${params.orgId}|${params.parentId || 'MY_DRIVE'}|${params.role}|${
+    identityKey || params.folderName
+  }`;
 
   if (!params.bypassCache) {
     const cached = sessionFolderCache.get(cacheKey);
@@ -693,6 +737,7 @@ async function ensureUnifiedFolder(params: {
   const run = (async (): Promise<UnifiedDriveFolderNode> => {
     // 1. If a concrete existingFolderId is known, verify it via files.get
     if (params.existingFolderId) {
+      let existingMeta: UnifiedDriveRemoteFileMetadata | null = null;
       try {
         const res = await executeDriveRequest({
           url: `${DRIVE_FILES_API_BASE}/${encodeURIComponent(
@@ -705,31 +750,108 @@ async function ensureUnifiedFolder(params: {
           folderId: params.existingFolderId,
           targetLabel: params.folderName,
         });
-        const meta = mapRawDriveFileToRemoteMeta(await res.json());
-        const orgProp = meta.appProperties.orgId;
-        const parentMatches = !params.parentId || meta.parents.includes(params.parentId);
+        existingMeta = mapRawDriveFileToRemoteMeta(await res.json());
+      } catch (err) {
+        // If 401/403/network -> fail fast; only fall through to search if 404
+        if (!(err instanceof UnifiedDriveError && err.code === 'NOT_FOUND')) {
+          throw err;
+        }
+      }
+
+      if (existingMeta) {
+        const orgProp = existingMeta.appProperties.orgId;
+        // Strict tenant isolation: never silently ignore or reuse a folder owned by another org
+        if (orgProp && orgProp !== params.orgId) {
+          throw new UnifiedDriveError(
+            'CROSS_ORG_FORBIDDEN',
+            `رفض عزل المؤسسات: المجلد المخزّن (${existingMeta.fileId}) يحمل معرّف مؤسسة مختلف (${orgProp}) ولا يتبع للمؤسسة (${params.orgId}).`,
+            {
+              details: {
+                folderId: existingMeta.fileId,
+                expectedOrgId: params.orgId,
+                actualOrgId: orgProp,
+                role: params.role,
+              },
+            }
+          );
+        }
+
+        // Strict branch isolation: never silently reuse a folder belonging to another branch
         if (
-          !meta.trashed &&
-          meta.mimeType === DRIVE_FOLDER_MIME &&
-          (!orgProp || orgProp === params.orgId) &&
-          parentMatches
+          params.appProperties.branchId &&
+          existingMeta.appProperties.branchId &&
+          existingMeta.appProperties.branchId !== params.appProperties.branchId
+        ) {
+          throw new UnifiedDriveError(
+            'DUPLICATE_CONFLICT',
+            `تعارض عزل الفروع: المجلد المخزّن (${existingMeta.fileId}) مرتبط بفرع آخر (${existingMeta.appProperties.branchId}) ولا يتبع للفرع (${params.appProperties.branchId}). تم إيقاف العملية دون حذف أو دمج أو نقل أي مجلد.`,
+            {
+              details: {
+                folderId: existingMeta.fileId,
+                expectedBranchId: params.appProperties.branchId,
+                actualBranchId: existingMeta.appProperties.branchId,
+                role: params.role,
+              },
+            }
+          );
+        }
+
+        // Org Root protection: NEVER silently create a replacement org root when the linked org root is in Trash
+        if (params.role === 'org_root' && existingMeta.trashed) {
+          throw new UnifiedDriveError(
+            'NOT_FOUND',
+            `مجلد المؤسسة المربوط "${existingMeta.fileName || params.folderName}" (${existingMeta.fileId}) موجود في سلة المهملات داخل Google Drive. تم إيقاف العملية لمنع إنشاء مجلد مؤسسة بديل؛ يرجى استعادة المجلد من سلة المهملات في Google Drive أو مراجعة إعدادات الربط.`,
+            {
+              details: {
+                folderId: existingMeta.fileId,
+                folderName: existingMeta.fileName || params.folderName,
+                role: 'org_root',
+                trashed: true,
+              },
+            }
+          );
+        }
+
+        const parentMatches = !params.parentId || existingMeta.parents.includes(params.parentId);
+        const roleMatches =
+          !existingMeta.appProperties.role || existingMeta.appProperties.role === params.role;
+        const docTypeMatches =
+          !params.appProperties.documentType ||
+          !existingMeta.appProperties.documentType ||
+          existingMeta.appProperties.documentType === params.appProperties.documentType;
+        const dateFieldsMatch =
+          (!params.appProperties.year ||
+            !existingMeta.appProperties.year ||
+            existingMeta.appProperties.year === params.appProperties.year) &&
+          (!params.appProperties.month ||
+            !existingMeta.appProperties.month ||
+            existingMeta.appProperties.month === params.appProperties.month) &&
+          (!params.appProperties.yearMonth ||
+            !existingMeta.appProperties.yearMonth ||
+            existingMeta.appProperties.yearMonth === params.appProperties.yearMonth) &&
+          (!params.appProperties.date ||
+            !existingMeta.appProperties.date ||
+            existingMeta.appProperties.date === params.appProperties.date);
+
+        if (
+          !existingMeta.trashed &&
+          existingMeta.mimeType === DRIVE_FOLDER_MIME &&
+          parentMatches &&
+          roleMatches &&
+          docTypeMatches &&
+          dateFieldsMatch
         ) {
           const node: UnifiedDriveFolderNode = {
-            folderId: meta.fileId,
-            folderName: meta.fileName,
-            webViewLink: meta.webViewLink,
-            parents: meta.parents,
+            folderId: existingMeta.fileId,
+            folderName: existingMeta.fileName,
+            webViewLink: existingMeta.webViewLink,
+            parents: existingMeta.parents,
             role: params.role,
             reused: true,
             verifiedViaGet: true,
           };
           sessionFolderCache.set(cacheKey, { node, cachedAt: Date.now() });
           return node;
-        }
-      } catch (err) {
-        // If 401/403/network -> fail fast; only fall through to search if 404
-        if (!(err instanceof UnifiedDriveError && err.code === 'NOT_FOUND')) {
-          throw err;
         }
       }
     }
@@ -789,13 +911,155 @@ async function ensureUnifiedFolder(params: {
 
       if (byName.length === 1) {
         const found = byName[0];
-        // Verify it doesn't belong to a different org
-        if (found.appProperties.orgId && found.appProperties.orgId !== params.orgId) {
+        const foundProps = found.appProperties;
+        const expectedDate = params.appProperties.date;
+        const expectedYear =
+          params.appProperties.year ||
+          (expectedDate ? expectedDate.slice(0, 4) : undefined) ||
+          (params.appProperties.yearMonth ? params.appProperties.yearMonth.slice(0, 4) : undefined);
+        const expectedMonth =
+          params.appProperties.month ||
+          (expectedDate ? expectedDate.slice(5, 7) : undefined) ||
+          (params.appProperties.yearMonth ? params.appProperties.yearMonth.slice(5, 7) : undefined);
+        const expectedYearMonth =
+          params.appProperties.yearMonth ||
+          (expectedDate ? expectedDate.slice(0, 7) : undefined);
+        const expectedDay =
+          params.appProperties.day || (expectedDate ? expectedDate.slice(8, 10) : undefined);
+
+        // 1. Verify it doesn't belong to a different org
+        if (foundProps.orgId && foundProps.orgId !== params.orgId) {
           throw new UnifiedDriveError(
             'CROSS_ORG_FORBIDDEN',
-            `المجلد "${params.folderName}" يحمل معرّف مؤسسة مختلف (${found.appProperties.orgId}).`
+            `المجلد "${params.folderName}" يحمل معرّف مؤسسة مختلف (${foundProps.orgId}).`,
+            {
+              details: {
+                folderId: found.fileId,
+                expectedOrgId: params.orgId,
+                actualOrgId: foundProps.orgId,
+              },
+            }
           );
         }
+        // 2. Verify role metadata does not conflict with another folder role
+        if (foundProps.role && foundProps.role !== params.role) {
+          throw new UnifiedDriveError(
+            'DUPLICATE_CONFLICT',
+            `المجلد "${params.folderName}" يحمل تصنيفاً مختلفاً (${foundProps.role}) عن المتوقع (${params.role}). تم إيقاف الإنشاء دون حذف أو دمج أو نقل أي مجلد.`,
+            {
+              details: {
+                folderId: found.fileId,
+                expectedRole: params.role,
+                actualRole: foundProps.role,
+              },
+            }
+          );
+        }
+        // 3. Strict branch isolation: NEVER reuse a folder belonging to another branch
+        //    even when the folder name matches identically.
+        if (foundProps.branchId && foundProps.branchId !== params.appProperties.branchId) {
+          throw new UnifiedDriveError(
+            'DUPLICATE_CONFLICT',
+            `تعارض عزل الفروع: المجلد "${params.folderName}" (${found.fileId}) مرتبط بفرع آخر (${foundProps.branchId}) ولا يمكن إعادة استخدامه للفرع الحالي (${params.appProperties.branchId || 'غير محدد'}). تم إيقاف الإنشاء دون حذف أو دمج أو نقل أي مجلد.`,
+            {
+              details: {
+                folderId: found.fileId,
+                expectedBranchId: params.appProperties.branchId,
+                actualBranchId: foundProps.branchId,
+              },
+            }
+          );
+        }
+        // 4. Verify documentType metadata does not conflict
+        if (
+          foundProps.documentType &&
+          foundProps.documentType !== params.appProperties.documentType
+        ) {
+          throw new UnifiedDriveError(
+            'DUPLICATE_CONFLICT',
+            `المجلد "${params.folderName}" مرتبط بنوع عملية مختلف (${foundProps.documentType}). تم إيقاف الإنشاء دون حذف أو دمج أو نقل أي مجلد.`,
+            {
+              details: {
+                folderId: found.fileId,
+                expectedDocumentType: params.appProperties.documentType,
+                actualDocumentType: foundProps.documentType,
+              },
+            }
+          );
+        }
+        // 5. Verify year / month / yearMonth / day / date metadata for date-scoped folders
+        const dateConflicts: Array<{ field: string; expected?: string; actual: string }> = [];
+        if (foundProps.year && expectedYear && foundProps.year !== expectedYear) {
+          dateConflicts.push({ field: 'year', expected: expectedYear, actual: foundProps.year });
+        }
+        if (foundProps.month && expectedMonth && foundProps.month !== expectedMonth) {
+          dateConflicts.push({ field: 'month', expected: expectedMonth, actual: foundProps.month });
+        }
+        if (
+          foundProps.yearMonth &&
+          expectedYearMonth &&
+          foundProps.yearMonth !== expectedYearMonth
+        ) {
+          dateConflicts.push({
+            field: 'yearMonth',
+            expected: expectedYearMonth,
+            actual: foundProps.yearMonth,
+          });
+        }
+        if (foundProps.day && expectedDay && foundProps.day !== expectedDay) {
+          dateConflicts.push({ field: 'day', expected: expectedDay, actual: foundProps.day });
+        }
+        if (foundProps.date) {
+          if (expectedDate && foundProps.date !== expectedDate) {
+            dateConflicts.push({ field: 'date', expected: expectedDate, actual: foundProps.date });
+          } else if (!expectedDate && expectedYearMonth && !foundProps.date.startsWith(expectedYearMonth)) {
+            dateConflicts.push({
+              field: 'date',
+              expected: expectedYearMonth,
+              actual: foundProps.date,
+            });
+          } else if (!expectedDate && !expectedYearMonth && expectedYear && !foundProps.date.startsWith(expectedYear)) {
+            dateConflicts.push({
+              field: 'date',
+              expected: expectedYear,
+              actual: foundProps.date,
+            });
+          }
+        }
+        if (
+          !expectedYear &&
+          (foundProps.year || foundProps.month || foundProps.yearMonth || foundProps.day || foundProps.date)
+        ) {
+          dateConflicts.push({
+            field: 'date',
+            expected: undefined,
+            actual:
+              foundProps.date ||
+              foundProps.yearMonth ||
+              foundProps.year ||
+              foundProps.month ||
+              foundProps.day,
+          });
+        }
+        if (dateConflicts.length > 0) {
+          const summary = dateConflicts
+            .map(
+              (c) =>
+                `${c.field}: الفعلي "${c.actual}" ≠ المتوقع "${c.expected ?? 'غير مرتبط بتاريخ'}"`
+            )
+            .join('، ');
+          throw new UnifiedDriveError(
+            'DUPLICATE_CONFLICT',
+            `تعارض تاريخ المجلد "${params.folderName}" (${found.fileId}): ${summary}. تم إيقاف الإنشاء دون حذف أو دمج أو نقل أي مجلد.`,
+            {
+              details: {
+                folderId: found.fileId,
+                dateConflicts,
+              },
+            }
+          );
+        }
+
         const node: UnifiedDriveFolderNode = {
           folderId: found.fileId,
           folderName: found.fileName,
@@ -932,16 +1196,112 @@ export async function ensureUnifiedOrgRootFolder(params: {
 }
 
 /**
+ * Ensures the unified base hierarchy during Connect / Sync / Health Check:
+ *   <Organization Root>
+ *     └── الفروع
+ *           └── <Branch Name - Branch Code> (for each active branch)
+ *
+ * Guarantees:
+ * - Never creates legacy direct branch folders under `<Organization Root>`.
+ * - Never creates legacy `<YYYY-MM>` folders.
+ * - Never pre-creates empty year/month/day/operation category folders.
+ * - Never touches, deletes, moves, or renames any pre-existing legacy folders.
+ */
+export async function ensureUnifiedOrganizationBaseHierarchy(params: {
+  token: string;
+  actor: UnifiedDriveActorContext;
+  org: Organization;
+  branches: Branch[];
+  bypassCache?: boolean;
+}): Promise<UnifiedOrgBaseHierarchyResolution> {
+  assertUnifiedDriveAccess({
+    actor: params.actor,
+    org: params.org,
+    operation: 'ensure_org_base_hierarchy',
+  });
+
+  for (const b of params.branches) {
+    if (b.orgId !== params.org.id) {
+      throw new UnifiedDriveError(
+        'CROSS_ORG_FORBIDDEN',
+        `رفض عزل المؤسسات: الفرع "${b.name}" (${b.id}) يتبع لمؤسسة أخرى (${b.orgId}) ولا يتبع للمؤسسة (${params.org.id}).`
+      );
+    }
+  }
+
+  const orgFolder = await ensureUnifiedOrgRootFolder({
+    token: params.token,
+    actor: params.actor,
+    org: params.org,
+    bypassCache: params.bypassCache,
+  });
+
+  const branchesContainerFolder = await ensureUnifiedFolder({
+    token: params.token,
+    orgId: params.org.id,
+    role: 'branches_container',
+    folderName: UNIFIED_BRANCHES_FOLDER_NAME,
+    parentId: orgFolder.folderId,
+    appProperties: {
+      systemId: 'al_eqfal',
+      role: 'branches_container',
+      orgId: params.org.id,
+    },
+    bypassCache: params.bypassCache,
+  });
+
+  const branchFolders: UnifiedOrgBaseHierarchyResolution['branchFolders'] = [];
+  for (const branch of params.branches) {
+    const branchFolderName = buildUnifiedBranchFolderName(branch);
+    const branchFolder = await ensureUnifiedFolder({
+      token: params.token,
+      orgId: params.org.id,
+      role: 'unified_branch_folder',
+      folderName: branchFolderName,
+      parentId: branchesContainerFolder.folderId,
+      // Reused ONLY if it already lives under `الفروع` with compatible role; legacy direct-child IDs are safely ignored
+      existingFolderId: branch.driveFolderId || undefined,
+      appProperties: {
+        systemId: 'al_eqfal',
+        role: 'unified_branch_folder',
+        orgId: params.org.id,
+        branchId: branch.id,
+      },
+      bypassCache: params.bypassCache,
+    });
+
+    branchFolders.push({
+      branchId: branch.id,
+      branchName: branch.name,
+      branchFolder,
+    });
+  }
+
+  return {
+    orgId: params.org.id,
+    orgFolder,
+    branchesContainerFolder,
+    branchFolders,
+    verifiedCount: 2 + branchFolders.length,
+  };
+}
+
+/**
  * Ensures the approved Unified Daily Folder Path for any branch-level daily document:
  *   <Organization Root>
  *     └── الفروع
- *           └── <Branch Name - Code>
+ *           └── <Branch Name - Branch Code>
  *                 └── <YYYY>
  *                       └── <MM>
  *                             └── <DD>
+ *                                   └── <Operation Category Folder> (created lazily ONLY when `documentType` is provided)
  *
- * ALL daily documents (morning closing, evening closing, purchases, worker advances,
- * payroll payments) are saved DIRECTLY inside `<DD>` with NO per-type subfolders.
+ * Operation categories:
+ *   - closing_morning  → الإقفال الصباحي
+ *   - closing_evening  → الإقفال المسائي
+ *   - purchase         → مشتريات اليوم
+ *   - worker_advance   → سلف وسحبيات العمال
+ *   - payroll_payment  → دفعات الرواتب
  */
 export async function ensureUnifiedDailyFolderPath(params: {
   token: string;
@@ -949,6 +1309,7 @@ export async function ensureUnifiedDailyFolderPath(params: {
   org: Organization;
   branch: Branch;
   date: string; // YYYY-MM-DD
+  documentType?: UnifiedDriveDailyDocumentType;
   bypassCache?: boolean;
 }): Promise<UnifiedDriveDailyPathResolution> {
   assertUnifiedDriveAccess({
@@ -959,6 +1320,10 @@ export async function ensureUnifiedDailyFolderPath(params: {
   });
 
   const parsedDate = parseUnifiedDocumentDate(params.date);
+  const categoryFolderName = params.documentType
+    ? getUnifiedOperationFolderName(params.documentType)
+    : undefined;
+
   const orgFolder = await ensureUnifiedOrgRootFolder({
     token: params.token,
     actor: params.actor,
@@ -987,6 +1352,7 @@ export async function ensureUnifiedDailyFolderPath(params: {
     role: 'unified_branch_folder',
     folderName: branchFolderName,
     parentId: branchesContainerFolder.folderId,
+    existingFolderId: params.branch.driveFolderId || undefined,
     appProperties: {
       systemId: 'al_eqfal',
       role: 'unified_branch_folder',
@@ -1046,14 +1412,39 @@ export async function ensureUnifiedDailyFolderPath(params: {
     bypassCache: params.bypassCache,
   });
 
-  const displayPath = [
+  let categoryFolder: UnifiedDriveFolderNode | undefined;
+  if (params.documentType && categoryFolderName) {
+    categoryFolder = await ensureUnifiedFolder({
+      token: params.token,
+      orgId: params.org.id,
+      role: 'operation_category_folder',
+      folderName: categoryFolderName,
+      parentId: dayFolder.folderId,
+      appProperties: {
+        systemId: 'al_eqfal',
+        role: 'operation_category_folder',
+        orgId: params.org.id,
+        branchId: params.branch.id,
+        date: parsedDate.date,
+        documentType: params.documentType,
+      },
+      bypassCache: params.bypassCache,
+    });
+  }
+
+  const targetFolder = categoryFolder || dayFolder;
+  const displayPathParts = [
     orgFolder.folderName,
     branchesContainerFolder.folderName,
     branchFolder.folderName,
     yearFolder.folderName,
     monthFolder.folderName,
     dayFolder.folderName,
-  ].join(' / ');
+  ];
+  if (categoryFolder) {
+    displayPathParts.push(categoryFolder.folderName);
+  }
+  const displayPath = displayPathParts.join(' / ');
 
   return {
     orgId: params.org.id,
@@ -1064,12 +1455,15 @@ export async function ensureUnifiedDailyFolderPath(params: {
     month: parsedDate.month,
     day: parsedDate.day,
     yearMonth: parsedDate.yearMonth,
+    ...(params.documentType ? { documentType: params.documentType } : {}),
     orgFolder,
     branchesContainerFolder,
     branchFolder,
     yearFolder,
     monthFolder,
     dayFolder,
+    ...(categoryFolder ? { categoryFolder } : {}),
+    targetFolder,
     displayPath,
   };
 }
@@ -1194,7 +1588,8 @@ function buildMultipartRelatedBody(params: {
 /**
  * Centralized Unified Upload for ALL platform document types:
  *   - Daily documents (`closing_morning`, `closing_evening`, `purchase`, `worker_advance`, `payroll_payment`):
- *     stored directly inside `<Org Root> / الفروع / <Branch> / <YYYY> / <MM> / <DD>`
+ *     stored inside `<Org Root> / الفروع / <Branch Name - Code> / <YYYY> / <MM> / <DD> / <Operation Category>`
+ *     (the category folder is created lazily ONLY for the uploaded document's type)
  *   - Organization Important Documents (`org_important_document`):
  *     stored directly inside `<Org Root> / مستندات المؤسسة المهمة`
  *
@@ -1275,8 +1670,9 @@ export async function uploadUnifiedDriveFile(params: {
       org: params.org,
       branch: params.branch,
       date: params.documentDate,
+      documentType: params.documentType,
     });
-    targetFolderId = resolved.dayFolder.folderId;
+    targetFolderId = resolved.targetFolder.folderId;
     folderPath = resolved.displayPath;
     normalizedDate = resolved.date;
     branchId = params.branch.id;
@@ -2061,4 +2457,135 @@ export async function listOrganizationDriveInventory(params: {
   const folders = allItems.filter((i) => i.mimeType === DRIVE_FOLDER_MIME);
   const files = allItems.filter((i) => i.mimeType !== DRIVE_FOLDER_MIME);
   return { folders, files };
+}
+
+export interface PurchaseDriveAttachmentCacheEntry {
+  purchaseId: string;
+  orgId: string;
+  branchId: string;
+  documentDate: string;
+  fileName: string;
+  fileSize: number;
+  mimeType: string;
+  driveFileId: string;
+  driveWebViewLink: string;
+}
+
+export interface PurchaseDraftAttachmentForSubmit {
+  localId: string;
+  file?: { arrayBuffer: () => Promise<ArrayBuffer> };
+  fileName: string;
+  fileSize: number;
+  mimeType: string;
+}
+
+export interface ResolvedPurchaseAttachmentForSave {
+  fileName: string;
+  fileSize: number;
+  mimeType: string;
+  driveFileId?: string;
+  driveWebViewLink?: string;
+}
+
+/**
+ * Resolves purchase invoice attachments for submit without duplicating uploads on retry:
+ * - Reuses verified Drive file refs already cached in `uploadedCache` for the exact same
+ *   `(localId, purchaseId, orgId, branchId, documentDate, fileName, fileSize, mimeType)`.
+ * - Uploads only uncached attachments using the stable draft `purchaseId` as `recordId`
+ *   (so Drive-side deterministic `clientUploadKey` also stays idempotent).
+ * - Preserves metadata-only attachment flow when `activeDriveSession` is null (non-owner roles
+ *   or disconnected Drive).
+ */
+export async function resolvePurchaseAttachmentsForDriveSubmit(params: {
+  attachments: PurchaseDraftAttachmentForSubmit[];
+  uploadedCache: Map<string, PurchaseDriveAttachmentCacheEntry>;
+  purchaseId: string;
+  org: Organization;
+  branch: Branch;
+  documentDate: string;
+  activeDriveSession: { accessToken: string } | null;
+  actor: UnifiedDriveActorContext;
+  uploadFn?: typeof uploadUnifiedDriveFile;
+}): Promise<ResolvedPurchaseAttachmentForSave[]> {
+  const {
+    attachments,
+    uploadedCache,
+    purchaseId,
+    org,
+    branch,
+    documentDate,
+    activeDriveSession,
+    actor,
+    uploadFn = uploadUnifiedDriveFile,
+  } = params;
+
+  const resolved: ResolvedPurchaseAttachmentForSave[] = [];
+
+  for (const att of attachments) {
+    if (activeDriveSession && att.file) {
+      const cached = uploadedCache.get(att.localId);
+      if (
+        cached &&
+        cached.purchaseId === purchaseId &&
+        cached.orgId === org.id &&
+        cached.branchId === branch.id &&
+        cached.documentDate === documentDate &&
+        cached.fileName === att.fileName &&
+        cached.fileSize === att.fileSize &&
+        cached.mimeType === att.mimeType &&
+        Boolean(cached.driveFileId)
+      ) {
+        resolved.push({
+          fileName: att.fileName,
+          fileSize: att.fileSize,
+          mimeType: att.mimeType,
+          driveFileId: cached.driveFileId,
+          driveWebViewLink: cached.driveWebViewLink,
+        });
+        continue;
+      }
+
+      const bytes = new Uint8Array(await att.file.arrayBuffer());
+      const uploaded = await uploadFn({
+        token: activeDriveSession.accessToken,
+        actor,
+        org,
+        branch,
+        documentType: 'purchase',
+        documentDate,
+        recordId: purchaseId,
+        fileName: att.fileName,
+        mimeType: att.mimeType,
+        bytes,
+      });
+
+      uploadedCache.set(att.localId, {
+        purchaseId,
+        orgId: org.id,
+        branchId: branch.id,
+        documentDate,
+        fileName: att.fileName,
+        fileSize: att.fileSize,
+        mimeType: att.mimeType,
+        driveFileId: uploaded.record.fileId,
+        driveWebViewLink: uploaded.record.webViewLink,
+      });
+
+      resolved.push({
+        fileName: att.fileName,
+        fileSize: att.fileSize,
+        mimeType: att.mimeType,
+        driveFileId: uploaded.record.fileId,
+        driveWebViewLink: uploaded.record.webViewLink,
+      });
+    } else {
+      resolved.push({
+        fileName: att.fileName,
+        fileSize: att.fileSize,
+        mimeType: att.mimeType,
+      });
+    }
+  }
+
+  return resolved;
 }
