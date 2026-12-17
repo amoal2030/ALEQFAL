@@ -33,7 +33,7 @@ export const LEGAL_DOCUMENTS: BilingualLegalDocuments = {
       effectiveDateLabel: 'آخر تحديث',
       effectiveDateValue: '14 نوفمبر 2026',
       scopeLabel: 'النطاق',
-      scopeValue: 'تطبيق الويب الإقفال | AL EQFAL',
+      scopeValue: 'تطبيق الويب وتطبيق أندرويد الإقفال | AL EQFAL',
       summaryPoints: [
         {
           label: 'نطاق Google Drive',
@@ -55,7 +55,7 @@ export const LEGAL_DOCUMENTS: BilingualLegalDocuments = {
           title: 'نظرة عامة ونطاق التطبيق',
           paragraphs: [
             '«الإقفال | AL EQFAL» منظومة سحابية متعددة المؤسسات (Multi-Tenant) لإدارة الورديات اليومية وإقفال الصناديق ومبيعات النقد والشبكة والمصروفات للمؤسسات التجارية والمتاجر والمطاعم والكافيهات.',
-            'تسري هذه السياسة على جميع الزوار وأصحاب المؤسسات والمدراء والموظفين الذين يستخدمون واجهة الويب الخاصة بالنظام.',
+            'تسري هذه السياسة على جميع الزوار وأصحاب المؤسسات والمدراء والموظفين الذين يستخدمون واجهة الويب أو تطبيق أندرويد الخاص بالنظام.',
           ],
         },
         {
@@ -145,7 +145,7 @@ export const LEGAL_DOCUMENTS: BilingualLegalDocuments = {
       effectiveDateLabel: 'Last Updated',
       effectiveDateValue: 'November 14, 2026',
       scopeLabel: 'Scope',
-      scopeValue: 'AL EQFAL Web Application',
+      scopeValue: 'AL EQFAL Web and Android Applications',
       summaryPoints: [
         {
           label: 'Google Drive Scope',
@@ -167,7 +167,7 @@ export const LEGAL_DOCUMENTS: BilingualLegalDocuments = {
           title: 'Overview & Application Scope',
           paragraphs: [
             'AL EQFAL is a multi-tenant cloud platform for managing daily shift closings, cash drawers, POS card sales, shift expenses, and branch reconciliation for retail stores, restaurants, cafes, and commercial enterprises.',
-            'This policy applies to visitors, organization owners, managers, and employees using the AL EQFAL web application.',
+            'This policy applies to visitors, organization owners, managers, and employees using the AL EQFAL web application or Android app.',
           ],
         },
         {
