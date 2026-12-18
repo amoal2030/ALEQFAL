@@ -233,6 +233,14 @@ interface AuthContextType {
   closings: ShiftClosing[];
   closingArchives: ClosingArchiveRecord[];
   purchaseArchives: PurchaseArchiveRecord[];
+  /** True once full closing history (beyond the recent window) is loaded. */
+  closingsHistoryLoaded: boolean;
+  /** Fetch all closings in scope (on demand, e.g. old-period reports). */
+  loadOlderClosings: () => Promise<void>;
+  /** True once full archive history (beyond the recent window) is loaded. */
+  archivesHistoryLoaded: boolean;
+  /** Fetch all closing/purchase archive records in scope (on demand). */
+  loadAllArchives: () => Promise<void>;
   auditLogs: AuditLog[];
   loading: boolean;
   needsOnboarding: boolean;
@@ -559,6 +567,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [closings, setClosings] = useState<ShiftClosing[]>([]);
   const [closingArchives, setClosingArchives] = useState<ClosingArchiveRecord[]>([]);
   const [purchaseArchives, setPurchaseArchives] = useState<PurchaseArchiveRecord[]>([]);
+  const [closingsHistoryLoaded, setClosingsHistoryLoaded] = useState(false);
+  const [archivesHistoryLoaded, setArchivesHistoryLoaded] = useState(false);
+  // Scope constraints of the live listeners, reused by on-demand full loads.
+  const closingsScopeRef = useRef<ReturnType<typeof where>[] | null>(null);
+  const closingArchivesScopeRef = useRef<ReturnType<typeof where>[] | null>(null);
+  const purchaseArchivesScopeRef = useRef<ReturnType<typeof where>[] | null>(null);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
@@ -633,6 +647,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setClosings([]);
     setClosingArchives([]);
     setPurchaseArchives([]);
+    setClosingsHistoryLoaded(false);
+    setArchivesHistoryLoaded(false);
     setAuditLogs([]);
     setTenantNotifications([]);
     setTenantNotificationsHasMore(false);
@@ -956,47 +972,85 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     );
 
+    // Closings listener is windowed to the last 90 days to protect the
+    // daily Firestore read quota; older history loads on demand via
+    // loadOlderClosings(). The windowed query (equality + date range)
+    // needs a composite index; if it is missing the listener errors and
+    // we fall back to the previous full-history listener, so nothing
+    // breaks before the index exists.
     const closingsRef = collection(db, 'closings');
-    let closingsQuery: ReturnType<typeof query> | null = null;
+    let closingsScope: ReturnType<typeof where>[] | null = null;
     if (userProfile.role === 'manager') {
-      closingsQuery = query(closingsRef, where('orgId', '==', currentOrg.id));
+      closingsScope = [where('orgId', '==', currentOrg.id)];
     } else if (userProfile.role === 'supervisor') {
-      closingsQuery =
+      closingsScope =
         effectivePerms.canViewAllClosings ||
         effectivePerms.canApproveClosings ||
         effectivePerms.canViewFinancialReports ||
         effectivePerms.canExportReports
-          ? query(closingsRef, where('orgId', '==', currentOrg.id))
-          : query(
-              closingsRef,
+          ? [where('orgId', '==', currentOrg.id)]
+          : [
               where('orgId', '==', currentOrg.id),
-              where('employeeId', '==', currentUser.uid)
-            );
+              where('employeeId', '==', currentUser.uid),
+            ];
     } else if (
       (userProfile.role === 'employee' || userProfile.role === 'branch_manager') &&
       assignedBranchId
     ) {
-      closingsQuery = query(
-        closingsRef,
+      closingsScope = [
         where('orgId', '==', currentOrg.id),
-        where('branchId', '==', assignedBranchId)
-      );
+        where('branchId', '==', assignedBranchId),
+      ];
     }
+    closingsScopeRef.current = closingsScope;
 
     let unsubClosings = () => {};
-    if (closingsQuery) {
+    if (closingsScope) {
+      const scope = closingsScope;
+      const cutoff = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000)
+        .toISOString()
+        .split('T')[0];
+      const applyClosings = (loaded: ShiftClosing[], replaceAll: boolean) => {
+        loaded.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        if (replaceAll) {
+          setClosings(loaded);
+          return;
+        }
+        // Merge window updates into any older history already loaded.
+        setClosings((prev) => {
+          const byId = new Map(prev.map((c) => [c.id, c]));
+          const windowIds = new Set(loaded.map((c) => c.id));
+          for (const c of loaded) byId.set(c.id, c);
+          for (const c of prev) {
+            if (c.date >= cutoff && !windowIds.has(c.id)) byId.delete(c.id);
+          }
+          return Array.from(byId.values()).sort(
+            (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
+        });
+      };
+      let fellBack = false;
       unsubClosings = onSnapshot(
-        closingsQuery,
+        query(closingsRef, ...scope, where('date', '>=', cutoff)),
         (snapshot) => {
           const loaded: ShiftClosing[] = [];
-          snapshot.forEach((d) => {
-            loaded.push(d.data() as ShiftClosing);
-          });
-          loaded.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-          setClosings(loaded);
+          snapshot.forEach((d) => loaded.push(d.data() as ShiftClosing));
+          applyClosings(loaded, false);
         },
         (error) => {
-          console.warn('Real-time closings notice:', error?.message);
+          console.warn('Windowed closings listener notice, falling back to full:', error?.message);
+          if (fellBack) return;
+          fellBack = true;
+          setClosingsHistoryLoaded(true);
+          unsubClosings = onSnapshot(
+            query(closingsRef, ...scope),
+            (snapshot) => {
+              const loaded: ShiftClosing[] = [];
+              snapshot.forEach((d) => loaded.push(d.data() as ShiftClosing));
+              applyClosings(loaded, true);
+            },
+            (err) => console.warn('Real-time closings notice:', err?.message)
+          );
         }
       );
     } else {
@@ -1053,46 +1107,84 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       );
     }
 
+    // Archive listeners are windowed to the last 4 months (yearMonth) for
+    // the same quota reason; badges for recent closings/invoices stay
+    // live, and full archive history loads on demand via loadAllArchives()
+    // (purchase reports / settings migration). Same composite-index
+    // fallback as closings: on error, subscribe to the full scope.
+    const archiveCutoffMonth = (() => {
+      const d = new Date();
+      d.setMonth(d.getMonth() - 3);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    })();
+    const subscribeArchivesWindowed = <T extends { yearMonth: string }>(
+      collectionName: string,
+      scope: ReturnType<typeof where>[],
+      keyOf: (record: T) => string,
+      setter: React.Dispatch<React.SetStateAction<T[]>>
+    ): (() => void) => {
+      let unsub = () => {};
+      let fellBack = false;
+      unsub = onSnapshot(
+        query(collection(db, collectionName), ...scope, where('yearMonth', '>=', archiveCutoffMonth)),
+        (snapshot) => {
+          const loaded: T[] = [];
+          snapshot.forEach((d) => loaded.push(d.data() as T));
+          setter((prev) => {
+            const byKey = new Map(prev.map((r) => [keyOf(r), r]));
+            const windowKeys = new Set(loaded.map(keyOf));
+            for (const r of loaded) byKey.set(keyOf(r), r);
+            for (const r of prev) {
+              if (r.yearMonth >= archiveCutoffMonth && !windowKeys.has(keyOf(r))) {
+                byKey.delete(keyOf(r));
+              }
+            }
+            return Array.from(byKey.values());
+          });
+        },
+        (error) => {
+          console.warn(`Windowed ${collectionName} listener notice, falling back to full:`, error?.message);
+          if (fellBack) return;
+          fellBack = true;
+          setArchivesHistoryLoaded(true);
+          unsub = onSnapshot(
+            query(collection(db, collectionName), ...scope),
+            (snapshot) => {
+              const loaded: T[] = [];
+              snapshot.forEach((d) => loaded.push(d.data() as T));
+              setter(loaded);
+            },
+            (err) => console.warn(`${collectionName} listener notice:`, err?.message)
+          );
+        }
+      );
+      return () => unsub();
+    };
+
     let unsubArchives = () => {};
+    let closingArchivesScope: ReturnType<typeof where>[] | null = null;
     if (
       userProfile.role === 'manager' ||
       (userProfile.role === 'supervisor' &&
         (effectivePerms.canViewAllClosings || effectivePerms.canApproveClosings))
     ) {
-      const archivesQuery = query(
-        collection(db, 'closingArchives'),
-        where('orgId', '==', currentOrg.id)
-      );
-      unsubArchives = onSnapshot(
-        archivesQuery,
-        (snapshot) => {
-          const loaded: ClosingArchiveRecord[] = [];
-          snapshot.forEach((d) => loaded.push(d.data() as ClosingArchiveRecord));
-          setClosingArchives(loaded);
-        },
-        (error) => {
-          console.warn('Closing archives listener notice:', error?.message);
-        }
-      );
+      closingArchivesScope = [where('orgId', '==', currentOrg.id)];
     } else if (
       (userProfile.role === 'employee' || userProfile.role === 'branch_manager') &&
       assignedBranchId
     ) {
-      const empArchivesQuery = query(
-        collection(db, 'closingArchives'),
+      closingArchivesScope = [
         where('orgId', '==', currentOrg.id),
-        where('branchId', '==', assignedBranchId)
-      );
-      unsubArchives = onSnapshot(
-        empArchivesQuery,
-        (snapshot) => {
-          const loaded: ClosingArchiveRecord[] = [];
-          snapshot.forEach((d) => loaded.push(d.data() as ClosingArchiveRecord));
-          setClosingArchives(loaded);
-        },
-        (error) => {
-          console.warn('Employee closing archives listener notice:', error?.message);
-        }
+        where('branchId', '==', assignedBranchId),
+      ];
+    }
+    closingArchivesScopeRef.current = closingArchivesScope;
+    if (closingArchivesScope) {
+      unsubArchives = subscribeArchivesWindowed<ClosingArchiveRecord>(
+        'closingArchives',
+        closingArchivesScope,
+        (a) => a.closingId,
+        setClosingArchives
       );
     } else {
       setClosingArchives([]);
@@ -1102,42 +1194,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // read roles (manager / supervisor with purchase or finance permission /
     // branch manager of the assigned branch). Employees have no purchase read.
     let unsubPurchaseArchives = () => {};
+    let purchaseArchivesScope: ReturnType<typeof where>[] | null = null;
     if (
       userProfile.role === 'manager' ||
       (userProfile.role === 'supervisor' &&
         (effectivePerms.canManagePurchases || effectivePerms.canViewFinancialReports))
     ) {
-      const purchaseArchivesQuery = query(
-        collection(db, 'purchaseArchives'),
-        where('orgId', '==', currentOrg.id)
-      );
-      unsubPurchaseArchives = onSnapshot(
-        purchaseArchivesQuery,
-        (snapshot) => {
-          const loaded: PurchaseArchiveRecord[] = [];
-          snapshot.forEach((d) => loaded.push(d.data() as PurchaseArchiveRecord));
-          setPurchaseArchives(loaded);
-        },
-        (error) => {
-          console.warn('Purchase archives listener notice:', error?.message);
-        }
-      );
+      purchaseArchivesScope = [where('orgId', '==', currentOrg.id)];
     } else if (userProfile.role === 'branch_manager' && assignedBranchId) {
-      const branchPurchaseArchivesQuery = query(
-        collection(db, 'purchaseArchives'),
+      purchaseArchivesScope = [
         where('orgId', '==', currentOrg.id),
-        where('branchId', '==', assignedBranchId)
-      );
-      unsubPurchaseArchives = onSnapshot(
-        branchPurchaseArchivesQuery,
-        (snapshot) => {
-          const loaded: PurchaseArchiveRecord[] = [];
-          snapshot.forEach((d) => loaded.push(d.data() as PurchaseArchiveRecord));
-          setPurchaseArchives(loaded);
-        },
-        (error) => {
-          console.warn('Branch purchase archives listener notice:', error?.message);
-        }
+        where('branchId', '==', assignedBranchId),
+      ];
+    }
+    purchaseArchivesScopeRef.current = purchaseArchivesScope;
+    if (purchaseArchivesScope) {
+      unsubPurchaseArchives = subscribeArchivesWindowed<PurchaseArchiveRecord>(
+        'purchaseArchives',
+        purchaseArchivesScope,
+        (a) => a.purchaseId,
+        setPurchaseArchives
       );
     } else {
       setPurchaseArchives([]);
@@ -1163,6 +1239,46 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     JSON.stringify(userProfile?.permissions || {}),
     subscriptionEvaluation?.isAllowed,
   ]);
+
+  // On-demand full-history loads (the live listeners only keep a recent
+  // window to protect the daily read quota).
+  const loadOlderClosings = async (): Promise<void> => {
+    const scope = closingsScopeRef.current;
+    if (!scope || closingsHistoryLoaded) return;
+    const snap = await getDocs(query(collection(db, 'closings'), ...scope));
+    const loaded: ShiftClosing[] = [];
+    snap.forEach((d) => loaded.push(d.data() as ShiftClosing));
+    loaded.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    setClosings(loaded);
+    setClosingsHistoryLoaded(true);
+  };
+
+  const loadAllArchives = async (): Promise<void> => {
+    if (archivesHistoryLoaded) return;
+    const jobs: Promise<void>[] = [];
+    const closingScope = closingArchivesScopeRef.current;
+    if (closingScope) {
+      jobs.push(
+        getDocs(query(collection(db, 'closingArchives'), ...closingScope)).then((snap) => {
+          const loaded: ClosingArchiveRecord[] = [];
+          snap.forEach((d) => loaded.push(d.data() as ClosingArchiveRecord));
+          setClosingArchives(loaded);
+        })
+      );
+    }
+    const purchaseScope = purchaseArchivesScopeRef.current;
+    if (purchaseScope) {
+      jobs.push(
+        getDocs(query(collection(db, 'purchaseArchives'), ...purchaseScope)).then((snap) => {
+          const loaded: PurchaseArchiveRecord[] = [];
+          snap.forEach((d) => loaded.push(d.data() as PurchaseArchiveRecord));
+          setPurchaseArchives(loaded);
+        })
+      );
+    }
+    await Promise.all(jobs);
+    setArchivesHistoryLoaded(true);
+  };
 
   // Helper to safely persist notifications without blocking primary actions,
   // without issuing pre-create getDoc (which produces permission-denied on non-existent docs),
@@ -6749,6 +6865,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         currentBranch,
         employees,
         closings,
+        closingsHistoryLoaded,
+        loadOlderClosings,
+        archivesHistoryLoaded,
+        loadAllArchives,
         closingArchives,
         purchaseArchives,
         auditLogs,

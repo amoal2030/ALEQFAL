@@ -11,6 +11,7 @@
 import ExcelJS from 'exceljs';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db, OperationType } from '../lib/firebase';
+import { getSessionCached, setSessionCached } from './sessionCache';
 import type {
   Branch,
   Organization,
@@ -547,16 +548,21 @@ export async function fetchOrganizationPurchasesForReport(
   orgId: string
 ): Promise<Purchase[]> {
   assertManagerOrgScope(userProfile, orgId);
+  const cacheKey = `purchases:report:${orgId}`;
+  const cached = getSessionCached<Purchase[]>(cacheKey, 90_000);
+  if (cached) return cached;
   try {
     const q = query(collection(db, 'purchases'), where('orgId', '==', orgId));
     const snap = await getDocs(q);
-    return snap.docs
+    const list = snap.docs
       .map((d) => ({ ...(d.data() as Purchase), id: d.id }))
       .filter((p) => p.orgId === orgId)
       .sort((a, b) => {
         if (a.date !== b.date) return b.date.localeCompare(a.date);
         return (b.createdAt || '').localeCompare(a.createdAt || '');
       });
+    setSessionCached(cacheKey, list);
+    return list;
   } catch (err) {
     throw mapReportFirestoreError(err, OperationType.LIST, 'purchases');
   }
@@ -567,13 +573,18 @@ export async function fetchOrganizationSuppliersForReport(
   orgId: string
 ): Promise<Supplier[]> {
   assertManagerOrgScope(userProfile, orgId);
+  const cacheKey = `suppliers:report:${orgId}`;
+  const cached = getSessionCached<Supplier[]>(cacheKey, 90_000);
+  if (cached) return cached;
   try {
     const q = query(collection(db, 'suppliers'), where('orgId', '==', orgId));
     const snap = await getDocs(q);
-    return snap.docs
+    const list = snap.docs
       .map((d) => ({ ...(d.data() as Supplier), id: d.id }))
       .filter((s) => s.orgId === orgId)
       .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+    setSessionCached(cacheKey, list);
+    return list;
   } catch (err) {
     throw mapReportFirestoreError(err, OperationType.LIST, 'suppliers');
   }

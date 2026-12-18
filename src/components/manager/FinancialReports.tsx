@@ -56,7 +56,14 @@ const STATUS_MAP: Record<
 };
 
 export const FinancialReports: React.FC = () => {
-  const { closings, branches, employees, currentOrg, userProfile } = useAuth();
+  const { closings, branches, employees, currentOrg, userProfile, loadOlderClosings } = useAuth();
+
+  // Reports can cover any period, so load full closing history on open
+  // (the live listener only keeps a recent window).
+  React.useEffect(() => {
+    void loadOlderClosings().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const { language, tr } = useLanguage();
   const effectivePerms = resolveEffectivePermissions(userProfile);
   const canExport = effectivePerms.canExportReports;

@@ -16,6 +16,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db, OperationType } from '../lib/firebase';
+import { getSessionCached, setSessionCached, invalidateSessionCache } from './sessionCache';
 import type { AppNotification, AuditLog, Supplier, UserProfile } from '../types';
 import { roundCurrency } from '../utils/accounting';
 import { buildSupplierAddedNotification } from '../utils/notifications';
@@ -784,16 +785,21 @@ export async function fetchOrgSuppliersForManagement(
     );
   }
 
+  const cacheKey = `suppliers:management:${orgId}`;
+  const cached = getSessionCached<Supplier[]>(cacheKey, 90_000);
+  if (cached) return cached;
   try {
     const q = query(collection(db, 'suppliers'), where('orgId', '==', orgId));
     const snap = await getDocs(q);
-    return snap.docs
+    const list = snap.docs
       .map((d) => ({ ...(d.data() as Supplier), id: d.id }))
       .filter((s) => s.orgId === orgId)
       .sort((a, b) => {
         if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
         return a.name.localeCompare(b.name, 'ar');
       });
+    setSessionCached(cacheKey, list);
+    return list;
   } catch (err) {
     throw mapSupplierFirestoreError(err, OperationType.LIST, 'suppliers');
   }
@@ -860,6 +866,7 @@ export async function createSupplier(params: {
     batch.set(doc(db, 'auditLogs', auditLog.id), auditLog);
     batch.set(doc(db, 'notifications', notification.id), notification);
     await batch.commit();
+    invalidateSessionCache('suppliers:');
     return supplier;
   } catch (err) {
     throw mapSupplierFirestoreError(err, OperationType.CREATE, `suppliers/${supplier.id}`);
@@ -896,6 +903,7 @@ export async function updateSupplier(params: {
     batch.update(doc(db, 'suppliers', supplierId), firestorePatch);
     batch.set(doc(db, 'auditLogs', auditLog.id), auditLog);
     await batch.commit();
+    invalidateSessionCache('suppliers:');
     return updatedSupplier;
   } catch (err) {
     throw mapSupplierFirestoreError(err, OperationType.UPDATE, `suppliers/${supplierId}`);
@@ -923,6 +931,7 @@ export async function toggleSupplierStatus(params: {
     });
     batch.set(doc(db, 'auditLogs', auditLog.id), auditLog);
     await batch.commit();
+    invalidateSessionCache('suppliers:');
     return {
       ...params.targetSupplier,
       isActive: nextIsActive,
@@ -978,6 +987,7 @@ export async function deleteSupplierSafely(params: {
     batch.delete(doc(db, 'suppliers', supplierId));
     batch.set(doc(db, 'auditLogs', auditLog.id), auditLog);
     await batch.commit();
+    invalidateSessionCache('suppliers:');
     return { deleted: true, supplierId };
   } catch (err) {
     throw mapSupplierFirestoreError(err, OperationType.DELETE, `suppliers/${supplierId}`);

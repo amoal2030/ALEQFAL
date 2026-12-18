@@ -71,6 +71,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
     currentOrg,
     branches,
     purchaseArchives,
+    loadAllArchives,
     archivePurchaseToDrive,
     archivePendingPurchasesToDrive,
     downloadArchivedPurchaseExcelFromDrive,
@@ -79,6 +80,13 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
   const currency = currentOrg?.currency || 'SAR';
   const isManager = userProfile?.role === 'manager' && userProfile?.isActive === true;
   const appliedFocusNonceRef = useRef<number | null>(null);
+
+  // Pending-archival counts need the full archive history, not just the
+  // recent window kept by the live listener.
+  useEffect(() => {
+    void loadAllArchives().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);

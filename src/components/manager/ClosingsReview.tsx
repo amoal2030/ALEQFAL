@@ -28,6 +28,8 @@ export const ClosingsReview: React.FC = () => {
     userProfile,
     closings,
     closingArchives,
+    closingsHistoryLoaded,
+    loadOlderClosings,
     branches,
     currentOrg,
     reviewShiftClosing,
@@ -65,6 +67,7 @@ export const ClosingsReview: React.FC = () => {
   const [archiveBusyId, setArchiveBusyId] = useState<string | null>(null);
   const [downloadBusyId, setDownloadBusyId] = useState<string | null>(null);
   const [batchArchiveLoading, setBatchArchiveLoading] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
   const [archiveFeedback, setArchiveFeedback] = useState<{
     type: 'success' | 'warning' | 'error';
     message: string;
@@ -359,6 +362,27 @@ export const ClosingsReview: React.FC = () => {
             )}
           </span>
         </div>
+
+        {!closingsHistoryLoaded && (
+          <button
+            onClick={async () => {
+              setLoadingOlder(true);
+              try {
+                await loadOlderClosings();
+              } catch {
+                // keep the recent window; user can retry
+              } finally {
+                setLoadingOlder(false);
+              }
+            }}
+            disabled={loadingOlder}
+            className="text-xs font-semibold text-[#1764FF] dark:text-[#6CA2FF] hover:underline disabled:opacity-50"
+          >
+            {loadingOlder
+              ? tr('جاري تحميل الإقفالات الأقدم...', 'Loading older closings...', 'پرانی کلوزنگز لوڈ ہو رہی ہیں...')
+              : tr('تحميل الإقفالات الأقدم من 90 يومًا', 'Load closings older than 90 days', '90 دن سے پرانی کلوزنگز لوڈ کریں')}
+          </button>
+        )}
 
         {(selectedBranchId !== 'all' || selectedStatus !== 'all' || selectedPeriod !== 'all' || selectedDate) && (
           <button

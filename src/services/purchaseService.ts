@@ -8,10 +8,13 @@ import {
   collection,
   doc,
   getDocs,
+  limit,
+  orderBy,
   query,
   where,
   writeBatch,
 } from 'firebase/firestore';
+import { getSessionCached, setSessionCached, invalidateSessionCache } from './sessionCache';
 import { db, OperationType } from '../lib/firebase';
 import type {
   AttachmentItem,
@@ -627,6 +630,9 @@ export async function fetchSelectableSuppliers(
     );
   }
 
+  const cacheKey = `suppliers:selectable:${orgId}`;
+  const cached = getSessionCached<Supplier[]>(cacheKey, 90_000);
+  if (cached) return cached;
   try {
     const q = query(collection(db, 'suppliers'), where('orgId', '==', orgId));
     const snap = await getDocs(q);
@@ -634,6 +640,7 @@ export async function fetchSelectableSuppliers(
       .map((d) => ({ ...(d.data() as Supplier), id: d.id }))
       .filter((s) => s.orgId === orgId && s.isActive === true)
       .sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+    setSessionCached(cacheKey, list);
     return list;
   } catch (err) {
     throw mapPurchaseFirestoreError(err, OperationType.LIST, 'suppliers');
@@ -665,12 +672,32 @@ export async function fetchRecentPurchases(
       constraints.push(where('branchId', '==', assignedBranchId));
     }
 
-    const q = query(collection(db, 'purchases'), ...constraints);
-    const snap = await getDocs(q);
-    return snap.docs
-      .map((d) => ({ ...(d.data() as Purchase), id: d.id }))
-      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
-      .slice(0, maxItems);
+    const cacheKey = `purchases:recent:${orgId}:${userProfile.role}:${maxItems}`;
+    const cached = getSessionCached<Purchase[]>(cacheKey, 60_000);
+    if (cached) return cached;
+    let result: Purchase[];
+    try {
+      // Bounded query: only the newest invoices instead of the whole
+      // collection. Needs a composite index (orgId + createdAt); if it is
+      // missing this throws and we fall back to the full read below.
+      const bounded = query(
+        collection(db, 'purchases'),
+        ...constraints,
+        orderBy('createdAt', 'desc'),
+        limit(maxItems)
+      );
+      const snap = await getDocs(bounded);
+      result = snap.docs.map((d) => ({ ...(d.data() as Purchase), id: d.id }));
+    } catch {
+      const q = query(collection(db, 'purchases'), ...constraints);
+      const snap = await getDocs(q);
+      result = snap.docs
+        .map((d) => ({ ...(d.data() as Purchase), id: d.id }))
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))
+        .slice(0, maxItems);
+    }
+    setSessionCached(cacheKey, result);
+    return result;
   } catch (err) {
     throw mapPurchaseFirestoreError(err, OperationType.LIST, 'purchases');
   }
@@ -711,6 +738,7 @@ export async function savePurchaseInvoice(
     batch.set(doc(db, 'notifications', notification.id), notification);
 
     await batch.commit();
+    invalidateSessionCache('purchases:');
     return prepared.data;
   } catch (err) {
     throw mapPurchaseFirestoreError(err, OperationType.CREATE, `purchases/${purchase.id}`, {
