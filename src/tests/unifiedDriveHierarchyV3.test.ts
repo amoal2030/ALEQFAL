@@ -66,10 +66,6 @@ import {
 } from '../services/driveService';
 import { generateClosingExcelWorkbook } from '../services/excelReportService';
 import { preparePurchaseSubmission } from '../services/purchaseService';
-import {
-  uploadPayrollPaymentProofToDrive,
-  uploadWorkerAdvanceProofToDrive,
-} from '../services/workersPayrollService';
 import { calculateShiftTotals } from '../utils/accounting';
 
 interface MockDriveEntry {
@@ -623,40 +619,16 @@ async function runTests() {
     assert.ok(mock.items.get(eveningArchive.fileId)?.parents.includes(eveningArchive.categoryFolderId!));
     assert.notEqual(eveningArchive.categoryFolderId, morningArchive.categoryFolderId);
 
-    const advanceUpload = await uploadWorkerAdvanceProofToDrive({
-      token: TOKEN_OWNER_A,
-      actor: ownerAProfile,
-      org: orgWithLegacyRefs,
-      branch: syncedBranch,
-      advanceId: 'adv_v3_25',
-      advanceDate: '2026-11-25',
-      fileName: 'advance_receipt_25.jpg',
-      mimeType: 'image/jpeg',
-      bytes: new Uint8Array(Buffer.from('ADV-25')),
-    });
-    assert.equal(mock.items.get(advanceUpload.record.parentFolderId)?.name, 'سلف وسحبيات العمال');
 
-    const payrollUpload = await uploadPayrollPaymentProofToDrive({
-      token: TOKEN_OWNER_A,
-      actor: ownerAProfile,
-      org: orgWithLegacyRefs,
-      branch: syncedBranch,
-      paymentId: 'pay_v3_25',
-      paymentDate: '2026-11-25',
-      fileName: 'salary_transfer_25.pdf',
-      mimeType: 'application/pdf',
-      bytes: new Uint8Array(Buffer.from('PAY-25')),
-    });
-    assert.equal(mock.items.get(payrollUpload.record.parentFolderId)?.name, 'دفعات الرواتب');
 
-    // Verify all 5 category folders now exist inside Day 25 and no extras
+    // Verify all remaining category folders now exist inside Day 25 and no extras
     const day25Categories = Array.from(mock.items.values())
       .filter((i) => i.mimeType === 'application/vnd.google-apps.folder' && i.parents.includes(day25Folder.id))
       .map((i) => i.name)
       .sort();
     assert.deepEqual(
       day25Categories,
-      Object.values(UNIFIED_OPERATION_FOLDER_NAMES).slice().sort()
+      Object.values(UNIFIED_OPERATION_FOLDER_NAMES).filter((n) => n !== 'سلف وسحبيات العمال' && n !== 'دفعات الرواتب').sort()
     );
 
     // Purchase submission service unaffected

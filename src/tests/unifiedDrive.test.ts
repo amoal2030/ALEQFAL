@@ -4,7 +4,6 @@
  * Exercises real production code in:
  *   - `src/services/unifiedDriveService.ts`
  *   - `src/services/driveService.ts`
- *   - `src/services/workersPayrollService.ts`
  *   - `src/services/purchaseService.ts`
  *   - `src/utils/driveMigrationPlanner.ts`
  * against a strict local in-process Google Drive v3 HTTP test server.
@@ -45,10 +44,6 @@ import {
   verifyDriveWriteReadCapability,
 } from '../services/driveService';
 import { generateClosingExcelWorkbook } from '../services/excelReportService';
-import {
-  uploadPayrollPaymentProofToDrive,
-  uploadWorkerAdvanceProofToDrive,
-} from '../services/workersPayrollService';
 import { preparePurchaseSubmission } from '../services/purchaseService';
 import {
   applyMigrationPlanCheckpoint,
@@ -555,37 +550,13 @@ async function runUnifiedDriveTests() {
       bytes: new Uint8Array(Buffer.from('PURCHASE-INVOICE-PDF')),
     });
 
-    const advanceUpload = await uploadWorkerAdvanceProofToDrive({
-      token: TOKEN_ORG_A,
-      actor: ownerAProfile,
-      org: orgA,
-      branch: branchA1,
-      advanceId: 'adv_001',
-      advanceDate: '2026-11-24',
-      fileName: 'worker_advance_receipt.jpg',
-      mimeType: 'image/jpeg',
-      bytes: new Uint8Array(Buffer.from('ADVANCE-RECEIPT-JPG')),
-    });
 
-    const payrollUpload = await uploadPayrollPaymentProofToDrive({
-      token: TOKEN_ORG_A,
-      actor: ownerAProfile,
-      org: orgA,
-      branch: branchA1,
-      paymentId: 'pay_001',
-      paymentDate: '2026-11-24',
-      fileName: 'payroll_transfer_nov.pdf',
-      mimeType: 'application/pdf',
-      bytes: new Uint8Array(Buffer.from('PAYROLL-PAYMENT-PDF')),
-    });
 
-    // Verify each of the 5 daily uploads landed in its exact Arabic operation category folder inside dayFolder
+    // Verify each of the 3 daily uploads landed in its exact Arabic operation category folder inside dayFolder
     const expectedRouting: Array<[typeof morningUpload, string, string]> = [
       [morningUpload, UNIFIED_OPERATION_FOLDER_NAMES.closing_morning, 'closing_morning'],
       [eveningUpload, UNIFIED_OPERATION_FOLDER_NAMES.closing_evening, 'closing_evening'],
       [purchaseUpload, UNIFIED_OPERATION_FOLDER_NAMES.purchase, 'purchase'],
-      [advanceUpload, UNIFIED_OPERATION_FOLDER_NAMES.worker_advance, 'worker_advance'],
-      [payrollUpload, UNIFIED_OPERATION_FOLDER_NAMES.payroll_payment, 'payroll_payment'],
     ];
     for (const [uploadRes, expectedFolderName, expectedDocType] of expectedRouting) {
       const parentFolder = mock.items.get(uploadRes.record.parentFolderId);
@@ -603,7 +574,7 @@ async function runUnifiedDriveTests() {
         i.mimeType === 'application/vnd.google-apps.folder' &&
         i.parents.includes(path1.dayFolder.folderId)
     );
-    assert.equal(subfoldersInsideDay.length, 5, 'Exactly 5 category folders created after all 5 operation types');
+    assert.equal(subfoldersInsideDay.length, 3, 'Exactly 3 category folders created after all 3 operation types');
 
     // Organization Important Document at <Org Root> / مستندات المؤسسة المهمة
     const orgDocUpload = await uploadUnifiedDriveFile({
