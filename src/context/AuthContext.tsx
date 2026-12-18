@@ -3970,10 +3970,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       const { bytes } = await generatePurchaseReportExcel({ report, org: targetOrg });
       const payloadHash = await sha256Hex(bytes);
-      const safeInvoiceTag = (purchase.invoiceNumber || purchase.id)
-        .replace(/[^a-zA-Z0-9._-]+/g, '-')
-        .slice(0, 60);
-      const fileName = `مشتريات-${purchase.date}-${safeInvoiceTag}-v${targetRevision}.xlsx`;
+      const safeInvoiceTag =
+        (purchase.invoiceNumber || purchase.id)
+          .replace(/[^a-zA-Z0-9_-]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 60) || purchase.id;
+      // ASCII-only file name, mirroring closing archive names
+      // (AL_EQFAL_..._v{rev}.xlsx): the published Firestore rules may
+      // validate driveExcelFileName more strictly than the repo copy,
+      // and an Arabic-prefixed name is a needless rejection risk.
+      const fileName = `AL_EQFAL_purchase_${purchase.date}_${safeInvoiceTag}_v${targetRevision}.xlsx`;
 
       // 2. Upload to the unified daily hierarchy under مشتريات اليوم.
       const uploadResult = await uploadUnifiedDriveFile({
@@ -4024,28 +4030,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         archivedBy: targetUserUid,
         updatedAt: nowIso,
       };
-      // Optional in rules; only include when it satisfies their format/length
-      // validation so a malformed link can never reject the whole record.
-      const webViewLink = uploadResult.record.webViewLink;
-      if (
-        typeof webViewLink === 'string' &&
-        webViewLink.length >= 12 &&
-        webViewLink.length <= 512 &&
-        /^https:\/\/[a-zA-Z0-9.\-]+\/.*$/.test(webViewLink)
-      ) {
-        archivedFields.driveExcelWebViewLink = webViewLink;
-      }
+      // driveExcelWebViewLink is optional in rules and downloads use the
+      // fileId, so it is deliberately omitted: a stricter published-rules
+      // link pattern (e.g. rejecting the ?usp=drivesdk query) must never
+      // reject the whole archive record.
       if (isReArchive && prevArchive?.driveExcelFileId) {
         archivedFields.previousDriveExcelFileId = prevArchive.driveExcelFileId;
       }
 
-      if (!prevArchive) {
-        await setDoc(archiveDocRef, archivedFields);
-      } else {
-        await updateDoc(archiveDocRef, {
-          ...archivedFields,
-          archiveError: deleteField(),
-        });
+      try {
+        if (!prevArchive) {
+          await setDoc(archiveDocRef, archivedFields);
+        } else {
+          await updateDoc(archiveDocRef, {
+            ...archivedFields,
+            archiveError: deleteField(),
+          });
+        }
+      } catch (writeErr: any) {
+        // Stage-label the failure so a rules rejection is diagnosable
+        // from the UI message alone (upload already succeeded here).
+        throw new Error(
+          `رُفع الملف إلى Google Drive لكن رُفض تسجيل الأرشفة في Firestore (${prevArchive ? 'تحديث' : 'إنشاء'} سجل purchaseArchives، ملف ${archivedFields.driveExcelFileName}): ${writeErr?.message || writeErr}`
+        );
       }
 
       const savedRecord = archivedFields as PurchaseArchiveRecord;
