@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth, type PurchaseArchiveKnownData } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import type { Purchase, PurchaseArchiveRecord, PurchaseLineItem, Supplier } from '../../types';
 import { formatCurrency } from '../../utils/accounting';
@@ -218,6 +218,21 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
     [purchaseArchives]
   );
 
+  // Everything the reports screen already loaded for an invoice, passed to
+  // archiving so it does not re-read those docs from Firestore per invoice
+  // (daily free read quota). knownArchive null = no archive record yet.
+  const knownArchiveDataFor = useCallback(
+    (purchase: Purchase): PurchaseArchiveKnownData => ({
+      knownPurchase: purchase,
+      knownArchive: purchaseArchiveMap.get(purchase.id) ?? null,
+      knownBranch: branches.find(
+        (b) => b.id === purchase.branchId && b.orgId === purchase.orgId
+      ),
+      knownItems: itemsCache[purchase.id],
+    }),
+    [purchaseArchiveMap, branches, itemsCache]
+  );
+
   const needsPurchaseArchive = useCallback(
     (purchase: Purchase) => {
       const arch = purchaseArchiveMap.get(purchase.id);
@@ -275,7 +290,11 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
     setArchiveBusyId(purchaseId);
     setArchiveFeedback(null);
     try {
-      const saved = await archivePurchaseToDrive(purchaseId, { interactiveAuthIfNeeded: true });
+      const knownPurchase = purchases.find((p) => p.id === purchaseId);
+      const saved = await archivePurchaseToDrive(purchaseId, {
+        interactiveAuthIfNeeded: true,
+        ...(knownPurchase ? knownArchiveDataFor(knownPurchase) : {}),
+      });
       setArchiveFeedback({
         type: 'success',
         message: tr(
@@ -308,7 +327,15 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
     try {
       const result = await archivePendingPurchasesToDrive(
         pendingArchivePurchases.map((purchase) => purchase.id),
-        { onProgress: (done, total) => setBatchArchiveProgress({ done, total }) }
+        {
+          onProgress: (done, total) => setBatchArchiveProgress({ done, total }),
+          knownByPurchaseId: Object.fromEntries(
+            pendingArchivePurchases.map((purchase) => [
+              purchase.id,
+              knownArchiveDataFor(purchase),
+            ])
+          ),
+        }
       );
       if (result.failed.length === 0) {
         setArchiveFeedback({

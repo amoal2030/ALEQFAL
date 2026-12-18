@@ -22,6 +22,7 @@ import {
 import {
   doc,
   getDoc,
+  getDocFromCache,
   getDocFromServer,
   setDoc,
   updateDoc,
@@ -69,6 +70,7 @@ import {
   InviteBlockReason,
   AccessErrorReason,
   Purchase,
+  PurchaseLineItem,
   AttachmentItem,
   UserRole,
   AppNotification,
@@ -335,11 +337,15 @@ interface AuthContextType {
   ) => Promise<{ fileName: string; revision: number }>;
   archivePurchaseToDrive: (
     purchaseId: string,
-    options?: { interactiveAuthIfNeeded?: boolean }
+    options?: { interactiveAuthIfNeeded?: boolean } & PurchaseArchiveKnownData
   ) => Promise<PurchaseArchiveRecord>;
   archivePendingPurchasesToDrive: (
     purchaseIds: string[],
-    options?: { onProgress?: (done: number, total: number) => void }
+    options?: {
+      onProgress?: (done: number, total: number) => void;
+      /** Already-loaded data per purchaseId, to avoid per-invoice doc reads. */
+      knownByPurchaseId?: Record<string, PurchaseArchiveKnownData>;
+    }
   ) => Promise<{
     succeeded: string[];
     failed: Array<{ purchaseId: string; error: string }>;
@@ -541,6 +547,18 @@ interface AuthContextType {
   emitSecurityAccessDeniedAlert: (detail: string) => Promise<void>;
 }
 
+/** Data the caller already has in memory for purchase archiving. Passing it
+ * avoids billed Firestore reads: the daily free read quota is easily burned
+ * by per-invoice getDocFromServer calls in a large archive batch.
+ * `knownArchive: null` means "known to have no archive record yet";
+ * leaving it undefined means unknown, so the record is read (cache-first). */
+export interface PurchaseArchiveKnownData {
+  knownPurchase?: Purchase;
+  knownArchive?: PurchaseArchiveRecord | null;
+  knownBranch?: Branch;
+  knownItems?: PurchaseLineItem[];
+}
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -599,6 +617,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const notificationSoundEnabledRef = useRef<boolean>(true);
   const emittedThresholdTrackerRef = useRef(new NotificationPersistenceTracker());
   const loadedNotificationIdsRef = useRef<Set<string>>(new Set());
+  // Purchase line items fetched during this session, keyed by
+  // purchaseId + normalized updatedAt, so repeated archive attempts for the
+  // same invoice version do not re-read the items subcollection each time.
+  const purchaseItemsMemoRef = useRef<Map<string, PurchaseLineItem[]>>(new Map());
   const inFlightSuperAdminActionsRef = useRef(new InFlightActionGuard());
 
   activeUserUidRef.current = currentUser?.uid ?? null;
@@ -3848,7 +3870,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
    */
   const archivePurchaseToDrive = async (
     purchaseId: string,
-    options?: { interactiveAuthIfNeeded?: boolean }
+    options?: { interactiveAuthIfNeeded?: boolean } & PurchaseArchiveKnownData
   ): Promise<PurchaseArchiveRecord> => {
     const interactiveAuthIfNeeded = options?.interactiveAuthIfNeeded ?? true;
 
@@ -3870,23 +3892,46 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     const purchaseDocRef = doc(db, 'purchases', purchaseId);
-    const purchaseSnap = await getDocFromServer(purchaseDocRef).catch(() => getDoc(purchaseDocRef));
-    if (!purchaseSnap.exists()) {
-      throw new Error('سجل فاتورة المشتريات غير موجود.');
+    // Read-quota saving: prefer data the caller already loaded, then the
+    // persistent local cache; only a cache miss costs a billed server read.
+    // (Plain getDoc still reads from the server while online, and
+    // getDocFromServer always does.) Rules still validate the archive
+    // record against the server purchase doc on write.
+    let purchase: Purchase;
+    if (options?.knownPurchase && options.knownPurchase.id === purchaseId) {
+      purchase = options.knownPurchase;
+    } else {
+      const cachedSnap = await getDocFromCache(purchaseDocRef).catch(() => null);
+      const purchaseSnap =
+        cachedSnap && cachedSnap.exists() ? cachedSnap : await getDoc(purchaseDocRef);
+      if (!purchaseSnap.exists()) {
+        throw new Error('سجل فاتورة المشتريات غير موجود.');
+      }
+      purchase = { ...(purchaseSnap.data() as Purchase), id: purchaseSnap.id };
     }
-
-    const purchase = { ...(purchaseSnap.data() as Purchase), id: purchaseSnap.id };
     if (purchase.orgId !== targetOrgId) {
       throw new Error('لا يمكن أرشفة فاتورة مشتريات تابعة لمؤسسة أخرى.');
     }
 
     const { yearMonth } = assertValidIsoCalendarDate(purchase.date);
 
-    let branch = branches.find((b) => b.id === purchase.branchId && b.orgId === targetOrgId) || null;
+    let branch =
+      (options?.knownBranch &&
+      options.knownBranch.id === purchase.branchId &&
+      options.knownBranch.orgId === targetOrgId
+        ? options.knownBranch
+        : null) ||
+      branches.find((b) => b.id === purchase.branchId && b.orgId === targetOrgId) ||
+      null;
     if (!branch) {
-      const brSnap = await getDoc(doc(db, 'branches', purchase.branchId));
+      const branchRef = doc(db, 'branches', purchase.branchId);
+      const cachedBranchSnap = await getDocFromCache(branchRef).catch(() => null);
+      const brSnap =
+        cachedBranchSnap && cachedBranchSnap.exists()
+          ? cachedBranchSnap
+          : await getDoc(branchRef);
       if (brSnap.exists()) {
-        branch = brSnap.data() as Branch;
+        branch = { ...(brSnap.data() as Branch), id: brSnap.id };
       }
     }
     if (!branch || branch.orgId !== targetOrgId) {
@@ -3900,14 +3945,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const archiveDocRef = doc(db, 'purchaseArchives', purchaseId);
     let prevArchive: PurchaseArchiveRecord | null = null;
-    try {
-      const archSnap = await getDocFromServer(archiveDocRef).catch(() => getDoc(archiveDocRef));
-      if (archSnap.exists()) {
-        prevArchive = archSnap.data() as PurchaseArchiveRecord;
-      }
-    } catch {
+    if (options && 'knownArchive' in options) {
+      // Caller already knows the archive state (null = no record yet).
       prevArchive =
-        purchaseArchives.find((a) => a.purchaseId === purchaseId && a.orgId === targetOrgId) || null;
+        options.knownArchive &&
+        options.knownArchive.purchaseId === purchaseId &&
+        options.knownArchive.orgId === targetOrgId
+          ? options.knownArchive
+          : null;
+    } else {
+      // The purchaseArchives listener already keeps these records in memory;
+      // only fall back to a doc read (cache first) when it has not loaded.
+      prevArchive =
+        purchaseArchives.find((a) => a.purchaseId === purchaseId && a.orgId === targetOrgId) ||
+        null;
+      if (!prevArchive) {
+        const cachedArchSnap = await getDocFromCache(archiveDocRef).catch(() => null);
+        if (cachedArchSnap) {
+          prevArchive = cachedArchSnap.exists()
+            ? (cachedArchSnap.data() as PurchaseArchiveRecord)
+            : null;
+        } else {
+          const archSnap = await getDoc(archiveDocRef);
+          prevArchive = archSnap.exists()
+            ? (archSnap.data() as PurchaseArchiveRecord)
+            : null;
+        }
+      }
     }
 
     // Already archived cleanly for the current purchase version -> idempotent return
@@ -3960,7 +4024,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       // 1. Generate the purchase Excel workbook for this single invoice,
       //    including its line items subcollection when present.
-      const items = await fetchPurchaseItemsForInvoice(purchase);
+      const itemsMemoKey = `${purchase.id}:${normalizeToIsoTimestamp(purchase.updatedAt) || ''}`;
+      let items =
+        options?.knownItems ?? purchaseItemsMemoRef.current.get(itemsMemoKey) ?? null;
+      if (!items) {
+        items = await fetchPurchaseItemsForInvoice(purchase);
+        purchaseItemsMemoRef.current.set(itemsMemoKey, items);
+      }
       const report = computePurchaseReport({
         purchases: [purchase],
         branches: [branch],
@@ -4107,7 +4177,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
    */
   const archivePendingPurchasesToDrive = async (
     purchaseIds: string[],
-    options?: { onProgress?: (done: number, total: number) => void }
+    options?: {
+      onProgress?: (done: number, total: number) => void;
+      knownByPurchaseId?: Record<string, PurchaseArchiveKnownData>;
+    }
   ) => {
     const succeeded: string[] = [];
     const failed: Array<{ purchaseId: string; error: string }> = [];
@@ -4121,7 +4194,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const id = purchaseIds[nextIndex];
         nextIndex += 1;
         try {
-          await archivePurchaseToDrive(id, { interactiveAuthIfNeeded: true });
+          await archivePurchaseToDrive(id, {
+            interactiveAuthIfNeeded: true,
+            ...(options?.knownByPurchaseId?.[id] || {}),
+          });
           succeeded.push(id);
         } catch (err: any) {
           failed.push({
@@ -4162,11 +4238,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     const archiveDocRef = doc(db, 'purchaseArchives', purchaseId);
-    const archiveSnap = await getDocFromServer(archiveDocRef).catch(() => getDoc(archiveDocRef));
-    if (!archiveSnap.exists()) {
-      throw new Error('لا يوجد سجل أرشفة Google Drive لفاتورة المشتريات هذه حتى الآن.');
+    // Prefer the listener-loaded record / local cache over a billed read.
+    let archiveRecord: PurchaseArchiveRecord | null =
+      purchaseArchives.find(
+        (a) => a.purchaseId === purchaseId && (!targetOrgId || a.orgId === targetOrgId)
+      ) || null;
+    if (!archiveRecord) {
+      const cachedSnap = await getDocFromCache(archiveDocRef).catch(() => null);
+      const archiveSnap =
+        cachedSnap && cachedSnap.exists() ? cachedSnap : await getDoc(archiveDocRef);
+      if (!archiveSnap.exists()) {
+        throw new Error('لا يوجد سجل أرشفة Google Drive لفاتورة المشتريات هذه حتى الآن.');
+      }
+      archiveRecord = archiveSnap.data() as PurchaseArchiveRecord;
     }
-    const archiveRecord = archiveSnap.data() as PurchaseArchiveRecord;
     if (!targetOrg || !targetOrgId || archiveRecord.orgId !== targetOrgId) {
       throw new Error('لا يمكن تنزيل ملف أرشيف تابع لمؤسسة أخرى.');
     }
