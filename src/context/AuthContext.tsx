@@ -330,7 +330,7 @@ interface AuthContextType {
   superAdminOverview: SuperAdminOverviewData | null;
   superAdminLoading: boolean;
   superAdminError: string | null;
-  loadSuperAdminOverview: () => Promise<void>;
+  loadSuperAdminOverview: (options?: { force?: boolean }) => Promise<void>;
   createSuperAdminOrganizationWithInvite: (input: {
     name: string;
     taxNumber?: string;
@@ -563,6 +563,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const prevUserUidRef = useRef<string | null>(null);
   const prevOrgIdRef = useRef<string | null>(null);
   const loadInFlightRef = useRef<{ uid: string; promise: Promise<void> } | null>(null);
+  const superAdminOverviewCacheRef = useRef<{ uid: string; loadedAt: number } | null>(null);
+  const superAdminOverviewInFlightRef = useRef(false);
   const inviteClaimLockRef = useRef<string | null>(null);
   const tenantSoundControllerRef = useRef(new NotificationSoundController());
   const saSoundControllerRef = useRef(new NotificationSoundController());
@@ -995,7 +997,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let unsubLogs = () => {};
     if (userProfile.role === 'manager') {
       const logsRef = collection(db, 'auditLogs');
-      const logsQuery = query(logsRef, where('orgId', '==', currentOrg.id));
+      const logsQuery = query(logsRef, where('orgId', '==', currentOrg.id), limit(200));
       unsubLogs = onSnapshot(
         logsQuery,
         (snapshot) => {
@@ -3761,9 +3763,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const isSuperAdmin = isVerifiedSuperAdmin(currentUser);
 
-  const loadSuperAdminOverview = async () => {
+  const loadSuperAdminOverview = async (options?: { force?: boolean }) => {
+    // Quota guard: dashboard mounts / re-renders reuse the cached overview
+    // for 2 minutes instead of re-reading organizations+branches+users.
+    // Explicit refreshes and post-mutation reloads pass force (default).
+    const cache = superAdminOverviewCacheRef.current;
+    if (
+      options?.force === false &&
+      cache &&
+      cache.uid === auth.currentUser?.uid &&
+      Date.now() - cache.loadedAt < 120_000
+    ) {
+      return;
+    }
+    if (superAdminOverviewInFlightRef.current) return;
+    superAdminOverviewInFlightRef.current = true;
     const activeAuthUser = auth.currentUser;
     if (!isVerifiedSuperAdmin(activeAuthUser) || !activeAuthUser) {
+      superAdminOverviewInFlightRef.current = false;
       setSuperAdminOverview(null);
       const errMsg = 'غير مصرح بالوصول إلى لوحة المدير الرئيسي.';
       setSuperAdminError(errMsg);
@@ -3778,6 +3795,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         databaseId: TARGET_FIRESTORE_DATABASE_ID,
         fetchCollection: async <T,>(colName: string): Promise<T[]> => {
           const colRef = collection(db, colName);
+          if (options?.force === false) {
+            const cachedSnap = await getDocs(colRef).catch(() => null);
+            if (cachedSnap && !cachedSnap.empty) {
+              const cachedItems: T[] = [];
+              cachedSnap.forEach((docSnap) => {
+                if (colName === 'users') {
+                  const rawUser = docSnap.data() as UserProfile;
+                  cachedItems.push({
+                    ...rawUser,
+                    uid: rawUser.uid || docSnap.id,
+                    firestoreDocId: docSnap.id,
+                  } as unknown as T);
+                } else {
+                  cachedItems.push(docSnap.data() as T);
+                }
+              });
+              return cachedItems;
+            }
+          }
           const snap = await getDocsFromServer(colRef).catch((err: any) => {
             if (isPermissionDeniedError(err)) {
               throw err;
@@ -3825,6 +3861,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ...overview,
         memberOrgHistory,
       });
+      superAdminOverviewCacheRef.current = { uid: activeAuthUser.uid, loadedAt: Date.now() };
       if (overview.diagnosticMessage) {
         setSuperAdminError(overview.diagnosticMessage);
       }
@@ -3846,6 +3883,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           : 'تعذر تحميل بيانات المراقبة من قاعدة البيانات.');
       setSuperAdminError(msg);
     } finally {
+      superAdminOverviewInFlightRef.current = false;
       setSuperAdminLoading(false);
     }
   };

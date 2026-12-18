@@ -13,6 +13,8 @@ import {
 import {
   initializeFirestore,
   getFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
   doc,
   getDoc,
   getDocs,
@@ -38,6 +40,9 @@ export const db = (() => {
       app,
       {
         experimentalForceLongPolling: true,
+        // Persistent cache: repeat reads are served locally instead of
+        // consuming Firestore daily read quota on every app open.
+        localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
       },
       firebaseConfig.firestoreDatabaseId
     );

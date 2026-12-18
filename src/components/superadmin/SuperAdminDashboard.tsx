@@ -430,7 +430,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
   useEffect(() => {
     if (isSuperAdmin) {
-      loadSuperAdminOverview().catch(() => {
+      loadSuperAdminOverview({ force: false }).catch(() => {
         // Error handled inside AuthContext
       });
     }
@@ -1589,7 +1589,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
             <button
               type="button"
               onClick={() => {
-                loadSuperAdminOverview().catch(() => {
+                loadSuperAdminOverview({ force: false }).catch(() => {
                   // Error handled in AuthContext
                 });
               }}
