@@ -78,6 +78,7 @@ export interface OrgDriveProvisionResult {
 
 // In-Memory token sessions ONLY for the active browser tab, strictly keyed by orgId
 const activeSessionsByOrg = new Map<string, DriveTokenSession>();
+const inFlightDriveAuthByOrg = new Map<string, Promise<DriveTokenSession>>();
 
 const DRIVE_FOLDER_MIME = 'application/vnd.google-apps.folder';
 
@@ -331,7 +332,7 @@ export const assertDriveSessionMatchesAccount = (
  * Requests OAuth access token via GIS, binds it strictly to `orgId` in RAM only,
  * and validates Google identity against the organization owner's Firebase Google Provider.
  */
-export const requestDriveAuthorization = async (params: {
+const requestDriveAuthorizationOnce = async (params: {
   orgId: string;
   googleUid: string;
   email: string;
@@ -497,6 +498,27 @@ export const requestDriveAuthorization = async (params: {
       reject(new Error(`فشل تهيئة عميل Google OAuth: ${err?.message || err}`));
     }
   });
+};
+
+/**
+ * Deduplicates concurrent authorization requests per organization so parallel
+ * batch archival opens a single Google popup instead of one per invoice.
+ */
+export const requestDriveAuthorization = (params: {
+  orgId: string;
+  googleUid: string;
+  email: string;
+  linkedAccount?: { linkedSub?: string; linkedEmail?: string };
+}): Promise<DriveTokenSession> => {
+  const pending = inFlightDriveAuthByOrg.get(params.orgId);
+  if (pending) return pending;
+  const run = requestDriveAuthorizationOnce(params).finally(() => {
+    if (inFlightDriveAuthByOrg.get(params.orgId) === run) {
+      inFlightDriveAuthByOrg.delete(params.orgId);
+    }
+  });
+  inFlightDriveAuthByOrg.set(params.orgId, run);
+  return run;
 };
 
 /**

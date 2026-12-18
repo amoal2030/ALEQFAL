@@ -336,7 +336,10 @@ interface AuthContextType {
     purchaseId: string,
     options?: { interactiveAuthIfNeeded?: boolean }
   ) => Promise<PurchaseArchiveRecord>;
-  archivePendingPurchasesToDrive: (purchaseIds: string[]) => Promise<{
+  archivePendingPurchasesToDrive: (
+    purchaseIds: string[],
+    options?: { onProgress?: (done: number, total: number) => void }
+  ) => Promise<{
     succeeded: string[];
     failed: Array<{ purchaseId: string; error: string }>;
   }>;
@@ -4071,24 +4074,45 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   /**
-   * Batch archives multiple pending/failed purchase invoices sequentially
-   * using the owner's single RAM Drive session, mirroring closings.
+   * Batch archives pending/failed purchase invoices with limited parallelism
+   * (3 at a time) so large backlogs finish in reasonable time, reporting
+   * progress after each invoice. Folder resolution is in-flight deduped in
+   * unifiedDriveService and Drive authorization is deduped per org in
+   * driveService, so parallel workers cannot create duplicate folders or
+   * open multiple Google popups.
    */
-  const archivePendingPurchasesToDrive = async (purchaseIds: string[]) => {
+  const archivePendingPurchasesToDrive = async (
+    purchaseIds: string[],
+    options?: { onProgress?: (done: number, total: number) => void }
+  ) => {
     const succeeded: string[] = [];
     const failed: Array<{ purchaseId: string; error: string }> = [];
+    const total = purchaseIds.length;
+    let done = 0;
+    let nextIndex = 0;
+    options?.onProgress?.(0, total);
 
-    for (const id of purchaseIds) {
-      try {
-        await archivePurchaseToDrive(id, { interactiveAuthIfNeeded: true });
-        succeeded.push(id);
-      } catch (err: any) {
-        failed.push({
-          purchaseId: id,
-          error: err?.message || 'فشل رفع ملف Excel لفاتورة المشتريات',
-        });
+    const worker = async () => {
+      while (nextIndex < total) {
+        const id = purchaseIds[nextIndex];
+        nextIndex += 1;
+        try {
+          await archivePurchaseToDrive(id, { interactiveAuthIfNeeded: true });
+          succeeded.push(id);
+        } catch (err: any) {
+          failed.push({
+            purchaseId: id,
+            error: err?.message || 'فشل رفع ملف Excel لفاتورة المشتريات',
+          });
+        } finally {
+          done += 1;
+          options?.onProgress?.(done, total);
+        }
       }
-    }
+    };
+
+    const concurrency = Math.min(3, total);
+    await Promise.all(Array.from({ length: concurrency }, () => worker()));
 
     return { succeeded, failed };
   };

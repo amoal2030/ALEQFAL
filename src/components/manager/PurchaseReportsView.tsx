@@ -93,6 +93,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
 
   const [archiveBusyId, setArchiveBusyId] = useState<string | null>(null);
   const [batchArchiveLoading, setBatchArchiveLoading] = useState(false);
+  const [batchArchiveProgress, setBatchArchiveProgress] = useState<{ done: number; total: number } | null>(null);
   const [archiveFeedback, setArchiveFeedback] = useState<{
     type: 'success' | 'warning' | 'error';
     message: string;
@@ -292,10 +293,12 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
   const handleBatchArchivePurchases = async () => {
     if (batchArchiveLoading || pendingArchivePurchases.length === 0) return;
     setBatchArchiveLoading(true);
+    setBatchArchiveProgress({ done: 0, total: pendingArchivePurchases.length });
     setArchiveFeedback(null);
     try {
       const result = await archivePendingPurchasesToDrive(
-        pendingArchivePurchases.map((purchase) => purchase.id)
+        pendingArchivePurchases.map((purchase) => purchase.id),
+        { onProgress: (done, total) => setBatchArchiveProgress({ done, total }) }
       );
       if (result.failed.length === 0) {
         setArchiveFeedback({
@@ -323,6 +326,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
       });
     } finally {
       setBatchArchiveLoading(false);
+      setBatchArchiveProgress(null);
     }
   };
 
@@ -595,7 +599,13 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
             <RefreshCw className={`w-3.5 h-3.5 ${batchArchiveLoading ? 'animate-spin' : ''}`} />
             <span>
               {batchArchiveLoading
-                ? tr('جاري رفع والتحقق من الملفات...', 'Uploading & verifying files...', 'فائلیں اپ لوڈ اور تصدیق ہو رہی ہیں...')
+                ? batchArchiveProgress
+                  ? tr(
+                      `جاري الأرشفة... ${batchArchiveProgress.done} من ${batchArchiveProgress.total}`,
+                      `Archiving... ${batchArchiveProgress.done} of ${batchArchiveProgress.total}`,
+                      `آرکائیو ہو رہا ہے... ${batchArchiveProgress.done} / ${batchArchiveProgress.total}`
+                    )
+                  : tr('جاري رفع والتحقق من الملفات...', 'Uploading & verifying files...', 'فائلیں اپ لوڈ اور تصدیق ہو رہی ہیں...')
                 : tr('أرشفة الكل في Google Drive', 'Archive All to Google Drive', 'سب کو Google Drive میں آرکائیو کریں')}
             </span>
           </button>
