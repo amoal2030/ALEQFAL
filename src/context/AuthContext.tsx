@@ -50,6 +50,7 @@ import {
   ShiftClosing,
   ClosingStatus,
   ClosingArchiveRecord,
+  PurchaseArchiveRecord,
   DriveMonthFolderRef,
   DriveHealthStatus,
   SuperAdminOverviewData,
@@ -183,11 +184,21 @@ import {
 import {
   buildUnifiedMonthFolderMapKey,
   clearUnifiedDriveFolderCache,
+  downloadUnifiedDriveFile,
+  uploadUnifiedDriveFile,
 } from '../services/unifiedDriveService';
 import {
+  computePurchaseReport,
+  DEFAULT_PURCHASE_REPORT_FILTERS,
+  fetchPurchaseItemsForInvoice,
+  generatePurchaseReportExcel,
+} from '../services/purchaseReportService';
+import {
   assertValidIsoCalendarDate,
+  CLOSING_XLSX_MIME,
   downloadXlsxBytes,
   generateClosingExcelWorkbook,
+  sha256Hex,
 } from '../services/excelReportService';
 import {
   buildClosingAdminCorrectedNotifications,
@@ -221,6 +232,7 @@ interface AuthContextType {
   employees: UserProfile[];
   closings: ShiftClosing[];
   closingArchives: ClosingArchiveRecord[];
+  purchaseArchives: PurchaseArchiveRecord[];
   auditLogs: AuditLog[];
   loading: boolean;
   needsOnboarding: boolean;
@@ -319,6 +331,17 @@ interface AuthContextType {
   }>;
   downloadArchivedExcelFromDrive: (
     closingId: string
+  ) => Promise<{ fileName: string; revision: number }>;
+  archivePurchaseToDrive: (
+    purchaseId: string,
+    options?: { interactiveAuthIfNeeded?: boolean }
+  ) => Promise<PurchaseArchiveRecord>;
+  archivePendingPurchasesToDrive: (purchaseIds: string[]) => Promise<{
+    succeeded: string[];
+    failed: Array<{ purchaseId: string; error: string }>;
+  }>;
+  downloadArchivedPurchaseExcelFromDrive: (
+    purchaseId: string
   ) => Promise<{ fileName: string; revision: number }>;
   driveReadiness: OrgDriveReadinessResult;
   logout: () => Promise<void>;
@@ -525,6 +548,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [employees, setEmployees] = useState<UserProfile[]>([]);
   const [closings, setClosings] = useState<ShiftClosing[]>([]);
   const [closingArchives, setClosingArchives] = useState<ClosingArchiveRecord[]>([]);
+  const [purchaseArchives, setPurchaseArchives] = useState<PurchaseArchiveRecord[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
@@ -594,6 +618,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setEmployees([]);
     setClosings([]);
     setClosingArchives([]);
+    setPurchaseArchives([]);
     setAuditLogs([]);
     setTenantNotifications([]);
     setTenantNotificationsHasMore(false);
@@ -1059,12 +1084,58 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setClosingArchives([]);
     }
 
+    // Purchase Drive archives, scoped like closingArchives but with purchase
+    // read roles (manager / supervisor with purchase or finance permission /
+    // branch manager of the assigned branch). Employees have no purchase read.
+    let unsubPurchaseArchives = () => {};
+    if (
+      userProfile.role === 'manager' ||
+      (userProfile.role === 'supervisor' &&
+        (effectivePerms.canManagePurchases || effectivePerms.canViewFinancialReports))
+    ) {
+      const purchaseArchivesQuery = query(
+        collection(db, 'purchaseArchives'),
+        where('orgId', '==', currentOrg.id)
+      );
+      unsubPurchaseArchives = onSnapshot(
+        purchaseArchivesQuery,
+        (snapshot) => {
+          const loaded: PurchaseArchiveRecord[] = [];
+          snapshot.forEach((d) => loaded.push(d.data() as PurchaseArchiveRecord));
+          setPurchaseArchives(loaded);
+        },
+        (error) => {
+          console.warn('Purchase archives listener notice:', error?.message);
+        }
+      );
+    } else if (userProfile.role === 'branch_manager' && assignedBranchId) {
+      const branchPurchaseArchivesQuery = query(
+        collection(db, 'purchaseArchives'),
+        where('orgId', '==', currentOrg.id),
+        where('branchId', '==', assignedBranchId)
+      );
+      unsubPurchaseArchives = onSnapshot(
+        branchPurchaseArchivesQuery,
+        (snapshot) => {
+          const loaded: PurchaseArchiveRecord[] = [];
+          snapshot.forEach((d) => loaded.push(d.data() as PurchaseArchiveRecord));
+          setPurchaseArchives(loaded);
+        },
+        (error) => {
+          console.warn('Branch purchase archives listener notice:', error?.message);
+        }
+      );
+    } else {
+      setPurchaseArchives([]);
+    }
+
     return () => {
       unsubBranches();
       unsubClosings();
       unsubUsers();
       unsubLogs();
       unsubArchives();
+      unsubPurchaseArchives();
     };
   }, [
     tenantStatus,
@@ -3761,6 +3832,352 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   };
 
+  /**
+   * Archives a purchase invoice to Google Drive exactly like shift closings:
+   * generates an Excel workbook for the invoice, uploads it to the unified
+   * daily hierarchy (<branch>/<YYYY>/<MM>/<DD>/مشتريات اليوم), and records
+   * the verified copy in `purchaseArchives/{purchaseId}`. The original
+   * purchase record stays untouched in `purchases`. Re-archival after a
+   * purchase edit bumps the revision and keeps the previous file reference.
+   * Only the organization owner/manager with Drive authorization can archive,
+   * mirroring closing archival eligibility.
+   */
+  const archivePurchaseToDrive = async (
+    purchaseId: string,
+    options?: { interactiveAuthIfNeeded?: boolean }
+  ): Promise<PurchaseArchiveRecord> => {
+    const interactiveAuthIfNeeded = options?.interactiveAuthIfNeeded ?? true;
+
+    if (!currentOrg || !currentUser) {
+      throw new Error('لا توجد مؤسسة أو جلسة مستخدم نشطة لإجراء الأرشفة في Google Drive.');
+    }
+
+    const targetOrg = currentOrg;
+    const targetOrgId = targetOrg.id;
+    const targetUserUid = currentUser.uid;
+
+    const googleProviderData = currentUser.providerData.find((p) => p.providerId === 'google.com');
+    const eligibility = assertOrgDriveAuthorizationEligibility({
+      currentUserUid: targetUserUid,
+      userProfile,
+      org: targetOrg,
+      googleUid: googleProviderData?.uid,
+      ownerEmail: googleProviderData?.email || currentUser.email || targetOrg.ownerEmail || '',
+    });
+
+    const purchaseDocRef = doc(db, 'purchases', purchaseId);
+    const purchaseSnap = await getDocFromServer(purchaseDocRef).catch(() => getDoc(purchaseDocRef));
+    if (!purchaseSnap.exists()) {
+      throw new Error('سجل فاتورة المشتريات غير موجود.');
+    }
+
+    const purchase = { ...(purchaseSnap.data() as Purchase), id: purchaseSnap.id };
+    if (purchase.orgId !== targetOrgId) {
+      throw new Error('لا يمكن أرشفة فاتورة مشتريات تابعة لمؤسسة أخرى.');
+    }
+
+    const { yearMonth } = assertValidIsoCalendarDate(purchase.date);
+
+    let branch = branches.find((b) => b.id === purchase.branchId && b.orgId === targetOrgId) || null;
+    if (!branch) {
+      const brSnap = await getDoc(doc(db, 'branches', purchase.branchId));
+      if (brSnap.exists()) {
+        branch = brSnap.data() as Branch;
+      }
+    }
+    if (!branch || branch.orgId !== targetOrgId) {
+      throw new Error('بيانات الفرع المرتبط بفاتورة المشتريات غير متوفرة أو لا تتبع للمؤسسة الحالية.');
+    }
+
+    const readiness = evaluateOrgDriveReadiness(targetOrg, branch);
+    if (!readiness.isReady) {
+      throw new Error(readiness.detail || readiness.message);
+    }
+
+    const archiveDocRef = doc(db, 'purchaseArchives', purchaseId);
+    let prevArchive: PurchaseArchiveRecord | null = null;
+    try {
+      const archSnap = await getDocFromServer(archiveDocRef).catch(() => getDoc(archiveDocRef));
+      if (archSnap.exists()) {
+        prevArchive = archSnap.data() as PurchaseArchiveRecord;
+      }
+    } catch {
+      prevArchive =
+        purchaseArchives.find((a) => a.purchaseId === purchaseId && a.orgId === targetOrgId) || null;
+    }
+
+    // Already archived cleanly for the current purchase version -> idempotent return
+    if (
+      prevArchive &&
+      prevArchive.archiveStatus === 'archived' &&
+      prevArchive.sourceUpdatedAt === purchase.updatedAt
+    ) {
+      return prevArchive;
+    }
+
+    const isReArchive = Boolean(prevArchive?.driveExcelFileId);
+    const targetRevision = isReArchive ? (prevArchive!.driveRevision || 1) + 1 : 1;
+
+    let session = getActiveDriveSession(targetOrgId);
+    if (session) {
+      try {
+        session = assertDriveSessionMatchesAccount(session, {
+          orgId: targetOrgId,
+          googleUid: eligibility.googleUid,
+          email: eligibility.ownerEmail,
+          linkedSub: targetOrg.driveGoogleSub,
+          linkedEmail: targetOrg.driveAccountEmail,
+        });
+      } catch {
+        session = null;
+      }
+    }
+
+    if (!session) {
+      if (!interactiveAuthIfNeeded) {
+        throw new Error(
+          'اضغط «أرشفة في Google Drive» لتجديد تفويض المتصفح المؤقت ورفع ملف Excel لفاتورة المشتريات.'
+        );
+      }
+      session = await requestDriveAuthorization({
+        orgId: targetOrgId,
+        googleUid: eligibility.googleUid,
+        email: eligibility.ownerEmail,
+        linkedAccount: eligibility.linkedAccount,
+      });
+    }
+
+    if (activeOrgIdRef.current !== targetOrgId || activeUserUidRef.current !== targetUserUid) {
+      throw new Error('تم تبديل المؤسسة أو الحساب أثناء الأرشفة؛ تم إيقاف الرفع لحماية عزل المؤسسات.');
+    }
+
+    try {
+      // 1. Generate the purchase Excel workbook for this single invoice,
+      //    including its line items subcollection when present.
+      const items = await fetchPurchaseItemsForInvoice(purchase);
+      const report = computePurchaseReport({
+        purchases: [purchase],
+        branches: [branch],
+        suppliers: [],
+        filters: DEFAULT_PURCHASE_REPORT_FILTERS,
+        itemsByPurchaseId: { [purchase.id]: items },
+      });
+      const { bytes } = await generatePurchaseReportExcel({ report, org: targetOrg });
+      const payloadHash = await sha256Hex(bytes);
+      const safeInvoiceTag = (purchase.invoiceNumber || purchase.id)
+        .replace(/[^a-zA-Z0-9._-]+/g, '-')
+        .slice(0, 60);
+      const fileName = `مشتريات-${purchase.date}-${safeInvoiceTag}-v${targetRevision}.xlsx`;
+
+      // 2. Upload to the unified daily hierarchy under مشتريات اليوم.
+      const uploadResult = await uploadUnifiedDriveFile({
+        token: session.accessToken,
+        actor: {
+          uid: targetUserUid,
+          orgId: targetOrgId,
+          role: userProfile?.role || 'manager',
+          isActive: Boolean(userProfile?.isActive),
+          displayName: userProfile?.displayName || currentUser.displayName || targetOrg.ownerName,
+          email: eligibility.ownerEmail,
+          googleUid: eligibility.googleUid,
+        },
+        org: targetOrg,
+        branch,
+        documentType: 'purchase',
+        documentDate: purchase.date,
+        recordId: purchase.id,
+        fileName,
+        mimeType: CLOSING_XLSX_MIME,
+        bytes,
+        revision: targetRevision,
+        updateIfExists: false,
+      });
+
+      if (activeOrgIdRef.current !== targetOrgId || activeUserUidRef.current !== targetUserUid) {
+        throw new Error('تم تبديل المؤسسة أثناء الرفع؛ تم إيقاف تحديث Firestore.');
+      }
+
+      const nowIso = new Date().toISOString();
+      const archivedFields: Record<string, any> = {
+        purchaseId: purchase.id,
+        orgId: targetOrgId,
+        branchId: purchase.branchId,
+        yearMonth,
+        archiveStatus: 'archived',
+        driveExcelFileId: uploadResult.record.fileId,
+        driveExcelFileName: uploadResult.record.fileName,
+        driveExcelWebViewLink: uploadResult.record.webViewLink,
+        driveMonthFolderId: uploadResult.record.parentFolderId,
+        drivePayloadHash: payloadHash,
+        driveRevision: targetRevision,
+        sourceUpdatedAt: purchase.updatedAt,
+        archivedAt: nowIso,
+        archivedBy: targetUserUid,
+        updatedAt: nowIso,
+      };
+      if (isReArchive && prevArchive?.driveExcelFileId) {
+        archivedFields.previousDriveExcelFileId = prevArchive.driveExcelFileId;
+      }
+
+      if (!prevArchive) {
+        await setDoc(archiveDocRef, archivedFields);
+      } else {
+        await updateDoc(archiveDocRef, {
+          ...archivedFields,
+          archiveError: deleteField(),
+        });
+      }
+
+      const savedRecord = archivedFields as PurchaseArchiveRecord;
+      if (activeOrgIdRef.current === targetOrgId) {
+        setPurchaseArchives((prev) => {
+          const filteredList = prev.filter((item) => item.purchaseId !== purchase.id);
+          return [savedRecord, ...filteredList];
+        });
+      }
+
+      return savedRecord;
+    } catch (err: any) {
+      if (!isOAuthCancellationOrConfigError(err) && activeOrgIdRef.current === targetOrgId) {
+        const errTime = new Date().toISOString();
+        const rawMsg = String(err?.message || err || 'فشل أرشفة ملف Excel في Google Drive').trim();
+        const safeError = (rawMsg.length >= 5 ? rawMsg : `خطأ أرشفة: ${rawMsg}`).slice(0, 1000);
+
+        try {
+          if (!prevArchive) {
+            await setDoc(archiveDocRef, {
+              purchaseId: purchase.id,
+              orgId: targetOrgId,
+              branchId: purchase.branchId,
+              yearMonth,
+              archiveStatus: 'failed',
+              archiveError: safeError,
+              updatedAt: errTime,
+            });
+          } else if (prevArchive.archiveStatus !== 'archived') {
+            await updateDoc(archiveDocRef, {
+              archiveStatus: 'failed',
+              archiveError: safeError,
+              updatedAt: errTime,
+            });
+          }
+        } catch (persistErr) {
+          console.warn('Notice recording archive failure in purchaseArchives:', persistErr);
+        }
+      }
+
+      throw err;
+    }
+  };
+
+  /**
+   * Batch archives multiple pending/failed purchase invoices sequentially
+   * using the owner's single RAM Drive session, mirroring closings.
+   */
+  const archivePendingPurchasesToDrive = async (purchaseIds: string[]) => {
+    const succeeded: string[] = [];
+    const failed: Array<{ purchaseId: string; error: string }> = [];
+
+    for (const id of purchaseIds) {
+      try {
+        await archivePurchaseToDrive(id, { interactiveAuthIfNeeded: true });
+        succeeded.push(id);
+      } catch (err: any) {
+        failed.push({
+          purchaseId: id,
+          error: err?.message || 'فشل رفع ملف Excel لفاتورة المشتريات',
+        });
+      }
+    }
+
+    return { succeeded, failed };
+  };
+
+  /**
+   * Downloads the original archived purchase .xlsx from Google Drive using
+   * the stored `driveExcelFileId`, mirroring archived closing downloads.
+   */
+  const downloadArchivedPurchaseExcelFromDrive = async (
+    purchaseId: string
+  ): Promise<{ fileName: string; revision: number }> => {
+    const targetOrg = currentOrg;
+    const targetOrgId = currentOrg?.id;
+    const targetUserUid = currentUser?.uid;
+
+    const googleProviderData = currentUser?.providerData.find((p) => p.providerId === 'google.com');
+    const eligibility = assertOrgDriveAuthorizationEligibility({
+      currentUserUid: targetUserUid,
+      userProfile,
+      org: targetOrg,
+      googleUid: googleProviderData?.uid,
+      ownerEmail: googleProviderData?.email || currentUser?.email || targetOrg?.ownerEmail || '',
+    });
+
+    const archiveDocRef = doc(db, 'purchaseArchives', purchaseId);
+    const archiveSnap = await getDocFromServer(archiveDocRef).catch(() => getDoc(archiveDocRef));
+    if (!archiveSnap.exists()) {
+      throw new Error('لا يوجد سجل أرشفة Google Drive لفاتورة المشتريات هذه حتى الآن.');
+    }
+    const archiveRecord = archiveSnap.data() as PurchaseArchiveRecord;
+    if (!targetOrg || !targetOrgId || archiveRecord.orgId !== targetOrgId) {
+      throw new Error('لا يمكن تنزيل ملف أرشيف تابع لمؤسسة أخرى.');
+    }
+    if (!archiveRecord.driveExcelFileId) {
+      throw new Error('لم يتم رفع ملف Excel لفاتورة المشتريات هذه إلى Google Drive بعد.');
+    }
+
+    let session = getActiveDriveSession(targetOrgId);
+    if (session) {
+      try {
+        session = assertDriveSessionMatchesAccount(session, {
+          orgId: targetOrgId,
+          googleUid: eligibility.googleUid,
+          email: eligibility.ownerEmail,
+          linkedSub: targetOrg.driveGoogleSub,
+          linkedEmail: targetOrg.driveAccountEmail,
+        });
+      } catch {
+        session = null;
+      }
+    }
+
+    if (!session) {
+      session = await requestDriveAuthorization({
+        orgId: targetOrgId,
+        googleUid: eligibility.googleUid,
+        email: eligibility.ownerEmail,
+        linkedAccount: eligibility.linkedAccount,
+      });
+    }
+
+    if (activeOrgIdRef.current !== targetOrgId || activeUserUidRef.current !== targetUserUid) {
+      throw new Error('تم تبديل المؤسسة أو الجلسة أثناء التنزيل؛ تم إيقاف العملية لحماية العزل.');
+    }
+
+    const downloaded = await downloadUnifiedDriveFile({
+      token: session.accessToken,
+      actor: {
+        uid: targetUserUid || '',
+        orgId: targetOrgId,
+        role: userProfile?.role || 'manager',
+        isActive: Boolean(userProfile?.isActive),
+        displayName: userProfile?.displayName || currentUser?.displayName || targetOrg.ownerName,
+        email: eligibility.ownerEmail,
+        googleUid: eligibility.googleUid,
+      },
+      org: targetOrg,
+      fileId: archiveRecord.driveExcelFileId,
+      expectedRecordId: purchaseId,
+    });
+
+    const fileName = archiveRecord.driveExcelFileName || downloaded.metadata.fileName;
+    downloadXlsxBytes(downloaded.bytes, fileName);
+    return {
+      fileName,
+      revision: archiveRecord.driveRevision || 1,
+    };
+  };
+
   const isSuperAdmin = isVerifiedSuperAdmin(currentUser);
 
   const loadSuperAdminOverview = async (options?: { force?: boolean }) => {
@@ -5170,12 +5587,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw new Error('تم حذف سجلات هذا الفرع من قاعدة البيانات مسبقاً.');
     }
 
-    const [closingsSnap, archivesSnap, purchasesSnap, attachmentsSnap] = await Promise.all([
-      getDocsFromServer(query(collection(db, 'closings'), where('branchId', '==', branchId))),
-      getDocsFromServer(query(collection(db, 'closingArchives'), where('branchId', '==', branchId))),
-      getDocsFromServer(query(collection(db, 'purchases'), where('branchId', '==', branchId))),
-      getDocsFromServer(query(collection(db, 'attachments'), where('branchId', '==', branchId))),
-    ]);
+    const [closingsSnap, archivesSnap, purchasesSnap, attachmentsSnap, purchaseArchivesSnap] =
+      await Promise.all([
+        getDocsFromServer(query(collection(db, 'closings'), where('branchId', '==', branchId))),
+        getDocsFromServer(query(collection(db, 'closingArchives'), where('branchId', '==', branchId))),
+        getDocsFromServer(query(collection(db, 'purchases'), where('branchId', '==', branchId))),
+        getDocsFromServer(query(collection(db, 'attachments'), where('branchId', '==', branchId))),
+        getDocsFromServer(query(collection(db, 'purchaseArchives'), where('branchId', '==', branchId))),
+      ]);
 
     const verification = verifyBranchDriveBackupCompleteness({
       branch,
@@ -5194,6 +5613,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       ...purchasesSnap.docs.map((d) => d.ref),
       ...attachmentsSnap.docs.map((d) => d.ref),
       ...archivesSnap.docs.map((d) => d.ref),
+      ...purchaseArchivesSnap.docs.map((d) => d.ref),
     ];
 
     for (let i = 0; i < docsToDelete.length; i += 400) {
@@ -5224,6 +5644,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         deletedPurchases: purchasesSnap.size,
         deletedAttachments: attachmentsSnap.size,
         deletedClosingArchives: archivesSnap.size,
+        deletedPurchaseArchives: purchaseArchivesSnap.size,
       },
     });
     finalizeBatch.set(doc(db, 'platformAuditLogs', auditLog.id), auditLog);
@@ -6216,6 +6637,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         employees,
         closings,
         closingArchives,
+        purchaseArchives,
         auditLogs,
         loading,
         needsOnboarding,
@@ -6245,6 +6667,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         archiveClosingToDrive,
         archivePendingClosingsToDrive,
         downloadArchivedExcelFromDrive,
+        archivePurchaseToDrive,
+        archivePendingPurchasesToDrive,
+        downloadArchivedPurchaseExcelFromDrive,
         driveReadiness,
         logout,
         refreshTenantData,

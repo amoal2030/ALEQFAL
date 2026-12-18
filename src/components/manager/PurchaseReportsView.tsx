@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import type { Purchase, PurchaseLineItem, Supplier } from '../../types';
+import type { Purchase, PurchaseArchiveRecord, PurchaseLineItem, Supplier } from '../../types';
 import { formatCurrency } from '../../utils/accounting';
 import { downloadXlsxBytes } from '../../services/excelReportService';
 import {
@@ -24,6 +24,8 @@ import {
   Building2,
   ChevronDown,
   ChevronUp,
+  CloudUpload,
+  Download,
   FileSpreadsheet,
   FileText,
   GitBranch,
@@ -63,7 +65,15 @@ export interface PurchaseReportsViewProps {
 }
 
 export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ navigationFocus }) => {
-  const { userProfile, currentOrg, branches } = useAuth();
+  const {
+    userProfile,
+    currentOrg,
+    branches,
+    purchaseArchives,
+    archivePurchaseToDrive,
+    archivePendingPurchasesToDrive,
+    downloadArchivedPurchaseExcelFromDrive,
+  } = useAuth();
   const { language, tr } = useLanguage();
   const currency = currentOrg?.currency || 'SAR';
   const isManager = userProfile?.role === 'manager' && userProfile?.isActive === true;
@@ -80,6 +90,13 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
   const [expandedInvoiceId, setExpandedInvoiceId] = useState<string | null>(null);
   const [itemsCache, setItemsCache] = useState<Record<string, PurchaseLineItem[]>>({});
   const [loadingItemsId, setLoadingItemsId] = useState<string | null>(null);
+
+  const [archiveBusyId, setArchiveBusyId] = useState<string | null>(null);
+  const [batchArchiveLoading, setBatchArchiveLoading] = useState(false);
+  const [archiveFeedback, setArchiveFeedback] = useState<{
+    type: 'success' | 'warning' | 'error';
+    message: string;
+  } | null>(null);
 
   const [exportingExcel, setExportingExcel] = useState<boolean>(false);
   const [exportingPdf, setExportingPdf] = useState<boolean>(false);
@@ -193,6 +210,150 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
       }),
     [purchases, branches, suppliers, filters, itemsCache]
   );
+
+  const purchaseArchiveMap = useMemo(
+    () => new Map<string, PurchaseArchiveRecord>(purchaseArchives.map((a) => [a.purchaseId, a])),
+    [purchaseArchives]
+  );
+
+  const needsPurchaseArchive = useCallback(
+    (purchase: Purchase) => {
+      const arch = purchaseArchiveMap.get(purchase.id);
+      return !arch || arch.archiveStatus !== 'archived' || arch.sourceUpdatedAt !== purchase.updatedAt;
+    },
+    [purchaseArchiveMap]
+  );
+
+  const pendingArchivePurchases = useMemo(
+    () => purchases.filter((purchase) => needsPurchaseArchive(purchase)),
+    [purchases, needsPurchaseArchive]
+  );
+
+  const getPurchaseArchiveBadge = (purchase: Purchase) => {
+    const arch = purchaseArchiveMap.get(purchase.id);
+    if (!arch || arch.archiveStatus === 'pending_drive_sync') {
+      return {
+        label: tr('بانتظار الأرشفة', 'Pending archival', 'آرکائیو زیر التواء'),
+        class:
+          'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
+      };
+    }
+    if (arch.archiveStatus === 'archived' && arch.sourceUpdatedAt === purchase.updatedAt) {
+      return {
+        label: tr(
+          `مؤرشف v${arch.driveRevision || 1}`,
+          `Archived v${arch.driveRevision || 1}`,
+          `آرکائیو شدہ v${arch.driveRevision || 1}`
+        ),
+        class: 'bg-[#08C99B]/10 text-[#048264] dark:text-[#08C99B] border-[#08C99B]/30',
+      };
+    }
+    if (arch.archiveStatus === 'failed') {
+      return {
+        label: tr('فشل الأرشفة', 'Archival failed', 'آرکائیو ناکام'),
+        class: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30',
+      };
+    }
+    return {
+      label: tr('يحتاج إعادة أرشفة', 'Needs re-archival', 'دوبارہ آرکائیو درکار'),
+      class: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
+    };
+  };
+
+  const handleArchiveSinglePurchase = async (purchaseId: string) => {
+    setArchiveBusyId(purchaseId);
+    setArchiveFeedback(null);
+    try {
+      const saved = await archivePurchaseToDrive(purchaseId, { interactiveAuthIfNeeded: true });
+      setArchiveFeedback({
+        type: 'success',
+        message: tr(
+          `تمت أرشفة فاتورة المشتريات في Google Drive بنجاح (${saved.driveExcelFileName || ''}).`,
+          `Purchase invoice archived to Google Drive successfully (${saved.driveExcelFileName || ''}).`,
+          'خریداری انوائس Google Drive میں کامیابی سے آرکائیو ہو گئی۔'
+        ),
+      });
+    } catch (err: any) {
+      setArchiveFeedback({
+        type: 'error',
+        message:
+          err?.message ||
+          tr(
+            'فشل أرشفة ملف Excel في Google Drive.',
+            'Failed to archive Excel file to Google Drive.',
+            'Google Drive میں Excel فائل آرکائیو نہیں ہو سکی۔'
+          ),
+      });
+    } finally {
+      setArchiveBusyId(null);
+    }
+  };
+
+  const handleBatchArchivePurchases = async () => {
+    if (batchArchiveLoading || pendingArchivePurchases.length === 0) return;
+    setBatchArchiveLoading(true);
+    setArchiveFeedback(null);
+    try {
+      const result = await archivePendingPurchasesToDrive(
+        pendingArchivePurchases.map((purchase) => purchase.id)
+      );
+      if (result.failed.length === 0) {
+        setArchiveFeedback({
+          type: 'success',
+          message: tr(
+            `تمت أرشفة (${result.succeeded.length}) فاتورة مشتريات بنجاح في Google Drive.`,
+            `Successfully archived (${result.succeeded.length}) purchase invoice(s) to Google Drive.`,
+            `(${result.succeeded.length}) خریداری انوائسز کامیابی سے آرکائیو ہو گئیں۔`
+          ),
+        });
+      } else {
+        setArchiveFeedback({
+          type: 'warning',
+          message: tr(
+            `تمت أرشفة (${result.succeeded.length}) فواتير، وفشل (${result.failed.length}): ${result.failed[0].error}`,
+            `Archived (${result.succeeded.length}) invoice(s), failed (${result.failed.length}): ${result.failed[0].error}`,
+            `(${result.succeeded.length}) آرکائیو ہو گئیں، (${result.failed.length}) ناکام: ${result.failed[0].error}`
+          ),
+        });
+      }
+    } catch (err: any) {
+      setArchiveFeedback({
+        type: 'error',
+        message: err?.message || tr('فشل أرشفة المشتريات.', 'Purchase archival failed.', 'خریداری آرکائیو ناکام ہو گئی۔'),
+      });
+    } finally {
+      setBatchArchiveLoading(false);
+    }
+  };
+
+  const handleDownloadArchivedPurchase = async (purchaseId: string) => {
+    setArchiveBusyId(purchaseId);
+    setArchiveFeedback(null);
+    try {
+      const downloaded = await downloadArchivedPurchaseExcelFromDrive(purchaseId);
+      setArchiveFeedback({
+        type: 'success',
+        message: tr(
+          `تم تنزيل ملف الأرشيف (${downloaded.fileName}) من Google Drive.`,
+          `Archived file (${downloaded.fileName}) downloaded from Google Drive.`,
+          `آرکائیو فائل (${downloaded.fileName}) ڈاؤن لوڈ ہو گئی۔`
+        ),
+      });
+    } catch (err: any) {
+      setArchiveFeedback({
+        type: 'error',
+        message:
+          err?.message ||
+          tr(
+            'تعذر تنزيل ملف الأرشيف من Google Drive.',
+            'Failed to download archived file from Google Drive.',
+            'آرکائیو فائل ڈاؤن لوڈ نہیں ہو سکی۔'
+          ),
+      });
+    } finally {
+      setArchiveBusyId(null);
+    }
+  };
 
   const hasActiveFilters = useMemo(
     () =>
@@ -400,6 +561,67 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
               {tr('إعادة المحاولة', 'Retry', 'دوبارہ کوشش کریں')}
             </button>
           )}
+        </div>
+      )}
+
+      {/* Pending Drive Archival Banner (Manager only, mirroring closings) */}
+      {pendingArchivePurchases.length > 0 && (
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-3 text-xs no-print">
+          <div className="flex items-center gap-2.5 text-amber-800 dark:text-amber-200">
+            <CloudUpload className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <div>
+              <span className="font-bold block">
+                {tr(
+                  `يوجد (${pendingArchivePurchases.length}) فاتورة مشتريات بانتظار الأرشفة أو التحديث في Google Drive`,
+                  `(${pendingArchivePurchases.length}) purchase invoice(s) pending archival or update in Google Drive`,
+                  `Google Drive میں آرکائیو یا اپ ڈیٹ کے منتظر (${pendingArchivePurchases.length}) خریداری انوائسز موجود ہیں`
+                )}
+              </span>
+              <span className="text-[11px] opacity-85">
+                {tr(
+                  'يتم توليد ملف Excel لكل فاتورة وتخزينه في مجلد «مشتريات اليوم» بتاريخ الفاتورة، وتبقى الفاتورة الأصلية في النظام.',
+                  'An Excel file is generated per invoice and stored in the daily purchases folder; the original invoice stays in the system.',
+                  'ہر انوائس کے لیے Excel فائل بنائی جاتی ہے اور اصل انوائس نظام میں رہتی ہے۔'
+                )}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleBatchArchivePurchases()}
+            disabled={batchArchiveLoading}
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-[#1764FF] hover:bg-[#1052D8] text-white shadow-sm flex items-center gap-1.5 disabled:opacity-50 transition-colors"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${batchArchiveLoading ? 'animate-spin' : ''}`} />
+            <span>
+              {batchArchiveLoading
+                ? tr('جاري رفع والتحقق من الملفات...', 'Uploading & verifying files...', 'فائلیں اپ لوڈ اور تصدیق ہو رہی ہیں...')
+                : tr('أرشفة الكل في Google Drive', 'Archive All to Google Drive', 'سب کو Google Drive میں آرکائیو کریں')}
+            </span>
+          </button>
+        </div>
+      )}
+
+      {archiveFeedback && (
+        <div
+          role="status"
+          className={`p-3.5 rounded-xl border text-xs flex items-center justify-between gap-3 no-print ${
+            archiveFeedback.type === 'success'
+              ? 'bg-[#08C99B]/10 border-[#08C99B]/30 text-[#048264] dark:text-[#08C99B]'
+              : archiveFeedback.type === 'warning'
+                ? 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300'
+                : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
+          }`}
+        >
+          <span>{archiveFeedback.message}</span>
+          <button
+            type="button"
+            onClick={() => setArchiveFeedback(null)}
+            className="opacity-70 hover:opacity-100 font-bold"
+            aria-label={tr('إغلاق', 'Close', 'بند کریں')}
+          >
+            ×
+          </button>
         </div>
       )}
 
@@ -911,6 +1133,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                         <th className="py-3 px-3 text-end">{tr('الضريبة', 'VAT', 'ٹیکس')}</th>
                         <th className="py-3 px-4 text-end">{tr('الإجمالي', 'Total', 'کل')}</th>
                         <th className="py-3 px-3 text-center w-24">{tr('الأصناف', 'Items', 'اشیاء')}</th>
+                        <th className="py-3 px-3 text-center">{tr('أرشفة Drive', 'Drive Archive', 'Drive آرکائیو')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E6EEFC] dark:divide-[#1F3B66]/70">
@@ -985,17 +1208,60 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                                   )}
                                 </button>
                               </td>
+                              <td className="py-3.5 px-3 text-center">
+                                <div
+                                  className="flex items-center justify-center gap-1.5"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${getPurchaseArchiveBadge(inv.purchase).class}`}
+                                    title={
+                                      purchaseArchiveMap.get(inv.id)?.archiveError ||
+                                      purchaseArchiveMap.get(inv.id)?.driveExcelFileName ||
+                                      ''
+                                    }
+                                  >
+                                    {getPurchaseArchiveBadge(inv.purchase).label}
+                                  </span>
+                                  {needsPurchaseArchive(inv.purchase) ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => void handleArchiveSinglePurchase(inv.id)}
+                                      disabled={archiveBusyId === inv.id}
+                                      title={tr('أرشفة ملف Excel في Google Drive', 'Archive Excel file to Google Drive', 'Google Drive میں Excel فائل آرکائیو کریں')}
+                                      className="p-1 rounded-lg bg-[#1764FF]/10 hover:bg-[#1764FF]/20 text-[#1764FF] dark:text-[#6CA2FF] border border-[#1764FF]/30 disabled:opacity-50"
+                                    >
+                                      <CloudUpload
+                                        className={`w-3.5 h-3.5 ${archiveBusyId === inv.id ? 'animate-pulse' : ''}`}
+                                      />
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => void handleDownloadArchivedPurchase(inv.id)}
+                                      disabled={archiveBusyId === inv.id}
+                                      title={tr('تنزيل ملف الأرشيف من Google Drive', 'Download archived file from Google Drive', 'Google Drive سے آرکائیو فائل ڈاؤن لوڈ کریں')}
+                                      className="p-1 rounded-lg bg-[#08C99B]/10 hover:bg-[#08C99B]/20 text-[#048264] dark:text-[#08C99B] border border-[#08C99B]/30 disabled:opacity-50"
+                                    >
+                                      <Download
+                                        className={`w-3.5 h-3.5 ${archiveBusyId === inv.id ? 'animate-pulse' : ''}`}
+                                      />
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
                             </tr>
 
                             {isExpanded && (
                               <tr className="bg-[#F5F8FF]/80 dark:bg-[#0E203A]/85">
-                                <td colSpan={10} className="p-4 sm:p-5">
+                                <td colSpan={11} className="p-4 sm:p-5">
                                   <InvoiceDetailsPanel
                                     inv={inv}
                                     currency={currency}
                                     language={language}
                                     loadingItems={isLoadingItems}
                                     tr={tr}
+                                    archive={purchaseArchiveMap.get(inv.id)}
                                   />
                                 </td>
                               </tr>
@@ -1025,6 +1291,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                         <td className="py-3.5 px-3 text-center text-[11px] font-mono">
                           {currency}
                         </td>
+                        <td className="py-3.5 px-3" />
                       </tr>
                     </tfoot>
                   </table>
@@ -1087,6 +1354,35 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                           </div>
                         </div>
 
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${getPurchaseArchiveBadge(inv.purchase).class}`}
+                          >
+                            {getPurchaseArchiveBadge(inv.purchase).label}
+                          </span>
+                          {needsPurchaseArchive(inv.purchase) ? (
+                            <button
+                              type="button"
+                              onClick={() => void handleArchiveSinglePurchase(inv.id)}
+                              disabled={archiveBusyId === inv.id}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#1764FF] hover:bg-[#1052D8] text-white disabled:opacity-50"
+                            >
+                              <CloudUpload className={`w-3.5 h-3.5 ${archiveBusyId === inv.id ? 'animate-pulse' : ''}`} />
+                              <span>{tr('أرشفة في Google Drive', 'Archive to Google Drive', 'Google Drive میں آرکائیو کریں')}</span>
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => void handleDownloadArchivedPurchase(inv.id)}
+                              disabled={archiveBusyId === inv.id}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#08C99B]/15 hover:bg-[#08C99B]/25 text-[#048264] dark:text-[#08C99B] disabled:opacity-50"
+                            >
+                              <Download className={`w-3.5 h-3.5 ${archiveBusyId === inv.id ? 'animate-pulse' : ''}`} />
+                              <span>{tr('تنزيل ملف الأرشيف', 'Download Archived File', 'آرکائیو فائل ڈاؤن لوڈ کریں')}</span>
+                            </button>
+                          )}
+                        </div>
+
                         <button
                           type="button"
                           onClick={() => void handleToggleInvoiceDetails(inv)}
@@ -1112,6 +1408,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                               language={language}
                               loadingItems={isLoadingItems}
                               tr={tr}
+                              archive={purchaseArchiveMap.get(inv.id)}
                             />
                           </div>
                         )}
@@ -1134,6 +1431,7 @@ interface InvoiceDetailsPanelProps {
   language: 'ar' | 'en' | 'ur';
   loadingItems: boolean;
   tr: (ar: string, en: string, ur: string) => string;
+  archive?: PurchaseArchiveRecord;
 }
 
 const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
@@ -1142,6 +1440,7 @@ const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
   language,
   loadingItems,
   tr,
+  archive,
 }) => {
   return (
     <div className="space-y-4">
@@ -1164,6 +1463,28 @@ const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
             <span>
               <strong>{tr('أُدخلت بواسطة:', 'Entered By:', 'درج کنندہ:')}</strong>{' '}
               {inv.createdByName}
+            </span>
+          </>
+        )}
+        {archive?.archiveStatus === 'archived' && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1 text-[#048264] dark:text-[#08C99B] font-semibold">
+              <CloudUpload className="w-3.5 h-3.5" />
+              <span>
+                {tr('مؤرشفة في Google Drive', 'Archived in Google Drive', 'Google Drive میں آرکائیو شدہ')}
+                {archive.driveExcelFileName ? `: ${archive.driveExcelFileName}` : ''}
+              </span>
+              {archive.driveExcelWebViewLink && (
+                <a
+                  href={archive.driveExcelWebViewLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline hover:opacity-80"
+                >
+                  {tr('فتح في Drive', 'Open in Drive', 'Drive میں کھولیں')}
+                </a>
+              )}
             </span>
           </>
         )}

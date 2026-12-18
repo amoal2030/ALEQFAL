@@ -48,6 +48,35 @@ export interface ClosingArchiveRecord {
   updatedAt: string;
 }
 
+export type PurchaseArchiveStatus = ClosingArchiveStatus;
+
+/**
+ * Drive archival index record for a purchase invoice, mirroring
+ * ClosingArchiveRecord: the original purchase stays in `purchases`;
+ * this record tracks the verified Excel copy in Google Drive
+ * (مشتريات اليوم folder) and its revision.
+ */
+export interface PurchaseArchiveRecord {
+  purchaseId: string;
+  orgId: string;
+  branchId: string;
+  yearMonth: string; // YYYY-MM
+  archiveStatus: PurchaseArchiveStatus;
+  driveExcelFileId?: string;
+  driveExcelFileName?: string;
+  driveExcelWebViewLink?: string;
+  driveMonthFolderId?: string;
+  drivePayloadHash?: string;
+  driveRevision?: number;
+  previousDriveExcelFileId?: string;
+  /** purchase.updatedAt captured at archival time; mismatch => needs re-archival */
+  sourceUpdatedAt?: string;
+  archivedAt?: string;
+  archivedBy?: string;
+  archiveError?: string;
+  updatedAt: string;
+}
+
 export type SubscriptionPlan = 'trial_7d' | '1m' | '3m' | '6m' | '1y';
 
 export type SubscriptionStatus = 'active' | 'expired' | 'suspended';

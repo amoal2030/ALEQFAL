@@ -2724,6 +2724,117 @@ service cloud.firestore {
         );
     }
 
+    // Purchase Archives Index Collection (mirrors closingArchives:
+    // manager-only Drive archival writes, role/branch-scoped reads)
+    function purchaseArchiveDriveKeys() {
+      return archiveProofKeys().concat(['driveExcelWebViewLink', 'previousDriveExcelFileId', 'sourceUpdatedAt']);
+    }
+
+    function hasValidPurchaseArchiveBase(purchaseId, data) {
+      return data.keys().hasAll(['purchaseId', 'orgId', 'branchId', 'yearMonth', 'archiveStatus', 'updatedAt']) &&
+        data.purchaseId == purchaseId &&
+        isValidId(data.orgId) &&
+        isValidId(data.branchId) &&
+        isValidYearMonth(data.yearMonth) &&
+        isValidIsoTimestamp(data.updatedAt);
+    }
+
+    function purchaseArchiveMatchesPurchase(purchaseId, data) {
+      let pAfter = getAfter(/databases/$(database)/documents/purchases/$(purchaseId)).data;
+      return existsAfter(/databases/$(database)/documents/purchases/$(purchaseId)) &&
+        pAfter.orgId == data.orgId &&
+        pAfter.branchId == data.branchId &&
+        closingMatchesYearMonth(pAfter, data.yearMonth);
+    }
+
+    function hasValidPurchaseArchivedProof(data) {
+      return data.keys().hasAll(archiveProofKeys()) &&
+        isValidDriveId(data.driveExcelFileId) &&
+        reqTrimStr(data.driveExcelFileName, 5, 256) &&
+        data.driveExcelFileName.matches('^[^/\\\\]+\\.[xX][lL][sS][xX]$') &&
+        isValidDriveId(data.driveMonthFolderId) &&
+        data.drivePayloadHash is string &&
+        data.drivePayloadHash.size() == 64 &&
+        data.drivePayloadHash.matches('^[a-fA-F0-9]{64}$') &&
+        data.driveRevision is int &&
+        data.driveRevision >= 1 &&
+        data.driveRevision <= 100000 &&
+        isValidIsoTimestamp(data.archivedAt) &&
+        isValidId(data.archivedBy) &&
+        data.archivedBy == request.auth.uid &&
+        'sourceUpdatedAt' in data &&
+        isValidIsoTimestamp(data.sourceUpdatedAt) &&
+        (!('driveExcelWebViewLink' in data) || (reqStr(data.driveExcelWebViewLink, 12, 512) && data.driveExcelWebViewLink.matches('^https://[a-zA-Z0-9.\\-]+/.*$'))) &&
+        (!('previousDriveExcelFileId' in data) || isValidDriveId(data.previousDriveExcelFileId)) &&
+        !('archiveError' in data);
+    }
+
+    function hasValidPurchaseArchiveStatusFields(data) {
+      return (
+          data.archiveStatus == 'archived' &&
+          hasValidPurchaseArchivedProof(data)
+        ) || (
+          data.archiveStatus == 'failed' &&
+          'archiveError' in data &&
+          isValidArchiveError(data.archiveError) &&
+          !data.keys().hasAny(purchaseArchiveDriveKeys())
+        ) || (
+          data.archiveStatus == 'pending_drive_sync' &&
+          !('archiveError' in data) &&
+          !data.keys().hasAny(purchaseArchiveDriveKeys())
+        );
+    }
+
+    function canReadPurchaseArchive(data, checkDataOrgSub) {
+      let u = getUserData();
+      return u.isActive == true &&
+        u.orgId == data.orgId &&
+        hasActiveOrgSubscription(checkDataOrgSub ? data.orgId : u.orgId) &&
+        canReadPurchaseRole(u, data.branchId);
+    }
+
+    function canWritePurchaseArchive(purchaseId, data) {
+      let u = getUserData();
+      return hasValidPurchaseArchiveBase(purchaseId, data) &&
+        u.isActive == true &&
+        u.orgId == data.orgId &&
+        u.role == 'manager' &&
+        hasActiveOrgSubscriptionDirect(data.orgId) &&
+        data.keys().hasOnly(purchaseArchiveDriveKeys().concat(['purchaseId', 'orgId', 'branchId', 'yearMonth', 'archiveStatus', 'archiveError', 'updatedAt'])) &&
+        data.archiveStatus in ['pending_drive_sync', 'archived', 'failed'] &&
+        hasValidPurchaseArchiveStatusFields(data) &&
+        purchaseArchiveMatchesPurchase(purchaseId, data);
+    }
+
+    match /purchaseArchives/{purchaseId} {
+      allow get: if isAuthId(purchaseId) && (
+        (hasValidUserDoc() && canReadPurchaseArchive(existing(), true)) ||
+        (isSuperAdmin() && isBranchGraceExpiredForInspection(existing().branchId))
+      );
+
+      allow list: if isSignedIn() && (
+        (hasValidUserDoc() && canReadPurchaseArchive(existing(), false)) ||
+        (isSuperAdmin() && isBranchGraceExpiredForInspection(existing().branchId))
+      );
+
+      allow create: if isAuthId(purchaseId) &&
+        canWritePurchaseArchive(purchaseId, request.resource.data);
+
+      allow update: if isAuthId(purchaseId) &&
+        existing().purchaseId == request.resource.data.purchaseId &&
+        existing().orgId == request.resource.data.orgId &&
+        existing().branchId == request.resource.data.branchId &&
+        existing().yearMonth == request.resource.data.yearMonth &&
+        canWritePurchaseArchive(purchaseId, request.resource.data);
+
+      allow delete: if isSuperAdmin() &&
+        isValidId(purchaseId) &&
+        isBranchEligibleForDbPurge(existing().branchId) && (
+          !exists(/databases/$(database)/documents/purchases/$(purchaseId)) ||
+          existing().archiveStatus == 'archived'
+        );
+    }
+
     function canSuperAdminCreatePlatformAuditLog(logId) {
       let d = request.resource.data;
       let req = ['id', 'actorEmail', 'actorUid', 'action', 'targetType', 'targetId', 'details', 'timestamp'];
