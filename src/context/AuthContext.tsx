@@ -83,6 +83,7 @@ import {
 import {
   calculateSubscriptionEndDate,
   evaluateOrganizationSubscription,
+  normalizeToIsoTimestamp,
   OrganizationSubscriptionEvaluation,
   toValidDate,
 } from '../utils/subscription';
@@ -3910,10 +3911,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     // Already archived cleanly for the current purchase version -> idempotent return
+    // (compare normalized ISO: purchase.updatedAt may be a Firestore Timestamp)
     if (
       prevArchive &&
       prevArchive.archiveStatus === 'archived' &&
-      prevArchive.sourceUpdatedAt === purchase.updatedAt
+      normalizeToIsoTimestamp(prevArchive.sourceUpdatedAt) ===
+        normalizeToIsoTimestamp(purchase.updatedAt)
     ) {
       return prevArchive;
     }
@@ -4001,6 +4004,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       const nowIso = new Date().toISOString();
+      // purchaseArchives rules require sourceUpdatedAt to be an ISO string,
+      // but purchases may store updatedAt as a Firestore Timestamp — copying
+      // it verbatim is rejected with permission-denied. Normalize first.
+      const sourceUpdatedAtIso = normalizeToIsoTimestamp(purchase.updatedAt) || nowIso;
       const archivedFields: Record<string, any> = {
         purchaseId: purchase.id,
         orgId: targetOrgId,
@@ -4009,15 +4016,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         archiveStatus: 'archived',
         driveExcelFileId: uploadResult.record.fileId,
         driveExcelFileName: uploadResult.record.fileName,
-        driveExcelWebViewLink: uploadResult.record.webViewLink,
         driveMonthFolderId: uploadResult.record.parentFolderId,
         drivePayloadHash: payloadHash,
         driveRevision: targetRevision,
-        sourceUpdatedAt: purchase.updatedAt,
+        sourceUpdatedAt: sourceUpdatedAtIso,
         archivedAt: nowIso,
         archivedBy: targetUserUid,
         updatedAt: nowIso,
       };
+      // Optional in rules; only include when it satisfies their format/length
+      // validation so a malformed link can never reject the whole record.
+      const webViewLink = uploadResult.record.webViewLink;
+      if (
+        typeof webViewLink === 'string' &&
+        webViewLink.length >= 12 &&
+        webViewLink.length <= 512 &&
+        /^https:\/\/[a-zA-Z0-9.\-]+\/.*$/.test(webViewLink)
+      ) {
+        archivedFields.driveExcelWebViewLink = webViewLink;
+      }
       if (isReArchive && prevArchive?.driveExcelFileId) {
         archivedFields.previousDriveExcelFileId = prevArchive.driveExcelFileId;
       }

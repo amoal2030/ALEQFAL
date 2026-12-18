@@ -161,6 +161,23 @@ export function toValidDate(value: unknown): Date | null {
 }
 
 /**
+ * Normalizes a stored timestamp value (ISO string, Firestore Timestamp,
+ * {seconds,nanoseconds} map, Date, or epoch millis) to a canonical ISO
+ * string, or null when unparseable. Purchase documents may legitimately
+ * store `updatedAt` as a Firestore Timestamp (purchases rules allow both),
+ * while purchaseArchives rules require `sourceUpdatedAt` to be an ISO
+ * string — copying the raw value would be rejected as permission-denied.
+ */
+export function normalizeToIsoTimestamp(value: unknown): string | null {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString();
+  }
+  const parsed = toValidDate(value);
+  return parsed ? parsed.toISOString() : null;
+}
+
+/**
  * Adds exact calendar months in UTC, clamping days to the target month's last day
  * (e.g., Jan 31 + 1 month -> Feb 28/29 instead of overflowing to March).
  */

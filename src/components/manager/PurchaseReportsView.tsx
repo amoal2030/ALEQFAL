@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import type { Purchase, PurchaseArchiveRecord, PurchaseLineItem, Supplier } from '../../types';
 import { formatCurrency } from '../../utils/accounting';
+import { normalizeToIsoTimestamp } from '../../utils/subscription';
 import { downloadXlsxBytes } from '../../services/excelReportService';
 import {
   computePurchaseReport,
@@ -220,7 +221,12 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
   const needsPurchaseArchive = useCallback(
     (purchase: Purchase) => {
       const arch = purchaseArchiveMap.get(purchase.id);
-      return !arch || arch.archiveStatus !== 'archived' || arch.sourceUpdatedAt !== purchase.updatedAt;
+      return (
+        !arch ||
+        arch.archiveStatus !== 'archived' ||
+        normalizeToIsoTimestamp(arch.sourceUpdatedAt) !==
+          normalizeToIsoTimestamp(purchase.updatedAt)
+      );
     },
     [purchaseArchiveMap]
   );
@@ -239,7 +245,11 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
           'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
       };
     }
-    if (arch.archiveStatus === 'archived' && arch.sourceUpdatedAt === purchase.updatedAt) {
+    if (
+      arch.archiveStatus === 'archived' &&
+      normalizeToIsoTimestamp(arch.sourceUpdatedAt) ===
+        normalizeToIsoTimestamp(purchase.updatedAt)
+    ) {
       return {
         label: tr(
           `مؤرشف v${arch.driveRevision || 1}`,
