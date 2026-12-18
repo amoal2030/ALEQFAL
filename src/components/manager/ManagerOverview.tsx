@@ -93,7 +93,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [isActiveManager, userProfile, currentOrg?.id]);
+  }, [isActiveManager, userProfile?.uid, userProfile?.orgId, currentOrg?.id]);
 
   const activeClosings = useMemo(
     () =>

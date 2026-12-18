@@ -11,9 +11,6 @@ export const BTN_SECONDARY =
 export const BTN_SUCCESS =
   'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#08C99B] hover:bg-[#06B289] active:bg-[#059676] text-[#0B1B32] text-xs sm:text-sm font-bold shadow-xs transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none';
 
-export const BTN_DANGER =
-  'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-xs transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none';
-
 export const INPUT_CLASS =
   'w-full px-3.5 py-2.5 rounded-xl border border-[#D8E3F6] dark:border-[#23416E] bg-white dark:bg-[#0E203A] text-sm text-[#0B1B32] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400/80 focus:outline-none focus:border-[#1764FF] focus:ring-2 focus:ring-[#1764FF]/20 transition-colors';
 

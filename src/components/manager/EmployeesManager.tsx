@@ -5,7 +5,6 @@ import { UserProfile, UserRole } from '../../types';
 import {
   buildDefaultPermissionsForRole,
   getUserRoleLabel,
-  resolveEffectivePermissions,
   resolvePrimaryAssignedBranchId,
   SUPERVISOR_OPTIONAL_PERMISSION_KEYS,
   SupervisorOptionalPermissionKey,

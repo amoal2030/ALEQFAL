@@ -158,7 +158,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
       setLoading(false);
       setHasLoadedOnce(true);
     }
-  }, [isManager, userProfile, currentOrg?.id, tr]);
+  }, [isManager, userProfile?.uid, userProfile?.orgId, userProfile?.role, currentOrg?.id, tr]);
 
   useEffect(() => {
     void loadData();

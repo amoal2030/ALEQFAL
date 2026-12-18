@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ShiftClosing, ClosingArchiveRecord } from '../../types';
-import { formatCurrency, formatDate, calculateShiftTotals } from '../../utils/accounting';
+import { formatCurrency, calculateShiftTotals } from '../../utils/accounting';
 import { resolveEffectivePermissions } from '../../utils/permissions';
 import { runPostApprovalArchiveWorkflow } from '../../utils/shiftClosingGuards';
 import {
@@ -11,13 +11,8 @@ import {
   RotateCcw,
   AlertCircle,
   Eye,
-  Filter,
-  Calendar,
   Lock,
-  MessageSquare,
   X,
-  Sparkles,
-  DollarSign,
   Edit3,
   History,
   CloudUpload,

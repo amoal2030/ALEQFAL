@@ -24,8 +24,6 @@ import {
 } from '../types';
 import {
   BRANCH_MONTHLY_FEE_SAR,
-  evaluateBranchBillingAndGrace,
-  isBranchSuspendedOrPurged,
 } from './branchPricing';
 import { resolveMemberMembershipStatus } from './tenantAccess';
 import {
@@ -1446,24 +1444,6 @@ export function buildSuperAdminAssignReleasedMemberBundle(params: {
   }
 
   return { userPatch, historyRecord, auditLog };
-}
-
-/**
- * Summarizes an organization's effective branch exemption breakdown for UI cards & modals.
- */
-export function summarizeOrgBranchExemptions(org: Organization, orgBranches: Branch[]) {
-  const activeBranches = orgBranches.filter((b) => !isBranchSuspendedOrPurged(b));
-  const nonPurgedBranches = orgBranches.filter((b) => b.lifecycleStatus !== 'purged_from_db');
-  const individuallyExemptBranches = nonPurgedBranches.filter((b) => {
-    const evalB = evaluateBranchBillingAndGrace(b, org);
-    return evalB.isBranchIndividuallyExempt;
-  });
-  return {
-    totalBranches: orgBranches.length,
-    activeBranches: activeBranches.length,
-    nonPurgedBranches: nonPurgedBranches.length,
-    individuallyExemptCount: individuallyExemptBranches.length,
-  };
 }
 
 export function getPlatformAuditActionLabel(

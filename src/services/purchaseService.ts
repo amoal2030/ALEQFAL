@@ -88,12 +88,6 @@ export interface PreparedPurchaseSubmission {
   calculations: PurchaseCalculations;
 }
 
-export interface SavedPurchaseRecord {
-  purchase: Purchase;
-  itemsCount: number;
-  attachmentsCount: number;
-}
-
 const SAFE_FIRESTORE_ID_REGEX = /^[a-zA-Z0-9_-]{1,128}$/;
 
 export function isValidFirestoreId(id: string | undefined | null): id is string {

@@ -1,32 +1,10 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import {
-  getAuth,
-  GoogleAuthProvider,
-  signInWithPopup,
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
-  signOut,
-  onAuthStateChanged,
-  User as FirebaseUser,
-} from 'firebase/auth';
+import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import {
   initializeFirestore,
   getFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
-  doc,
-  getDoc,
-  getDocs,
-  setDoc,
-  updateDoc,
-  collection,
-  query,
-  where,
-  orderBy,
-  serverTimestamp,
-  getDocFromServer,
-  writeBatch,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
@@ -46,7 +24,10 @@ export const db = (() => {
       },
       firebaseConfig.firestoreDatabaseId
     );
-  } catch {
+  } catch (error) {
+    // Without the persistent cache every app open re-reads Firestore and
+    // burns the daily read quota, so make the fallback visible in logs.
+    console.warn('Firestore persistent cache unavailable, falling back to default:', error);
     return getFirestore(app, firebaseConfig.firestoreDatabaseId);
   }
 })();

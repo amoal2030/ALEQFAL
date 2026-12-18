@@ -31,6 +31,7 @@ import {
   where,
   getDocs,
   getDocsFromServer,
+  getDocsFromCache,
   onSnapshot,
   orderBy,
   limit,
@@ -49,7 +50,6 @@ import {
   Branch,
   AuditLog,
   ShiftClosing,
-  ClosingStatus,
   ClosingArchiveRecord,
   PurchaseArchiveRecord,
   DriveMonthFolderRef,
@@ -71,8 +71,6 @@ import {
   AccessErrorReason,
   Purchase,
   PurchaseLineItem,
-  AttachmentItem,
-  UserRole,
   AppNotification,
 } from '../types';
 import { isVerifiedSuperAdmin } from '../utils/superAdmin';
@@ -205,7 +203,6 @@ import {
 } from '../services/excelReportService';
 import {
   buildClosingAdminCorrectedNotifications,
-  buildClosingReviewedNotifications,
   buildClosingSubmittedNotifications,
   buildEmployeeLifecycleNotifications,
   buildOrgThresholdNotifications,
@@ -248,15 +245,6 @@ interface AuthContextType {
   loginWithGoogle: () => Promise<void>;
   loginWithEmailPassword: (email: string, pass: string) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
-  completeOrganizationSetup: (data: {
-    orgName: string;
-    activityType: string;
-    currency: string;
-    commercialRegistration?: string;
-    firstBranchName: string;
-    firstBranchAddress?: string;
-  }) => Promise<void>;
-  addBranch: (data: { name: string; address?: string; phone?: string; code?: string }) => Promise<Branch>;
   createEmployeeAccount: (data: {
     email: string;
     password: string;
@@ -1048,7 +1036,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let unsubLogs = () => {};
     if (userProfile.role === 'manager') {
       const logsRef = collection(db, 'auditLogs');
-      const logsQuery = query(logsRef, where('orgId', '==', currentOrg.id), limit(200));
+      const logsQuery = query(logsRef, where('orgId', '==', currentOrg.id), orderBy(documentId(), 'desc'), limit(200));
       unsubLogs = onSnapshot(
         logsQuery,
         (snapshot) => {
@@ -2011,22 +1999,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const completeOrganizationSetup = async () => {
-    throw new Error(
-      'تم إيقاف التأسيس الذاتي للمؤسسات؛ يتطلب التأسيس دعوة مدير معتمدة واشتراكاً نشطاً من إدارة النظام.'
-    );
-  };
-
-  const addBranch = async (_data: {
-    name: string;
-    address?: string;
-    phone?: string;
-    code?: string;
-  }): Promise<Branch> => {
-    throw new Error(
-      'إضافة الفروع الجديدة مقتصرة حصراً على المدير الرئيسي للنظام (amoal2030@gmail.com). يرجى تقديم طلب إضافة فرع عبر الدعم.'
-    );
-  };
 
   const createEmployeeAccount = async (data: {
     email: string;
@@ -4346,7 +4318,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         fetchCollection: async <T,>(colName: string): Promise<T[]> => {
           const colRef = collection(db, colName);
           if (options?.force === false) {
-            const cachedSnap = await getDocs(colRef).catch(() => null);
+            // getDocs() still hits the server while online; only
+            // getDocsFromCache actually serves the persistent cache and
+            // spares the daily read quota.
+            const cachedSnap = await getDocsFromCache(colRef).catch(() => null);
             if (cachedSnap && !cachedSnap.empty) {
               const cachedItems: T[] = [];
               cachedSnap.forEach((docSnap) => {
@@ -4396,7 +4371,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       let memberOrgHistory: MemberOrgHistoryRecord[] = [];
       try {
         const histColRef = collection(db, 'memberOrgHistory');
-        const histSnap = await getDocsFromServer(histColRef).catch(() => getDocs(histColRef));
+        const histSnap =
+          options?.force === false
+            ? await getDocsFromCache(histColRef)
+                .then((snap) => (snap.empty ? getDocsFromServer(histColRef) : snap))
+                .catch(() => getDocsFromServer(histColRef).catch(() => getDocs(histColRef)))
+            : await getDocsFromServer(histColRef).catch(() => getDocs(histColRef));
         histSnap.forEach((docSnap) => {
           memberOrgHistory.push(docSnap.data() as MemberOrgHistoryRecord);
         });
@@ -6783,8 +6763,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loginWithGoogle,
         loginWithEmailPassword,
         resetPassword,
-        completeOrganizationSetup,
-        addBranch,
         createEmployeeAccount,
         updateEmployeeAccount,
         archiveEmployeeAccount,

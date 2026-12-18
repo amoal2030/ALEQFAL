@@ -299,7 +299,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
     } finally {
       setRecentLoading(false);
     }
-  }, [userProfile, currentOrg?.id, canEnterPurchases, effectivePerms.canViewSuppliers, tr]);
+  }, [userProfile?.uid, userProfile?.orgId, userProfile?.role, userProfile?.isActive, currentOrg?.id, canEnterPurchases, effectivePerms.canViewSuppliers, tr]);
 
   useEffect(() => {
     void loadSuppliersAndRecent();

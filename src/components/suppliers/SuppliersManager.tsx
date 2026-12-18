@@ -120,7 +120,7 @@ export const SuppliersManager: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [userProfile, currentOrg?.id, canAccessManagement, tr]);
+  }, [userProfile?.uid, userProfile?.orgId, userProfile?.role, userProfile?.isActive, currentOrg?.id, canAccessManagement, tr]);
 
   useEffect(() => {
     void loadSuppliers();

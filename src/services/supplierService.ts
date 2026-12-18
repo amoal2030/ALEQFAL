@@ -9,6 +9,7 @@ import {
   collection,
   deleteField,
   doc,
+  getCountFromServer,
   getDocs,
   query,
   where,
@@ -815,16 +816,15 @@ export async function countSupplierLinkedPurchases(
   }
 
   try {
-    const q = query(collection(db, 'purchases'), where('orgId', '==', orgId));
-    const snap = await getDocs(q);
-    let count = 0;
-    for (const d of snap.docs) {
-      const data = d.data() as { orgId?: string; supplierId?: string };
-      if (data.orgId === orgId && data.supplierId === supplierId) {
-        count += 1;
-      }
-    }
-    return count;
+    // Count server-side with a supplier-scoped query instead of reading
+    // every purchase in the organization (daily read quota).
+    const q = query(
+      collection(db, 'purchases'),
+      where('orgId', '==', orgId),
+      where('supplierId', '==', supplierId)
+    );
+    const snap = await getCountFromServer(q);
+    return snap.data().count;
   } catch (err) {
     throw mapSupplierFirestoreError(err, OperationType.LIST, 'purchases');
   }
