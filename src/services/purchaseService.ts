@@ -1107,7 +1107,16 @@ export async function deletePurchaseInvoice(
   try {
     const [itemsSnap, attachmentsSnap] = await Promise.all([
       getDocs(collection(db, 'purchases', purchase.id, 'items')),
-      getDocs(query(collection(db, 'attachments'), where('purchaseId', '==', purchase.id))),
+      // The attachments list rule requires resource.data.orgId == the
+      // caller's orgId; Firestore rules are not filters, so the query must
+      // constrain orgId explicitly or it is denied outright.
+      getDocs(
+        query(
+          collection(db, 'attachments'),
+          where('orgId', '==', purchase.orgId),
+          where('purchaseId', '==', purchase.id)
+        )
+      ),
     ]);
     const batch = writeBatch(db);
     itemsSnap.docs.forEach((d) => batch.delete(d.ref));
