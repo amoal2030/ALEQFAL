@@ -91,7 +91,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
   // Pending-archival counts need the full archive history, not just the
   // recent window kept by the live listener.
   useEffect(() => {
-    void loadAllArchives().catch(() => {});
+    void loadAllArchives('purchase').catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

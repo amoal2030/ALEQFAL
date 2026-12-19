@@ -58,18 +58,20 @@ const STATUS_MAP: Record<
 export const FinancialReports: React.FC = () => {
   const { closings, branches, employees, currentOrg, userProfile, loadOlderClosings } = useAuth();
 
-  // Reports can cover any period, so load full closing history on open
-  // (the live listener only keeps a recent window).
+  // Quota guard: the live listener keeps a recent window; full closing
+  // history loads only when the chosen filter can reach beyond it.
+  const [dateFilterType, setDateFilterType] = useState<'today' | 'week' | 'month' | 'year' | 'all' | 'custom'>('month');
   React.useEffect(() => {
-    void loadOlderClosings().catch(() => {});
+    if (dateFilterType === 'year' || dateFilterType === 'all') {
+      void loadOlderClosings().catch(() => {});
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [dateFilterType]);
   const { language, tr } = useLanguage();
   const effectivePerms = resolveEffectivePermissions(userProfile);
   const canExport = effectivePerms.canExportReports;
 
   const [statusScope, setStatusScope] = useState<'approved' | 'all' | 'pending_review' | 'draft'>('approved');
-  const [dateFilterType, setDateFilterType] = useState<'today' | 'week' | 'month' | 'year' | 'all' | 'custom'>('all');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [selectedBranchId, setSelectedBranchId] = useState<string>('all');

@@ -380,7 +380,7 @@ export const ClosingsReview: React.FC = () => {
           >
             {loadingOlder
               ? tr('جاري تحميل الإقفالات الأقدم...', 'Loading older closings...', 'پرانی کلوزنگز لوڈ ہو رہی ہیں...')
-              : tr('تحميل الإقفالات الأقدم من 90 يومًا', 'Load closings older than 90 days', '90 دن سے پرانی کلوزنگز لوڈ کریں')}
+              : tr('تحميل الإقفالات الأقدم من 45 يومًا', 'Load closings older than 45 days', '45 دن سے پرانی کلوزنگز لوڈ کریں')}
           </button>
         )}
 

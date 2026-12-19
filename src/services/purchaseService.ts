@@ -635,7 +635,7 @@ export async function fetchSelectableSuppliers(
   }
 
   const cacheKey = `suppliers:selectable:${orgId}`;
-  const cached = getSessionCached<Supplier[]>(cacheKey, 90_000);
+  const cached = getSessionCached<Supplier[]>(cacheKey, 300_000);
   if (cached) return cached;
   try {
     const q = query(collection(db, 'suppliers'), where('orgId', '==', orgId));
@@ -677,7 +677,7 @@ export async function fetchRecentPurchases(
     }
 
     const cacheKey = `purchases:recent:${orgId}:${userProfile.role}:${maxItems}`;
-    const cached = getSessionCached<Purchase[]>(cacheKey, 60_000);
+    const cached = getSessionCached<Purchase[]>(cacheKey, 300_000);
     if (cached) return cached;
     let result: Purchase[];
     try {

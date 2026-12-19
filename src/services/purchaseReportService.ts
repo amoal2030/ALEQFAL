@@ -549,7 +549,7 @@ export async function fetchOrganizationPurchasesForReport(
 ): Promise<Purchase[]> {
   assertManagerOrgScope(userProfile, orgId);
   const cacheKey = `purchases:report:${orgId}`;
-  const cached = getSessionCached<Purchase[]>(cacheKey, 90_000);
+  const cached = getSessionCached<Purchase[]>(cacheKey, 300_000);
   if (cached) return cached;
   try {
     const q = query(collection(db, 'purchases'), where('orgId', '==', orgId));
@@ -574,7 +574,7 @@ export async function fetchOrganizationSuppliersForReport(
 ): Promise<Supplier[]> {
   assertManagerOrgScope(userProfile, orgId);
   const cacheKey = `suppliers:report:${orgId}`;
-  const cached = getSessionCached<Supplier[]>(cacheKey, 90_000);
+  const cached = getSessionCached<Supplier[]>(cacheKey, 300_000);
   if (cached) return cached;
   try {
     const q = query(collection(db, 'suppliers'), where('orgId', '==', orgId));
