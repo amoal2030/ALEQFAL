@@ -6,6 +6,7 @@
  */
 import {
   collection,
+  deleteField,
   doc,
   getDocs,
   limit,
@@ -13,6 +14,8 @@ import {
   query,
   where,
   writeBatch,
+  type DocumentData,
+  type FieldValue,
 } from 'firebase/firestore';
 import { getSessionCached, setSessionCached, invalidateSessionCache } from './sessionCache';
 import { db, OperationType } from '../lib/firebase';
@@ -757,5 +760,370 @@ export async function savePurchaseInvoice(
         'notifications',
       ],
     });
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Purchase invoice control (organization manager only): edit + delete.
+// Published Firestore rules already allow a manager to update a purchase
+// (invoiceNumber/date/amounts/updatedAt) and to create a PURCHASE_UPDATED
+// audit log, so editing needs no rules change. Deleting additionally needs
+// the small manager-delete rules prepared in
+// ~/workspace/aleqfal/purchase-delete-rules.txt (purchases, its items,
+// purchaseArchives, and a PURCHASE_DELETED audit log).
+// ---------------------------------------------------------------------------
+
+export interface PurchaseInvoiceEditInput {
+  userProfile: UserProfile | null | undefined;
+  purchase: Purchase;
+  invoiceNumber?: string;
+  date: string;
+  /** New invoice total (السعر/الإجمالي) in major currency units. */
+  totalAmount: number | string;
+  currency?: string;
+  nowIso?: string;
+}
+
+export interface PreparedPurchaseInvoiceEdit {
+  /** Firestore update payload for /purchases/{id}. */
+  fields: Record<string, unknown>;
+  auditLog: AuditLog;
+  /** Purchase as it will look after the edit (for optimistic UI state). */
+  updatedPurchase: Purchase;
+}
+
+export function canUserManagePurchaseInvoice(
+  userProfile: UserProfile | null | undefined,
+  purchase: Pick<Purchase, 'orgId'> | null | undefined
+): boolean {
+  return (
+    !!userProfile &&
+    userProfile.isActive === true &&
+    userProfile.role === 'manager' &&
+    !!purchase &&
+    userProfile.orgId === purchase.orgId
+  );
+}
+
+function toHalalas(value: number): number {
+  return Math.round(value * 100);
+}
+
+function fromHalalas(value: number): number {
+  return value / 100;
+}
+
+function actorNameOf(userProfile: UserProfile): string {
+  const raw = (userProfile.displayName || userProfile.email || 'مستخدم').trim();
+  const candidate = raw.slice(0, 100).trim();
+  return candidate.length >= 2 ? candidate : 'مستخدم النظام';
+}
+
+/**
+ * Pure validator/payload builder for editing a purchase invoice's number,
+ * date and total. Mirrors the published canUpdatePurchaseDoc rule: manager
+ * of the same org only, amounts stay halala-consistent
+ * (total = amount - discount + vat, subtotal = amount, and when vatRate is
+ * present vat = round((amount - discount) * vatRate / 100)).
+ *
+ * When the total changes we first try to keep the existing discount and VAT
+ * rate and solve for the new subtotal. If that total is not reachable with
+ * the stored VAT rate (or a legacy inline item pins the subtotal), the
+ * subtotal is kept and the difference is absorbed into VAT/discount with
+ * the VAT rate cleared, so the stored total always equals what was typed.
+ */
+export function preparePurchaseInvoiceEdit(
+  input: PurchaseInvoiceEditInput
+): { ok: true; data: PreparedPurchaseInvoiceEdit } | { ok: false; error: string; errors: string[] } {
+  const { userProfile, purchase } = input;
+
+  if (!canUserManagePurchaseInvoice(userProfile, purchase)) {
+    return {
+      ok: false,
+      error: 'التحكم بفواتير المشتريات متاح لمدير المؤسسة فقط.',
+      errors: ['purchase_manage_permission_denied'],
+    };
+  }
+  if (!isValidFirestoreId(purchase.id)) {
+    return { ok: false, error: 'معرّف فاتورة المشتريات غير صالح.', errors: ['invalid_purchase_id'] };
+  }
+
+  const cleanDate = (input.date || '').trim();
+  if (!isValidCalendarDateString(cleanDate)) {
+    return {
+      ok: false,
+      error: 'تاريخ الفاتورة غير صحيح. يرجى اختيار تاريخ صالح.',
+      errors: ['invalid_date'],
+    };
+  }
+
+  const cleanInvoiceNumber = (input.invoiceNumber || '').trim();
+  if (cleanInvoiceNumber.length > 80) {
+    return {
+      ok: false,
+      error: 'رقم الفاتورة لا يمكن أن يتجاوز 80 حرفاً.',
+      errors: ['invoice_number_too_long'],
+    };
+  }
+
+  const totalValue =
+    typeof input.totalAmount === 'string'
+      ? Number(input.totalAmount.trim())
+      : input.totalAmount;
+  if (!Number.isFinite(totalValue) || totalValue < 0) {
+    return {
+      ok: false,
+      error: 'إجمالي الفاتورة يجب أن يكون رقماً غير سالب.',
+      errors: ['invalid_total_amount'],
+    };
+  }
+  if (Math.abs(totalValue * 100 - toHalalas(totalValue)) > 0.001) {
+    return {
+      ok: false,
+      error: 'إجمالي الفاتورة يجب ألا يتجاوز خانتين عشريتين (دقة الهللات).',
+      errors: ['total_precision_exceeded'],
+    };
+  }
+  if (totalValue > 1_000_000_000_000) {
+    return { ok: false, error: 'إجمالي الفاتورة يتجاوز الحد المسموح به.', errors: ['total_exceeds_max'] };
+  }
+
+  const nowIso = input.nowIso || new Date().toISOString();
+  const totalH = toHalalas(totalValue);
+  const oldTotalH = toHalalas(
+    typeof purchase.totalAmount === 'number' && Number.isFinite(purchase.totalAmount)
+      ? purchase.totalAmount
+      : 0
+  );
+  const oldAmountH = toHalalas(
+    typeof purchase.amount === 'number' && Number.isFinite(purchase.amount) ? purchase.amount : 0
+  );
+  const oldDiscountH = toHalalas(
+    typeof purchase.discountAmount === 'number' && Number.isFinite(purchase.discountAmount)
+      ? purchase.discountAmount
+      : 0
+  );
+  const oldVatH = toHalalas(
+    typeof purchase.vatAmount === 'number' && Number.isFinite(purchase.vatAmount)
+      ? purchase.vatAmount
+      : 0
+  );
+  const hasVatRate =
+    typeof purchase.vatRate === 'number' && Number.isFinite(purchase.vatRate);
+  const vatRateH = hasVatRate ? Math.round((purchase.vatRate as number) * 100) : 0;
+  // A legacy inline item pins `amount` in the rules (item.total == amount),
+  // so the subtotal cannot move for those invoices.
+  const hasInlineItem = Array.isArray(purchase.items) && purchase.items.length > 0;
+
+  const fields: Record<string, unknown> = {
+    invoiceNumber: cleanInvoiceNumber,
+    date: cleanDate,
+    updatedAt: nowIso,
+  };
+  const updatedPurchase: Purchase = {
+    ...purchase,
+    invoiceNumber: cleanInvoiceNumber || undefined,
+    date: cleanDate,
+    updatedAt: nowIso,
+  };
+
+  if (totalH !== oldTotalH) {
+    let amountH: number | null = null;
+    let discountH = oldDiscountH;
+    let vatH = oldVatH;
+    let clearVatRate = false;
+
+    if (!hasInlineItem && hasVatRate && vatRateH >= 0 && vatRateH <= 10000) {
+      // Solve net + round(net * vatRateH / 10000) == totalH for net >= 0
+      // (monotonic in net, so binary search; some totals are unreachable).
+      const totalForNet = (netH: number) =>
+        netH + Math.floor((netH * vatRateH + 5000) / 10000);
+      let lo = 0;
+      let hi = totalH;
+      while (lo <= hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        const value = totalForNet(mid);
+        if (value === totalH) {
+          amountH = mid + discountH;
+          vatH = totalH - mid;
+          break;
+        }
+        if (value < totalH) lo = mid + 1;
+        else hi = mid - 1;
+      }
+    } else if (!hasInlineItem && !hasVatRate) {
+      // Keep discount and VAT amount; move the subtotal.
+      const candidate = totalH + discountH - vatH;
+      if (candidate >= discountH) amountH = candidate;
+    }
+
+    if (amountH === null) {
+      // Keep the subtotal (and inline items) untouched and absorb the
+      // difference into VAT (increase) or discount (decrease).
+      amountH = oldAmountH;
+      clearVatRate = hasVatRate;
+      if (totalH >= amountH - discountH) {
+        vatH = totalH - (amountH - discountH);
+      } else {
+        discountH = amountH - totalH;
+        vatH = 0;
+      }
+    }
+
+    fields.amount = fromHalalas(amountH);
+    fields.subtotalAmount = fromHalalas(amountH);
+    fields.discountAmount = fromHalalas(discountH);
+    fields.vatAmount = fromHalalas(vatH);
+    fields.totalAmount = fromHalalas(totalH);
+    if (clearVatRate) fields.vatRate = deleteField();
+
+    updatedPurchase.amount = fromHalalas(amountH);
+    updatedPurchase.subtotalAmount = fromHalalas(amountH);
+    updatedPurchase.discountAmount = fromHalalas(discountH);
+    updatedPurchase.vatAmount = fromHalalas(vatH);
+    updatedPurchase.totalAmount = fromHalalas(totalH);
+    if (clearVatRate) delete updatedPurchase.vatRate;
+  }
+
+  const currency = input.currency || 'SAR';
+  const changes: string[] = [];
+  if ((purchase.invoiceNumber || '') !== cleanInvoiceNumber) {
+    changes.push(`رقم الفاتورة من "${purchase.invoiceNumber || '—'}" إلى "${cleanInvoiceNumber || '—'}"`);
+  }
+  if (purchase.date !== cleanDate) {
+    changes.push(`التاريخ من ${purchase.date} إلى ${cleanDate}`);
+  }
+  if (totalH !== oldTotalH) {
+    changes.push(
+      `الإجمالي من ${fromHalalas(oldTotalH).toFixed(2)} إلى ${fromHalalas(totalH).toFixed(2)} ${currency}`
+    );
+  }
+  const auditLog: AuditLog = {
+    id: generateSafeFirestoreId('log_pur_upd'),
+    orgId: purchase.orgId,
+    actorId: (userProfile as UserProfile).uid,
+    actorName: actorNameOf(userProfile as UserProfile),
+    actorRole: (userProfile as UserProfile).role,
+    action: 'PURCHASE_UPDATED',
+    targetType: 'purchase',
+    targetId: purchase.id,
+    details: (
+      changes.length > 0
+        ? `تعديل فاتورة مشتريات (${changes.join('، ')})`
+        : 'تعديل فاتورة مشتريات دون تغيير القيم'
+    ).slice(0, 1000),
+    timestamp: nowIso,
+  };
+
+  return { ok: true, data: { fields, auditLog, updatedPurchase } };
+}
+
+/**
+ * Atomically updates the purchase invoice and writes its PURCHASE_UPDATED
+ * audit log. Bumping updatedAt makes an archived invoice show
+ * «يحتاج إعادة أرشفة» through the existing sourceUpdatedAt comparison.
+ */
+export async function updatePurchaseInvoice(
+  input: PurchaseInvoiceEditInput
+): Promise<PreparedPurchaseInvoiceEdit> {
+  const prepared = preparePurchaseInvoiceEdit(input);
+  if (!prepared.ok) throw new Error(prepared.error);
+  const { fields, auditLog } = prepared.data;
+  try {
+    const batch = writeBatch(db);
+    batch.update(
+      doc(db, 'purchases', input.purchase.id),
+      fields as Record<string, FieldValue | Partial<DocumentData>>
+    );
+    batch.set(doc(db, 'auditLogs', auditLog.id), auditLog);
+    await batch.commit();
+    invalidateSessionCache('purchases:');
+    return prepared.data;
+  } catch (err) {
+    throw mapPurchaseFirestoreError(err, OperationType.UPDATE, `purchases/${input.purchase.id}`);
+  }
+}
+
+export interface PurchaseInvoiceDeleteInput {
+  userProfile: UserProfile | null | undefined;
+  purchase: Purchase;
+  /** True when a purchaseArchives/{id} record is known to exist. */
+  hasArchiveRecord?: boolean;
+  currency?: string;
+  nowIso?: string;
+}
+
+export function preparePurchaseInvoiceDeleteAuditLog(
+  input: PurchaseInvoiceDeleteInput
+): { ok: true; data: AuditLog } | { ok: false; error: string; errors: string[] } {
+  const { userProfile, purchase } = input;
+  if (!canUserManagePurchaseInvoice(userProfile, purchase)) {
+    return {
+      ok: false,
+      error: 'حذف فواتير المشتريات متاح لمدير المؤسسة فقط.',
+      errors: ['purchase_manage_permission_denied'],
+    };
+  }
+  if (!isValidFirestoreId(purchase.id)) {
+    return { ok: false, error: 'معرّف فاتورة المشتريات غير صالح.', errors: ['invalid_purchase_id'] };
+  }
+  const nowIso = input.nowIso || new Date().toISOString();
+  const invoiceRef = purchase.invoiceNumber ? `رقم ${purchase.invoiceNumber} ` : '';
+  const supplierRef = purchase.supplierName ? `من المورد "${purchase.supplierName}" ` : '';
+  return {
+    ok: true,
+    data: {
+      id: generateSafeFirestoreId('log_pur_del'),
+      orgId: purchase.orgId,
+      actorId: (userProfile as UserProfile).uid,
+      actorName: actorNameOf(userProfile as UserProfile),
+      actorRole: (userProfile as UserProfile).role,
+      action: 'PURCHASE_DELETED',
+      targetType: 'purchase',
+      targetId: purchase.id,
+      details:
+        `حذف فاتورة مشتريات ${invoiceRef}${supplierRef}بتاريخ ${purchase.date} بإجمالي ${Number(purchase.totalAmount || 0).toFixed(2)} ${input.currency || 'SAR'}`.slice(
+          0,
+          1000
+        ),
+      timestamp: nowIso,
+    },
+  };
+}
+
+/**
+ * Deletes a purchase invoice together with its subcollection items, linked
+ * attachment records and (when known to exist) its purchaseArchives record,
+ * plus a PURCHASE_DELETED audit log, in one batch. Requires the manager
+ * delete rules in purchase-delete-rules.txt to be published; until then
+ * Firestore denies the batch and nothing is deleted.
+ */
+export async function deletePurchaseInvoice(
+  input: PurchaseInvoiceDeleteInput
+): Promise<{ deletedItems: number; deletedAttachments: number }> {
+  const prepared = preparePurchaseInvoiceDeleteAuditLog(input);
+  if (!prepared.ok) throw new Error(prepared.error);
+  const { purchase } = input;
+  try {
+    const [itemsSnap, attachmentsSnap] = await Promise.all([
+      getDocs(collection(db, 'purchases', purchase.id, 'items')),
+      getDocs(query(collection(db, 'attachments'), where('purchaseId', '==', purchase.id))),
+    ]);
+    const batch = writeBatch(db);
+    itemsSnap.docs.forEach((d) => batch.delete(d.ref));
+    attachmentsSnap.docs.forEach((d) => batch.delete(d.ref));
+    if (input.hasArchiveRecord) {
+      batch.delete(doc(db, 'purchaseArchives', purchase.id));
+    }
+    batch.delete(doc(db, 'purchases', purchase.id));
+    batch.set(doc(db, 'auditLogs', prepared.data.id), prepared.data);
+    await batch.commit();
+    invalidateSessionCache('purchases:');
+    return {
+      deletedItems: itemsSnap.docs.length,
+      deletedAttachments: attachmentsSnap.docs.length,
+    };
+  } catch (err) {
+    throw mapPurchaseFirestoreError(err, OperationType.DELETE, `purchases/${purchase.id}`);
   }
 }

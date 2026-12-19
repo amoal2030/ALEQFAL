@@ -17,13 +17,16 @@ import {
 } from '../utils/accounting';
 import { buildDefaultPermissionsForRole } from '../utils/permissions';
 import {
+  canUserManagePurchaseInvoice,
   formatPurchaseValidationError,
   isAllowedPurchaseAttachmentFile,
   isValidFirestoreId,
+  preparePurchaseInvoiceDeleteAuditLog,
+  preparePurchaseInvoiceEdit,
   preparePurchaseSubmission,
 } from '../services/purchaseService';
 import { assertValidIsoCalendarDate } from '../services/excelReportService';
-import type { Branch, Supplier, UserProfile } from '../types';
+import type { Branch, Purchase, Supplier, UserProfile } from '../types';
 
 let passed = 0;
 let failed = 0;
@@ -662,6 +665,143 @@ runTest('15. Phase 1: assertValidIsoCalendarDate trims whitespace and yields can
   assert.equal(parsed.date, '2026-11-19');
   assert.equal(parsed.yearMonth, '2026-11');
 });
+
+
+// --- Purchase invoice control (manager edit/delete) ---
+const basePurchase: Purchase = {
+  id: 'pur_test1',
+  orgId: 'org_a',
+  branchId: 'br_a1',
+  supplierId: 'sup_1',
+  supplierName: 'مورد',
+  invoiceNumber: 'INV-1',
+  date: '2026-11-18',
+  amount: 100,
+  subtotalAmount: 100,
+  discountAmount: 0,
+  vatRate: 15,
+  vatAmount: 15,
+  totalAmount: 115,
+  paymentMethod: 'cash',
+  createdBy: 'user_branch',
+  createdByRole: 'branch_manager',
+  createdAt: '2026-11-18T08:00:00.000Z',
+  updatedAt: '2026-11-18T08:00:00.000Z',
+};
+
+runTest('16. Purchase control: only org manager may edit/delete', () => {
+  assert.equal(canUserManagePurchaseInvoice(managerProfile, basePurchase), true);
+  assert.equal(canUserManagePurchaseInvoice(supervisorAllowedProfile, basePurchase), false);
+  assert.equal(canUserManagePurchaseInvoice(branchManagerProfile, basePurchase), false);
+  assert.equal(canUserManagePurchaseInvoice(employeeProfile, basePurchase), false);
+  assert.equal(
+    canUserManagePurchaseInvoice({ ...managerProfile, orgId: 'org_b' }, basePurchase),
+    false
+  );
+  const denied = preparePurchaseInvoiceEdit({
+    userProfile: branchManagerProfile,
+    purchase: basePurchase,
+    invoiceNumber: 'INV-2',
+    date: '2026-11-19',
+    totalAmount: 115,
+  });
+  assert.equal(denied.ok, false);
+});
+
+runTest('17. Purchase edit: number/date only keeps amounts untouched', () => {
+  const prepared = preparePurchaseInvoiceEdit({
+    userProfile: managerProfile,
+    purchase: basePurchase,
+    invoiceNumber: ' INV-9 ',
+    date: '2026-11-20',
+    totalAmount: '115.00',
+    nowIso: '2026-11-21T08:00:00.000Z',
+  });
+  assert.equal(prepared.ok, true);
+  if (!prepared.ok) return;
+  assert.equal(prepared.data.fields.invoiceNumber, 'INV-9');
+  assert.equal(prepared.data.fields.date, '2026-11-20');
+  assert.equal(prepared.data.fields.updatedAt, '2026-11-21T08:00:00.000Z');
+  assert.equal('totalAmount' in prepared.data.fields, false);
+  assert.equal('amount' in prepared.data.fields, false);
+  assert.equal(prepared.data.auditLog.action, 'PURCHASE_UPDATED');
+  assert.equal(prepared.data.updatedPurchase.totalAmount, 115);
+});
+
+runTest('18. Purchase edit: new total keeps discount/VAT rate, solves subtotal', () => {
+  const prepared = preparePurchaseInvoiceEdit({
+    userProfile: managerProfile,
+    purchase: basePurchase,
+    invoiceNumber: 'INV-1',
+    date: '2026-11-18',
+    totalAmount: 230,
+  });
+  assert.equal(prepared.ok, true);
+  if (!prepared.ok) return;
+  assert.equal(prepared.data.fields.amount, 200);
+  assert.equal(prepared.data.fields.subtotalAmount, 200);
+  assert.equal(prepared.data.fields.vatAmount, 30);
+  assert.equal(prepared.data.fields.totalAmount, 230);
+  assert.equal('vatRate' in prepared.data.fields, false);
+  assert.equal(prepared.data.updatedPurchase.vatRate, 15);
+});
+
+runTest('19. Purchase edit: unreachable VAT total still stores typed total exactly', () => {
+  // With 15% VAT, net 0.03 -> total 0.03 and net 0.04 -> total 0.05,
+  // so 0.04 is unreachable; the difference must be absorbed exactly.
+  const prepared = preparePurchaseInvoiceEdit({
+    userProfile: managerProfile,
+    purchase: { ...basePurchase, amount: 0.03, subtotalAmount: 0.03, vatAmount: 0, totalAmount: 0.03 },
+    invoiceNumber: 'INV-1',
+    date: '2026-11-18',
+    totalAmount: 0.04,
+  });
+  assert.equal(prepared.ok, true);
+  if (!prepared.ok) return;
+  const f = prepared.data.fields as Record<string, number>;
+  assert.equal(f.totalAmount, 0.04);
+  assert.equal(
+    Math.round((f.amount - f.discountAmount + f.vatAmount) * 100),
+    Math.round(f.totalAmount * 100)
+  );
+});
+
+runTest('20. Purchase edit: invalid date/total/invoice number rejected', () => {
+  for (const bad of [
+    { date: '2026-02-30', totalAmount: 115, invoiceNumber: 'INV-1' },
+    { date: '2026-11-18', totalAmount: -1, invoiceNumber: 'INV-1' },
+    { date: '2026-11-18', totalAmount: 10.123, invoiceNumber: 'INV-1' },
+    { date: '2026-11-18', totalAmount: 'abc', invoiceNumber: 'INV-1' },
+    { date: '2026-11-18', totalAmount: 115, invoiceNumber: 'x'.repeat(81) },
+  ]) {
+    const prepared = preparePurchaseInvoiceEdit({
+      userProfile: managerProfile,
+      purchase: basePurchase,
+      ...bad,
+    });
+    assert.equal(prepared.ok, false, JSON.stringify(bad));
+  }
+});
+
+runTest('21. Purchase delete: audit log prepared for manager only', () => {
+  const prepared = preparePurchaseInvoiceDeleteAuditLog({
+    userProfile: managerProfile,
+    purchase: basePurchase,
+    nowIso: '2026-11-21T08:00:00.000Z',
+  });
+  assert.equal(prepared.ok, true);
+  if (!prepared.ok) return;
+  assert.equal(prepared.data.action, 'PURCHASE_DELETED');
+  assert.equal(prepared.data.targetType, 'purchase');
+  assert.equal(prepared.data.targetId, basePurchase.id);
+  assert.ok(prepared.data.details.includes('INV-1'));
+  const denied = preparePurchaseInvoiceDeleteAuditLog({
+    userProfile: employeeProfile,
+    purchase: basePurchase,
+  });
+  assert.equal(denied.ok, false);
+});
+
 
 console.log('\n========================================================================');
 console.log(`UNIT TEST SUMMARY: ${passed} passed, ${failed} failed.`);

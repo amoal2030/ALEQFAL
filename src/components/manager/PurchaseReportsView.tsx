@@ -20,6 +20,10 @@ import {
   PurchaseReportFilters,
 } from '../../services/purchaseReportService';
 import {
+  deletePurchaseInvoice,
+  updatePurchaseInvoice,
+} from '../../services/purchaseService';
+import {
   AlertCircle,
   BarChart3,
   Building2,
@@ -32,13 +36,16 @@ import {
   GitBranch,
   Lock,
   Paperclip,
+  Pencil,
   Percent,
   Receipt,
   RefreshCw,
   RotateCcw,
   Search,
   Tag,
+  Trash2,
   Truck,
+  X,
 } from 'lucide-react';
 
 const DATE_PRESETS: ReadonlyArray<{
@@ -107,6 +114,14 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
     type: 'success' | 'warning' | 'error';
     message: string;
   } | null>(null);
+
+  const [editingPurchase, setEditingPurchase] = useState<Purchase | null>(null);
+  const [editForm, setEditForm] = useState({ invoiceNumber: '', date: '', totalAmount: '' });
+  const [editBusy, setEditBusy] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [deletingPurchase, setDeletingPurchase] = useState<Purchase | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const [exportingExcel, setExportingExcel] = useState<boolean>(false);
   const [exportingPdf, setExportingPdf] = useState<boolean>(false);
@@ -401,6 +416,91 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
       });
     } finally {
       setArchiveBusyId(null);
+    }
+  };
+
+  const openEditPurchase = (purchase: Purchase) => {
+    setEditingPurchase(purchase);
+    setEditForm({
+      invoiceNumber: purchase.invoiceNumber || '',
+      date: purchase.date || '',
+      totalAmount: String(purchase.totalAmount ?? ''),
+    });
+    setEditError(null);
+  };
+
+  const handleSubmitEditPurchase = async () => {
+    if (!editingPurchase || editBusy) return;
+    setEditBusy(true);
+    setEditError(null);
+    try {
+      const result = await updatePurchaseInvoice({
+        userProfile,
+        purchase: editingPurchase,
+        invoiceNumber: editForm.invoiceNumber,
+        date: editForm.date,
+        totalAmount: editForm.totalAmount,
+        currency,
+      });
+      setPurchases((prev) =>
+        prev.map((p) => (p.id === result.updatedPurchase.id ? result.updatedPurchase : p))
+      );
+      const wasArchived = purchaseArchiveMap.has(editingPurchase.id);
+      setEditingPurchase(null);
+      setArchiveFeedback({
+        type: 'success',
+        message: wasArchived
+          ? tr(
+              'تم تعديل الفاتورة. صارت تحتاج إعادة أرشفة في Google Drive.',
+              'Invoice updated. It now needs re-archival to Google Drive.',
+              'انوائس اپ ڈیٹ ہو گئی۔ اب اسے دوبارہ آرکائیو کرنا ہوگا۔'
+            )
+          : tr('تم تعديل الفاتورة بنجاح.', 'Invoice updated successfully.', 'انوائس کامیابی سے اپ ڈیٹ ہو گئی۔'),
+      });
+    } catch (err: any) {
+      setEditError(
+        err?.message ||
+          tr('فشل تعديل الفاتورة.', 'Failed to update the invoice.', 'انوائس اپ ڈیٹ نہیں ہو سکی۔')
+      );
+    } finally {
+      setEditBusy(false);
+    }
+  };
+
+  const handleConfirmDeletePurchase = async () => {
+    if (!deletingPurchase || deleteBusy) return;
+    setDeleteBusy(true);
+    setDeleteError(null);
+    try {
+      await deletePurchaseInvoice({
+        userProfile,
+        purchase: deletingPurchase,
+        hasArchiveRecord: purchaseArchiveMap.has(deletingPurchase.id),
+        currency,
+      });
+      setPurchases((prev) => prev.filter((p) => p.id !== deletingPurchase.id));
+      setItemsCache((prev) => {
+        const next = { ...prev };
+        delete next[deletingPurchase.id];
+        return next;
+      });
+      if (expandedInvoiceId === deletingPurchase.id) setExpandedInvoiceId(null);
+      setDeletingPurchase(null);
+      setArchiveFeedback({
+        type: 'success',
+        message: tr(
+          'تم حذف الفاتورة وأصنافها بنجاح.',
+          'Invoice and its items deleted successfully.',
+          'انوائس اور اس کی اشیاء حذف ہو گئیں۔'
+        ),
+      });
+    } catch (err: any) {
+      setDeleteError(
+        err?.message ||
+          tr('فشل حذف الفاتورة.', 'Failed to delete the invoice.', 'انوائس حذف نہیں ہو سکی۔')
+      );
+    } finally {
+      setDeleteBusy(false);
     }
   };
 
@@ -1189,6 +1289,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                         <th className="py-3 px-4 text-end">{tr('الإجمالي', 'Total', 'کل')}</th>
                         <th className="py-3 px-3 text-center w-24">{tr('الأصناف', 'Items', 'اشیاء')}</th>
                         <th className="py-3 px-3 text-center">{tr('أرشفة Drive', 'Drive Archive', 'Drive آرکائیو')}</th>
+                        <th className="py-3 px-3 text-center">{tr('إجراءات', 'Actions', 'اقدامات')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E4EFE6] dark:divide-[#234534]/70">
@@ -1305,11 +1406,34 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                                   )}
                                 </div>
                               </td>
+                              <td className="py-3.5 px-3 text-center">
+                                <div
+                                  className="flex items-center justify-center gap-1.5"
+                                  onClick={(e) => e.stopPropagation()}
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => openEditPurchase(inv.purchase)}
+                                    title={tr('تعديل رقم الفاتورة والتاريخ والإجمالي', 'Edit invoice number, date and total', 'انوائس نمبر، تاریخ اور کل تبدیل کریں')}
+                                    className="p-1.5 rounded-lg bg-[#0E7C5B]/10 hover:bg-[#0E7C5B]/20 text-[#0E7C5B] dark:text-[#6FD3AE] border border-[#0E7C5B]/30"
+                                  >
+                                    <Pencil className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => { setDeletingPurchase(inv.purchase); setDeleteError(null); }}
+                                    title={tr('حذف الفاتورة', 'Delete invoice', 'انوائس حذف کریں')}
+                                    className="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </td>
                             </tr>
 
                             {isExpanded && (
                               <tr className="bg-[#F3F7F1]/80 dark:bg-[#0F261E]/85">
-                                <td colSpan={11} className="p-4 sm:p-5">
+                                <td colSpan={12} className="p-4 sm:p-5">
                                   <InvoiceDetailsPanel
                                     inv={inv}
                                     currency={currency}
@@ -1346,6 +1470,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                         <td className="py-3.5 px-3 text-center text-[11px] font-mono">
                           {currency}
                         </td>
+                        <td className="py-3.5 px-3" />
                         <td className="py-3.5 px-3" />
                       </tr>
                     </tfoot>
@@ -1438,6 +1563,25 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                           )}
                         </div>
 
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditPurchase(inv.purchase)}
+                            className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#0E7C5B] dark:text-[#6FD3AE] bg-[#0E7C5B]/10 hover:bg-[#0E7C5B]/20 transition-colors"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                            <span>{tr('تعديل الفاتورة', 'Edit Invoice', 'انوائس تبدیل کریں')}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { setDeletingPurchase(inv.purchase); setDeleteError(null); }}
+                            className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>{tr('حذف الفاتورة', 'Delete Invoice', 'انوائس حذف کریں')}</span>
+                          </button>
+                        </div>
+
                         <button
                           type="button"
                           onClick={() => void handleToggleInvoiceDetails(inv)}
@@ -1475,6 +1619,149 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
             )}
           </section>
         </>
+      )}
+
+      {editingPurchase && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-3" role="dialog" aria-modal="true">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] p-5 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-[#0B1F18] dark:text-white">
+                {tr('تعديل فاتورة المشتريات', 'Edit Purchase Invoice', 'خریداری انوائس تبدیل کریں')}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setEditingPurchase(null)}
+                disabled={editBusy}
+                className="p-1.5 rounded-lg hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C] text-slate-500 disabled:opacity-50"
+                aria-label={tr('إغلاق', 'Close', 'بند کریں')}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              {editingPurchase.supplierName || ''} · {editingPurchase.branchName || ''}
+            </p>
+            <div className="space-y-3">
+              <label className="block space-y-1">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                  {tr('رقم الفاتورة', 'Invoice Number', 'انوائس نمبر')}
+                </span>
+                <input
+                  type="text"
+                  value={editForm.invoiceNumber}
+                  maxLength={80}
+                  onChange={(e) => setEditForm((f) => ({ ...f, invoiceNumber: e.target.value }))}
+                  className="w-full rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#0F261E] px-3 py-2.5 text-sm text-[#0B1F18] dark:text-white outline-none focus:border-[#0E7C5B]"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                  {tr('تاريخ الفاتورة', 'Invoice Date', 'انوائس کی تاریخ')}
+                </span>
+                <input
+                  type="date"
+                  value={editForm.date}
+                  onChange={(e) => setEditForm((f) => ({ ...f, date: e.target.value }))}
+                  className="w-full rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#0F261E] px-3 py-2.5 text-sm text-[#0B1F18] dark:text-white outline-none focus:border-[#0E7C5B]"
+                />
+              </label>
+              <label className="block space-y-1">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                  {tr('إجمالي الفاتورة (السعر)', 'Invoice Total (Price)', 'انوائس کی کل رقم')} ({currency})
+                </span>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min="0"
+                  step="0.01"
+                  value={editForm.totalAmount}
+                  onChange={(e) => setEditForm((f) => ({ ...f, totalAmount: e.target.value }))}
+                  className="w-full rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#0F261E] px-3 py-2.5 text-sm font-mono-num text-[#0B1F18] dark:text-white outline-none focus:border-[#0E7C5B]"
+                />
+              </label>
+            </div>
+            {editError && (
+              <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{editError}</span>
+              </div>
+            )}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleSubmitEditPurchase()}
+                disabled={editBusy}
+                className="flex-1 min-h-[44px] rounded-xl bg-[#0E7C5B] hover:bg-[#0A6649] text-white text-sm font-bold disabled:opacity-50"
+              >
+                {editBusy
+                  ? tr('جاري الحفظ...', 'Saving...', 'محفوظ ہو رہا ہے...')
+                  : tr('حفظ التعديل', 'Save Changes', 'تبدیلی محفوظ کریں')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditingPurchase(null)}
+                disabled={editBusy}
+                className="flex-1 min-h-[44px] rounded-xl border border-[#D9E8DD] dark:border-[#234534] text-sm font-bold text-slate-700 dark:text-slate-200 disabled:opacity-50"
+              >
+                {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deletingPurchase && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-3" role="dialog" aria-modal="true">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] p-5 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-rose-600 dark:text-rose-400">
+                {tr('حذف فاتورة المشتريات', 'Delete Purchase Invoice', 'خریداری انوائس حذف کریں')}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setDeletingPurchase(null)}
+                disabled={deleteBusy}
+                className="p-1.5 rounded-lg hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C] text-slate-500 disabled:opacity-50"
+                aria-label={tr('إغلاق', 'Close', 'بند کریں')}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+              {tr(
+                `هل أنت متأكد من حذف فاتورة ${deletingPurchase.invoiceNumber || ''} بتاريخ ${deletingPurchase.date} بإجمالي ${formatCurrency(deletingPurchase.totalAmount, currency, language)}؟ سيتم حذف الفاتورة وأصنافها ومرفقاتها نهائياً ولا يمكن التراجع.`,
+                `Delete invoice ${deletingPurchase.invoiceNumber || ''} dated ${deletingPurchase.date} totalling ${formatCurrency(deletingPurchase.totalAmount, currency, language)}? The invoice, its items and attachments will be permanently deleted.`,
+                'کیا آپ واقعی اس انوائس کو اس کی اشیاء سمیت مستقل طور پر حذف کرنا چاہتے ہیں؟'
+              )}
+            </p>
+            {deleteError && (
+              <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{deleteError}</span>
+              </div>
+            )}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleConfirmDeletePurchase()}
+                disabled={deleteBusy}
+                className="flex-1 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold disabled:opacity-50"
+              >
+                {deleteBusy
+                  ? tr('جاري الحذف...', 'Deleting...', 'حذف ہو رہا ہے...')
+                  : tr('نعم، احذف نهائياً', 'Yes, Delete Permanently', 'ہاں، مستقل حذف کریں')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setDeletingPurchase(null)}
+                disabled={deleteBusy}
+                className="flex-1 min-h-[44px] rounded-xl border border-[#D9E8DD] dark:border-[#234534] text-sm font-bold text-slate-700 dark:text-slate-200 disabled:opacity-50"
+              >
+                {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
