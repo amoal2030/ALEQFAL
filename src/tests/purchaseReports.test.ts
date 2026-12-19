@@ -302,13 +302,16 @@ async function main() {
       'Dashboard must define purchase_reports tab for manager'
     );
     // Unified «تقارير المشتريات» label across Desktop tab, Mobile option, and Page heading
+    // Navigation is data-driven: the purchase_reports item carries the
+    // «تقارير المشتريات» label (tabPurchaseReports) and 🧾 emoji, rendered
+    // identically in the desktop tabs and the mobile selector optgroups.
     assert.ok(
-      src.includes('<option value="purchase_reports">🧾 تقارير المشتريات</option>'),
-      'Mobile manager selector must display «🧾 تقارير المشتريات»'
+      /id: 'purchase_reports',\s*label: t\('tabPurchaseReports'\),\s*emoji: '🧾'/.test(src),
+      'Manager navigation must define purchase_reports with «تقارير المشتريات» label and 🧾 emoji'
     );
     assert.ok(
-      src.includes('<span>تقارير المشتريات</span>'),
-      'Desktop manager tab must display «تقارير المشتريات»'
+      src.includes('<optgroup') && src.includes('renderNavGroups(managerNavGroups'),
+      'Desktop tabs and mobile selector must render the same grouped manager navigation'
     );
     assert.ok(
       src.includes("managerTab === 'purchase_reports'") &&
@@ -332,8 +335,8 @@ async function main() {
       'Supervisor & Branch Manager must still render <PurchaseEntryView>'
     );
     assert.ok(
-      src.includes('إدخال المشتريات'),
-      'Staff navigation must still include «إدخال المشتريات»'
+      /id: 'purchases' as StaffDashboardTab,\s*label: t\('tabPurchasesEntry'\)/.test(src),
+      'Staff navigation must still include «إدخال المشتريات» (tabPurchasesEntry)'
     );
 
     // Manager retains SuppliersManager
