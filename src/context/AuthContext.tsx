@@ -275,6 +275,7 @@ interface AuthContextType {
     branchManagerPermissions?: BranchManagerOptionalPermissions;
   }) => Promise<void>;
   archiveEmployeeAccount: (employeeUid: string, reason?: string) => Promise<void>;
+  deleteEmployeeAccount: (employeeUid: string) => Promise<void>;
   sendEmployeePasswordReset: (employeeUid: string) => Promise<string>;
   toggleEmployeeStatus: (employeeUid: string, isActive: boolean) => Promise<void>;
   updateEmployeeBranch: (employeeUid: string, branchId: string, branchName: string) => Promise<void>;
@@ -2624,6 +2625,52 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
     archiveNotifs.forEach((n) => batch.set(doc(db, 'notifications', n.id), n));
 
+    await batch.commit();
+  };
+
+
+  const deleteEmployeeAccount: AuthContextType['deleteEmployeeAccount'] = async (employeeUid) => {
+    if (!currentOrg || !userProfile || userProfile.role !== 'manager' || !userProfile.isActive) {
+      throw new Error('حذف حسابات الموظفين نهائياً مقتصر على مدير المؤسسة النشط فقط.');
+    }
+    if (employeeUid === userProfile.uid || employeeUid === currentOrg.ownerId) {
+      throw new Error('لا يمكن حذف حساب مدير المؤسسة أو مالكها.');
+    }
+    const userRef = doc(db, 'users', employeeUid);
+    const snap = await getDoc(userRef);
+    if (!snap.exists()) throw new Error('حساب الموظف غير موجود.');
+    const target = snap.data() as UserProfile;
+    if (
+      target.orgId !== currentOrg.id ||
+      !['employee', 'branch_manager', 'supervisor'].includes(target.role) ||
+      resolveMemberMembershipStatus(target) === 'released'
+    ) {
+      throw new Error('لا يمكن حذف حساب خارج المؤسسة أو محرر نهائياً أو حساب مدير المؤسسة.');
+    }
+    const safeActorName =
+      userProfile.displayName && userProfile.displayName.trim().length >= 2
+        ? userProfile.displayName.trim().slice(0, 100)
+        : currentUser?.email || 'المدير العام';
+    const nowIso = new Date().toISOString();
+    const logId = `log_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const batch = writeBatch(db);
+    // Permanent deletion of the permission document only: historical closings,
+    // purchases, notifications and audit logs keep their recorded names/ids.
+    // The Firebase Auth account itself cannot be deleted from the client
+    // without Admin SDK, but without this document it cannot enter the platform.
+    batch.delete(userRef);
+    batch.set(doc(db, 'auditLogs', logId), {
+      id: logId,
+      orgId: currentOrg.id,
+      actorId: userProfile.uid,
+      actorName: safeActorName,
+      actorRole: 'manager',
+      action: 'EMPLOYEE_DELETED',
+      targetType: 'employee',
+      targetId: employeeUid,
+      details: `حذف حساب ${target.displayName} (${target.email}) نهائياً من المؤسسة مع الإبقاء على الإقفالات والمشتريات والسجلات التاريخية بأسمائها.`,
+      timestamp: nowIso,
+    });
     await batch.commit();
   };
 
@@ -6912,6 +6959,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         createEmployeeAccount,
         updateEmployeeAccount,
         archiveEmployeeAccount,
+        deleteEmployeeAccount,
         sendEmployeePasswordReset,
         toggleEmployeeStatus,
         updateEmployeeBranch,

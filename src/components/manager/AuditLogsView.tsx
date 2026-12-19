@@ -74,6 +74,10 @@ const ACTION_MAP: Record<
     labels: { ar: 'أرشفة موظف', en: 'Staff Archived', ur: 'ملازم آرکائیو' },
     variant: 'danger',
   },
+  EMPLOYEE_DELETED: {
+    labels: { ar: 'حذف موظف نهائياً', en: 'Staff Permanently Deleted', ur: 'ملازم مستقل حذف' },
+    variant: 'danger',
+  },
   ORGANIZATION_ESTABLISHED: {
     labels: { ar: 'تأسيس مؤسسة', en: 'Organization Created', ur: 'ادارہ قائم کیا گیا' },
     variant: 'success',

@@ -23,6 +23,7 @@ import {
   X,
   Search,
   Archive,
+  Trash2,
   Send,
   History,
   SlidersHorizontal,
@@ -157,6 +158,7 @@ export const EmployeesManager: React.FC = () => {
     createEmployeeAccount,
     updateEmployeeAccount,
     archiveEmployeeAccount,
+    deleteEmployeeAccount,
     sendEmployeePasswordReset,
     toggleEmployeeStatus,
     updateEmployeeBranch,
@@ -212,7 +214,7 @@ export const EmployeesManager: React.FC = () => {
 
   // Confirmation modal for disable / archive
   const [confirmAction, setConfirmAction] = useState<{
-    type: 'disable' | 'archive';
+    type: 'disable' | 'archive' | 'delete';
     employee: UserProfile;
     reason: string;
   } | null>(null);
@@ -489,6 +491,13 @@ export const EmployeesManager: React.FC = () => {
         setActionFeedback({
           type: 'success',
           message: `تم تعطيل حساب "${confirmAction.employee.displayName}" مؤقتاً مع الحفاظ الكامل على سجلاته السابقة.`,
+        });
+      } else if (confirmAction.type === 'delete') {
+        await deleteEmployeeAccount(confirmAction.employee.uid);
+        setSelectedUid(null);
+        setActionFeedback({
+          type: 'success',
+          message: `تم حذف حساب "${confirmAction.employee.displayName}" نهائياً، وبقيت إقفالاته ومشترياته التاريخية بأسمائها.`,
         });
       } else {
         await archiveEmployeeAccount(confirmAction.employee.uid, confirmAction.reason);
@@ -806,6 +815,14 @@ export const EmployeesManager: React.FC = () => {
                   {tr('تنشيط', 'Activate', 'فعال کریں')}
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => setConfirmAction({ type: 'delete', employee: emp, reason: '' })}
+                className="px-3 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 inline-flex items-center gap-1"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{tr('حذف نهائي', 'Delete', 'مستقل حذف')}</span>
+              </button>
             </div>
           </div>
         ))}
@@ -883,6 +900,14 @@ export const EmployeesManager: React.FC = () => {
                           </span>
                         </span>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => setConfirmAction({ type: 'delete', employee: emp, reason: '' })}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 transition-colors inline-flex items-center gap-1"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>{tr('حذف نهائي', 'Delete', 'مستقل حذف')}</span>
+                      </button>
                     </div>
                   </td>
                   <td className="p-4">
@@ -1781,6 +1806,17 @@ export const EmployeesManager: React.FC = () => {
                       <span>{t('empArchiveEmployee')}</span>
                     </button>
                   )}
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfirmAction({ type: 'delete', employee: selectedEmployee, reason: '' })
+                    }
+                    className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 inline-flex items-center gap-1.5"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{tr('حذف نهائي', 'Permanently Delete', 'مستقل حذف کریں')}</span>
+                  </button>
                 </div>
 
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -1902,7 +1938,13 @@ export const EmployeesManager: React.FC = () => {
               </div>
               <div className="space-y-1">
                 <h5 className="text-sm font-bold text-[#0B1F18] dark:text-white">
-                  {confirmAction.type === 'archive'
+                  {confirmAction.type === 'delete'
+                    ? tr(
+                        `تأكيد حذف "${confirmAction.employee.displayName}" (${getUserRoleLabel(confirmAction.employee.role, language)}) نهائياً`,
+                        `Confirm Permanent Deletion of "${confirmAction.employee.displayName}" (${getUserRoleLabel(confirmAction.employee.role, language)})`,
+                        `"${confirmAction.employee.displayName}" کو مستقل حذف کرنے کی تصدیق`
+                      )
+                    : confirmAction.type === 'archive'
                     ? tr(
                         `تأكيد أرشفة وإيقاف حساب "${confirmAction.employee.displayName}"`,
                         `Confirm Archive & Revoke "${confirmAction.employee.displayName}"`,
@@ -1915,7 +1957,13 @@ export const EmployeesManager: React.FC = () => {
                       )}
                 </h5>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {confirmAction.type === 'archive'
+                  {confirmAction.type === 'delete'
+                    ? tr(
+                        'سيُحذف مستند صلاحية هذا المستخدم نهائياً ولن يستطيع دخول المنصة، ولا يمكن التراجع. تبقى إقفالاته ومشترياته وسجلاته التاريخية بأسمائها كما هي.',
+                        'This permanently deletes the user permission document and blocks platform access. It cannot be undone. Historical closings, purchases and records keep their recorded names.',
+                        'یہ صارف کی اجازت مستقل حذف کر دے گا اور واپسی ممکن نہیں۔ تاریخی ریکارڈز برقرار رہیں گے۔'
+                      )
+                    : confirmAction.type === 'archive'
                     ? tr(
                         'سيتم إيقاف الحساب ومنع تسجيل الدخول نهائياً مع الاحتفاظ التام بجميع الإقفالات والسجلات المالية وسجل الرقابة التاريخي دون أي حذف فعلي.',
                         'This permanently revokes sign-in access while preserving all shift closings, financial records, and audit history untouched.',
@@ -1970,6 +2018,8 @@ export const EmployeesManager: React.FC = () => {
               >
                 {confirmBusy
                   ? tr('جاري التنفيذ...', 'Processing...', 'کارروائی جاری ہے...')
+                  : confirmAction.type === 'delete'
+                  ? tr('نعم، احذف نهائياً', 'Yes, Delete Permanently', 'ہاں، مستقل حذف کریں')
                   : confirmAction.type === 'archive'
                   ? tr('تأكيد الأرشفة مع حفظ السجلات', 'Confirm Archive & Keep Records', 'ریکارڈز محفوظ رکھ کر آرکائیو کریں')
                   : tr('تأكيد التعطيل', 'Confirm Disable', 'معطلی کی تصدیق کریں')}
