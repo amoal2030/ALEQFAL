@@ -165,6 +165,218 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
         : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1B32] dark:hover:text-white hover:bg-[#F5F8FF] dark:hover:bg-[#173056]'
     }`;
 
+
+  // Navigation organized into logical groups: overview, daily operations,
+  // reports, organization management, then system. Tab ids are unchanged.
+  type NavItem<T extends string> = {
+    id: T;
+    label: string;
+    mobileLabel?: string;
+    emoji: string;
+    icon: React.ReactNode;
+    badge?: number;
+    suffix?: string;
+  };
+  type NavGroup<T extends string> = { title: string; items: NavItem<T>[] };
+
+  const managerNavGroups: NavGroup<ManagerDashboardTab>[] = [
+    {
+      title: tr('نظرة عامة', 'Overview', 'جائزہ'),
+      items: [
+        {
+          id: 'overview',
+          label: t('tabOverview'),
+          emoji: '📊',
+          icon: <TrendingUp className="w-3.5 h-3.5" />,
+        },
+      ],
+    },
+    {
+      title: tr('العمليات اليومية', 'Daily operations', 'روزمرہ کارروائیاں'),
+      items: [
+        {
+          id: 'closings',
+          label: t('tabClosings'),
+          emoji: '📑',
+          icon: <FileSpreadsheet className="w-3.5 h-3.5" />,
+          badge: pendingCount,
+        },
+        {
+          id: 'purchase_reports',
+          label: t('tabPurchaseReports'),
+          emoji: '🧾',
+          icon: <BarChart3 className="w-3.5 h-3.5" />,
+        },
+        {
+          id: 'suppliers',
+          label: t('tabSuppliers'),
+          emoji: '🚚',
+          icon: <Truck className="w-3.5 h-3.5" />,
+        },
+      ],
+    },
+    {
+      title: tr('التقارير', 'Reports', 'رپورٹس'),
+      items: [
+        {
+          id: 'reports',
+          label: t('tabReports'),
+          emoji: '📈',
+          icon: <FileText className="w-3.5 h-3.5" />,
+        },
+      ],
+    },
+    {
+      title: tr('إدارة المؤسسة', 'Organization', 'ادارے کا انتظام'),
+      items: [
+        {
+          id: 'branches',
+          label: t('tabBranches'),
+          emoji: '🏢',
+          icon: <GitBranch className="w-3.5 h-3.5" />,
+          suffix: `(${branches.length})`,
+        },
+        {
+          id: 'employees',
+          label: t('tabEmployees'),
+          mobileLabel: t('tabEmployeesFull'),
+          emoji: '👥',
+          icon: <Users className="w-3.5 h-3.5" />,
+        },
+      ],
+    },
+    {
+      title: tr('النظام', 'System', 'نظام'),
+      items: [
+        {
+          id: 'audit',
+          label: t('tabAudit'),
+          mobileLabel: t('tabAuditFull'),
+          emoji: '🛡️',
+          icon: <History className="w-3.5 h-3.5" />,
+        },
+        {
+          id: 'settings',
+          label: t('tabSettings'),
+          mobileLabel: t('tabSettingsFull'),
+          emoji: '⚙️',
+          icon: <Settings className="w-3.5 h-3.5" />,
+        },
+      ],
+    },
+  ];
+
+  const staffNavGroups: NavGroup<StaffDashboardTab>[] = [
+    {
+      title: tr('العمل اليومي', 'Daily work', 'روزمرہ کام'),
+      items: [
+        {
+          id: 'workspace' as StaffDashboardTab,
+          label: t('tabShiftsEntry'),
+          emoji: '🕐',
+          icon: <Clock className="w-3.5 h-3.5" />,
+        },
+        ...(canSupervisorReviewClosings
+          ? [
+              {
+                id: 'closings' as StaffDashboardTab,
+                label: t('tabClosings'),
+                emoji: '📑',
+                icon: <FileSpreadsheet className="w-3.5 h-3.5" />,
+                badge: pendingCount,
+              },
+            ]
+          : []),
+      ],
+    },
+    {
+      title: tr('المشتريات', 'Purchases', 'خریداری'),
+      items: [
+        ...(canStaffManagePurchases
+          ? [
+              {
+                id: 'purchases' as StaffDashboardTab,
+                label: t('tabPurchasesEntry'),
+                emoji: '🛍️',
+                icon: <ShoppingBag className="w-3.5 h-3.5" />,
+              },
+            ]
+          : []),
+        ...(canStaffCreateSuppliers
+          ? [
+              {
+                id: 'suppliers' as StaffDashboardTab,
+                label: t('tabSuppliersShort'),
+                emoji: '🚚',
+                icon: <Truck className="w-3.5 h-3.5" />,
+              },
+            ]
+          : []),
+      ],
+    },
+    {
+      title: tr('التقارير', 'Reports', 'رپورٹس'),
+      items: canSupervisorViewReports
+        ? [
+            {
+              id: 'reports' as StaffDashboardTab,
+              label: t('tabReportsShort'),
+              emoji: '📈',
+              icon: <FileText className="w-3.5 h-3.5" />,
+            },
+          ]
+        : [],
+    },
+  ].filter((group) => group.items.length > 0);
+
+  const renderNavGroups = <T extends string>(
+    groups: NavGroup<T>[],
+    activeTab: T,
+    onSelect: (tab: T) => void
+  ) => (
+    <>
+      {groups.map((group, groupIndex) => (
+        <div key={group.title} className="flex items-center gap-1.5 shrink-0">
+          {groupIndex > 0 && (
+            <span
+              aria-hidden="true"
+              className="w-px h-6 bg-[#DCE6FA] dark:bg-[#1F3B66] mx-1 shrink-0"
+            />
+          )}
+          <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 whitespace-nowrap">
+            {group.title}
+          </span>
+          {group.items.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelect(item.id)}
+              className={tabClass(activeTab === item.id)}
+              aria-current={activeTab === item.id ? 'page' : undefined}
+            >
+              {item.icon}
+              <span>
+                {item.label}
+                {item.suffix ? ` ${item.suffix}` : ''}
+              </span>
+              {item.badge !== undefined && item.badge > 0 && (
+                <span
+                  className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10px] flex items-center justify-center font-bold tabular-nums ${
+                    activeTab === item.id
+                      ? 'bg-white text-[#1764FF]'
+                      : 'bg-[#1764FF] text-white'
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      ))}
+    </>
+  );
+
   return (
     <div
       className="min-h-screen flex flex-col bg-[#F5F8FF] dark:bg-[#0B1B32] text-[#0B1B32] dark:text-white transition-colors"
@@ -339,198 +551,41 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                     onChange={(e) => setManagerTab(e.target.value as ManagerDashboardTab)}
                     className="w-full px-3 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF]"
                   >
-                    <option value="overview">📊 {t('tabOverview')}</option>
-                    <option value="closings">
-                      📑 {t('tabClosings')}{' '}
-                      {pendingCount > 0 ? `(${pendingCount} ${t('pendingLabel')})` : ''}
-                    </option>
-                    {language === 'ar' ? (
-                      <option value="purchase_reports">🧾 تقارير المشتريات</option>
-                    ) : (
-                      <option value="purchase_reports">🧾 {t('tabPurchaseReports')}</option>
-                    )}
-                    <option value="suppliers">🚚 {t('tabSuppliers')}</option>
-                    <option value="reports">📈 {t('tabReports')}</option>
-                    <option value="branches">
-                      🏢 {t('tabBranches')} ({branches.length})
-                    </option>
-                    <option value="employees">👥 {t('tabEmployeesFull')}</option>
-                    <option value="audit">🛡️ {t('tabAuditFull')}</option>
-                    <option value="settings">⚙️ {t('tabSettingsFull')}</option>
+                    {managerNavGroups.map((group) => (
+                      <optgroup key={group.title} label={group.title}>
+                        {group.items.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.emoji} {item.mobileLabel || item.label}
+                            {item.suffix ? ` ${item.suffix}` : ''}
+                            {item.badge !== undefined && item.badge > 0
+                              ? ` (${item.badge} ${t('pendingLabel')})`
+                              : ''}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
                   </select>
                 </div>
               </div>
 
               {/* Desktop Sub-Navigation Bar (Visible on screens >= 768px) */}
-              <div className="hidden md:flex items-center gap-1.5 overflow-x-auto text-xs font-semibold scrollbar-none">
-                <button
-                  type="button"
-                  onClick={() => setManagerTab('overview')}
-                  className={tabClass(managerTab === 'overview')}
-                >
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  <span>{t('tabOverview')}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setManagerTab('closings')}
-                  className={tabClass(managerTab === 'closings')}
-                >
-                  <FileSpreadsheet className="w-3.5 h-3.5" />
-                  <span>{t('tabClosings')}</span>
-                  {pendingCount > 0 && (
-                    <span
-                      className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10px] flex items-center justify-center font-bold tabular-nums ${
-                        managerTab === 'closings'
-                          ? 'bg-white text-[#1764FF]'
-                          : 'bg-[#1764FF] text-white'
-                      }`}
-                    >
-                      {pendingCount}
-                    </span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setManagerTab('purchase_reports')}
-                  className={tabClass(managerTab === 'purchase_reports')}
-                >
-                  <BarChart3 className="w-3.5 h-3.5" />
-                  {language === 'ar' ? (
-                    <span>تقارير المشتريات</span>
-                  ) : (
-                    <span>{t('tabPurchaseReports')}</span>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setManagerTab('suppliers')}
-                  className={tabClass(managerTab === 'suppliers')}
-                >
-                  <Truck className="w-3.5 h-3.5" />
-                  <span>{t('tabSuppliers')}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setManagerTab('reports')}
-                  className={tabClass(managerTab === 'reports')}
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>{t('tabReports')}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setManagerTab('branches')}
-                  className={tabClass(managerTab === 'branches')}
-                >
-                  <GitBranch className="w-3.5 h-3.5" />
-                  <span>
-                    {t('tabBranches')} ({branches.length})
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setManagerTab('employees')}
-                  className={tabClass(managerTab === 'employees')}
-                >
-                  <Users className="w-3.5 h-3.5" />
-                  <span>{t('tabEmployees')}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setManagerTab('audit')}
-                  className={tabClass(managerTab === 'audit')}
-                >
-                  <History className="w-3.5 h-3.5" />
-                  <span>{t('tabAudit')}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setManagerTab('settings')}
-                  className={tabClass(managerTab === 'settings')}
-                >
-                  <Settings className="w-3.5 h-3.5" />
-                  <span>{t('tabSettings')}</span>
-                </button>
-              </div>
+              <nav
+                aria-label={t('dashChooseScreen')}
+                className="hidden md:flex items-center gap-1.5 overflow-x-auto text-xs font-semibold scrollbar-none"
+              >
+                {renderNavGroups(managerNavGroups, managerTab, setManagerTab)}
+              </nav>
             </div>
           )}
 
           {/* Staff Sub-Navigation (Shown ONLY for Branch Manager with purchases OR Supervisor with enabled tabs; NEVER for Employee) */}
           {!isManager && hasStaffExtraTabs && (
-            <div className="py-2.5 border-t border-[#E6EEFC] dark:border-[#1B345B] no-print flex items-center gap-1.5 overflow-x-auto text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => setStaffTab('workspace')}
-                className={tabClass(staffTab === 'workspace')}
-              >
-                <Clock className="w-3.5 h-3.5" />
-                <span>{t('tabShiftsEntry')}</span>
-              </button>
-
-              {canStaffManagePurchases && (
-                <button
-                  type="button"
-                  onClick={() => setStaffTab('purchases')}
-                  className={tabClass(staffTab === 'purchases')}
-                >
-                  <ShoppingBag className="w-3.5 h-3.5" />
-                  <span>{language === 'ar' ? 'إدخال المشتريات' : t('tabPurchasesEntry')}</span>
-                </button>
-              )}
-
-              {canStaffCreateSuppliers && (
-                <button
-                  type="button"
-                  onClick={() => setStaffTab('suppliers')}
-                  className={tabClass(staffTab === 'suppliers')}
-                >
-                  <Truck className="w-3.5 h-3.5" />
-                  <span>{t('tabSuppliersShort')}</span>
-                </button>
-              )}
-
-              {canSupervisorReviewClosings && (
-                <button
-                  type="button"
-                  onClick={() => setStaffTab('closings')}
-                  className={tabClass(staffTab === 'closings')}
-                >
-                  <FileSpreadsheet className="w-3.5 h-3.5" />
-                  <span>{t('tabClosings')}</span>
-                  {pendingCount > 0 && (
-                    <span
-                      className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10px] flex items-center justify-center font-bold tabular-nums ${
-                        staffTab === 'closings'
-                          ? 'bg-white text-[#1764FF]'
-                          : 'bg-[#1764FF] text-white'
-                      }`}
-                    >
-                      {pendingCount}
-                    </span>
-                  )}
-                </button>
-              )}
-
-              {canSupervisorViewReports && (
-                <button
-                  type="button"
-                  onClick={() => setStaffTab('reports')}
-                  className={tabClass(staffTab === 'reports')}
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>{t('tabReportsShort')}</span>
-                </button>
-              )}
-            </div>
+            <nav
+              aria-label={t('dashChooseScreen')}
+              className="py-2.5 border-t border-[#E6EEFC] dark:border-[#1B345B] no-print flex items-center gap-1.5 overflow-x-auto text-xs font-semibold scrollbar-none"
+            >
+              {renderNavGroups(staffNavGroups, staffTab, setStaffTab)}
+            </nav>
           )}
         </div>
       </header>
