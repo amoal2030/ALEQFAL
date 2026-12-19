@@ -43,10 +43,10 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* 1. Daily Sales Trend Chart (2 Cols) */}
-      <div className="lg:col-span-2 bg-white dark:bg-[#122543] rounded-2xl p-5 sm:p-6 border border-[#DCE6FA] dark:border-[#1F3B66] shadow-xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E6EEFC] dark:border-[#1F3B66]">
+      <div className="lg:col-span-2 bg-white dark:bg-[#12291F] rounded-2xl p-5 sm:p-6 border border-[#D9E8DD] dark:border-[#234534] shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E4EFE6] dark:border-[#234534]">
           <div>
-            <h4 className="text-sm font-extrabold text-[#0B1B32] dark:text-white">
+            <h4 className="text-sm font-extrabold text-[#0B1F18] dark:text-white">
               {tr(
                 'حركة المبيعات اليومية (النقد والشبكة)',
                 'Daily Sales Trend (Cash & Card)',
@@ -62,11 +62,11 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
             </span>
           </div>
           <div className="flex items-center gap-4 text-xs">
-            <span className="flex items-center gap-1.5 text-[#1764FF] dark:text-[#6CA2FF] font-bold">
-              <span className="w-2.5 h-2.5 rounded-sm bg-[#1764FF]" />
+            <span className="flex items-center gap-1.5 text-[#0E7C5B] dark:text-[#6FD3AE] font-bold">
+              <span className="w-2.5 h-2.5 rounded-sm bg-[#0E7C5B]" />
               {tr('النقد (كاش)', 'Cash', 'نقد (کیش)')}
             </span>
-            <span className="flex items-center gap-1.5 text-[#048264] dark:text-[#08C99B] font-bold">
+            <span className="flex items-center gap-1.5 text-[#0A6649] dark:text-[#08C99B] font-bold">
               <span className="w-2.5 h-2.5 rounded-sm bg-[#08C99B]" />
               {tr('الشبكة (مدى/بطاقات)', 'Card / POS', 'کارڈ / نیٹ ورک')}
             </span>
@@ -91,7 +91,7 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
               return (
                 <div key={idx} className="flex-1 flex flex-col items-center gap-2 group h-full justify-end">
                   {/* Tooltip on hover */}
-                  <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-[#0B1B32] text-white text-[10px] px-2.5 py-1.5 rounded-lg shadow-md pointer-events-none whitespace-nowrap mb-1 border border-[#1F3B66]">
+                  <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-[#0B1F18] text-white text-[10px] px-2.5 py-1.5 rounded-lg shadow-md pointer-events-none whitespace-nowrap mb-1 border border-[#234534]">
                     <div className="text-slate-300 font-mono-num">{d.date}</div>
                     <div className="font-bold text-[#08C99B] font-mono-num">
                       {formatCurrency(d.total, currency, language)}
@@ -100,7 +100,7 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
 
                   {/* Dual Bar */}
                   <div
-                    className="w-full max-w-[40px] rounded-t-lg overflow-hidden flex flex-col justify-end transition-all duration-300 group-hover:brightness-105 bg-[#F5F8FF] dark:bg-[#0E203A]"
+                    className="w-full max-w-[40px] rounded-t-lg overflow-hidden flex flex-col justify-end transition-all duration-300 group-hover:brightness-105 bg-[#F3F7F1] dark:bg-[#0F261E]"
                     style={{ height: `${Math.max(heightTotal, 8)}%` }}
                   >
                     <div
@@ -109,7 +109,7 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
                       title={`${tr('شبكة', 'Card', 'کارڈ')}: ${d.card}`}
                     />
                     <div
-                      className="w-full bg-[#1764FF] transition-all"
+                      className="w-full bg-[#0E7C5B] transition-all"
                       style={{ height: `${cashShare}%` }}
                       title={`${tr('نقد', 'Cash', 'نقد')}: ${d.cash}`}
                     />
@@ -126,9 +126,9 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
       </div>
 
       {/* 2. Cash vs Network Distribution Split */}
-      <div className="bg-white dark:bg-[#122543] rounded-2xl p-5 sm:p-6 border border-[#DCE6FA] dark:border-[#1F3B66] shadow-xs space-y-5 flex flex-col justify-between">
+      <div className="bg-white dark:bg-[#12291F] rounded-2xl p-5 sm:p-6 border border-[#D9E8DD] dark:border-[#234534] shadow-xs space-y-5 flex flex-col justify-between">
         <div>
-          <h4 className="text-sm font-extrabold text-[#0B1B32] dark:text-white pb-3 border-b border-[#E6EEFC] dark:border-[#1F3B66]">
+          <h4 className="text-sm font-extrabold text-[#0B1F18] dark:text-white pb-3 border-b border-[#E4EFE6] dark:border-[#234534]">
             {tr(
               'توزيع قنوات الدفع (نقد مقابل شبكة)',
               'Payment Channel Mix (Cash vs Card)',
@@ -155,9 +155,9 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
         ) : (
           <div className="space-y-5">
             {/* Split Progress Bar */}
-            <div className="h-3.5 w-full rounded-full bg-[#F5F8FF] dark:bg-[#0E203A] overflow-hidden flex">
+            <div className="h-3.5 w-full rounded-full bg-[#F3F7F1] dark:bg-[#0F261E] overflow-hidden flex">
               <div
-                className="bg-[#1764FF] transition-all duration-500"
+                className="bg-[#0E7C5B] transition-all duration-500"
                 style={{ width: `${cashPercentage}%` }}
               />
               <div
@@ -167,20 +167,20 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-center">
-              <div className="p-3 rounded-xl bg-[#F5F8FF] dark:bg-[#1764FF]/12 border border-[#DCE6FA] dark:border-[#1764FF]/30">
-                <span className="text-[11px] text-[#1764FF] dark:text-[#6CA2FF] font-bold block mb-1">
+              <div className="p-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0E7C5B]/12 border border-[#D9E8DD] dark:border-[#0E7C5B]/30">
+                <span className="text-[11px] text-[#0E7C5B] dark:text-[#6FD3AE] font-bold block mb-1">
                   {tr('النقد (كاش)', 'Cash', 'نقد')} {cashPercentage}%
                 </span>
-                <span className="text-sm sm:text-base font-extrabold text-[#0B1B32] dark:text-white font-mono-num">
+                <span className="text-sm sm:text-base font-extrabold text-[#0B1F18] dark:text-white font-mono-num">
                   {formatCurrency(totalCash, currency, language)}
                 </span>
               </div>
 
               <div className="p-3 rounded-xl bg-[#08C99B]/10 dark:bg-[#08C99B]/12 border border-[#08C99B]/30">
-                <span className="text-[11px] text-[#048264] dark:text-[#08C99B] font-bold block mb-1">
+                <span className="text-[11px] text-[#0A6649] dark:text-[#08C99B] font-bold block mb-1">
                   {tr('الشبكة (مدى)', 'Card / POS', 'کارڈ')} {cardPercentage}%
                 </span>
-                <span className="text-sm sm:text-base font-extrabold text-[#0B1B32] dark:text-white font-mono-num">
+                <span className="text-sm sm:text-base font-extrabold text-[#0B1F18] dark:text-white font-mono-num">
                   {formatCurrency(totalCard, currency, language)}
                 </span>
               </div>
@@ -188,7 +188,7 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
           </div>
         )}
 
-        <div className="text-[11px] font-semibold text-[#048264] dark:text-[#08C99B] p-2.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-center">
+        <div className="text-[11px] font-semibold text-[#0A6649] dark:text-[#08C99B] p-2.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-center">
           {tr(
             'مطابقة تامة بدقة الهللات',
             'Exact sub-unit precision reconciliation',

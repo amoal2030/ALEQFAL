@@ -131,14 +131,14 @@ export const TenantAccessNoticeView: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#F5F8FF] dark:bg-[#0B1B32] text-[#0B1B32] dark:text-white transition-colors"
+      className="min-h-screen flex flex-col bg-[#F3F7F1] dark:bg-[#0B1F18] text-[#0B1F18] dark:text-white transition-colors"
       dir={direction}
     >
-      <header className="bg-white/95 dark:bg-[#0B1B32]/95 backdrop-blur-md border-b border-[#DCE6FA] dark:border-[#1F3B66] sticky top-0 z-30">
+      <header className="bg-white/95 dark:bg-[#0B1F18]/95 backdrop-blur-md border-b border-[#D9E8DD] dark:border-[#234534] sticky top-0 z-30">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <BrandLogo size="sm" />
-            <span className="font-extrabold text-sm sm:text-base text-[#0B1B32] dark:text-white">
+            <span className="font-extrabold text-sm sm:text-base text-[#0B1F18] dark:text-white">
               {t('brandName')} | {t('brandSub')}
             </span>
           </div>
@@ -148,13 +148,13 @@ export const TenantAccessNoticeView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLangMenuOpen(!langMenuOpen)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#DCE6FA] dark:border-[#1F3B66] bg-[#F5F8FF] dark:bg-[#122543] text-xs font-semibold text-[#0B1B32] dark:text-slate-200 hover:border-[#1764FF]/50 transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#12291F] text-xs font-semibold text-[#0B1F18] dark:text-slate-200 hover:border-[#0E7C5B]/50 transition-colors"
               >
-                <Globe className="w-3.5 h-3.5 text-[#1764FF] dark:text-[#6CA2FF]" />
+                <Globe className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                 <span className="uppercase">{language}</span>
               </button>
               {langMenuOpen && (
-                <div className="absolute end-0 mt-1.5 w-32 rounded-xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] shadow-xl py-1 z-40">
+                <div className="absolute end-0 mt-1.5 w-32 rounded-xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] shadow-xl py-1 z-40">
                   {languages.map((l) => (
                     <button
                       key={l.code}
@@ -165,8 +165,8 @@ export const TenantAccessNoticeView: React.FC = () => {
                       }}
                       className={`w-full px-3 py-2 text-start text-xs font-medium ${
                         language === l.code
-                          ? 'text-[#1764FF] dark:text-[#6CA2FF] bg-[#1764FF]/10 font-bold'
-                          : 'text-[#0B1B32] dark:text-slate-200 hover:bg-[#F5F8FF] dark:hover:bg-[#173056]'
+                          ? 'text-[#0E7C5B] dark:text-[#6FD3AE] bg-[#0E7C5B]/10 font-bold'
+                          : 'text-[#0B1F18] dark:text-slate-200 hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]'
                       }`}
                     >
                       {l.label}
@@ -179,20 +179,20 @@ export const TenantAccessNoticeView: React.FC = () => {
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2 rounded-xl border border-[#DCE6FA] dark:border-[#1F3B66] bg-[#F5F8FF] dark:bg-[#122543] text-slate-600 dark:text-slate-300 hover:border-[#1764FF]/50 transition-colors"
+              className="p-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#12291F] text-slate-600 dark:text-slate-300 hover:border-[#0E7C5B]/50 transition-colors"
               aria-label={theme === 'dark' ? t('lightMode') : t('darkMode')}
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-[#08C99B]" />
               ) : (
-                <Moon className="w-4 h-4 text-[#0B1B32]" />
+                <Moon className="w-4 h-4 text-[#0B1F18]" />
               )}
             </button>
 
             <button
               type="button"
               onClick={() => logout()}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#DCE6FA] dark:border-[#1F3B66] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400 hover:border-rose-200 dark:hover:border-rose-500/30 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#D9E8DD] dark:border-[#234534] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400 hover:border-rose-200 dark:hover:border-rose-500/30 transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{t('navLogout')}</span>
@@ -202,13 +202,13 @@ export const TenantAccessNoticeView: React.FC = () => {
       </header>
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-lg bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] rounded-2xl shadow-xs p-6 sm:p-8 space-y-6">
+        <div className="w-full max-w-lg bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl shadow-xs p-6 sm:p-8 space-y-6">
           <div className="flex items-start gap-3.5">
             <div className={`w-12 h-12 rounded-xl border flex items-center justify-center shrink-0 ${iconContainerClass}`}>
               <Icon className="w-6 h-6" />
             </div>
             <div className="space-y-1.5">
-              <h1 className="text-lg font-extrabold text-[#0B1B32] dark:text-white">{title}</h1>
+              <h1 className="text-lg font-extrabold text-[#0B1F18] dark:text-white">{title}</h1>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 {description}
               </p>
@@ -231,7 +231,7 @@ export const TenantAccessNoticeView: React.FC = () => {
                     {t('subAccessMissingEmployeeUidHint')}
                   </div>
                   <div
-                    className="px-2.5 py-1.5 rounded-lg bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[11px] font-mono text-[#0B1B32] dark:text-slate-200 select-all break-all"
+                    className="px-2.5 py-1.5 rounded-lg bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[11px] font-mono text-[#0B1F18] dark:text-slate-200 select-all break-all"
                     dir="ltr"
                   >
                     {currentUser.uid}
@@ -241,12 +241,12 @@ export const TenantAccessNoticeView: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-[#DCE6FA] dark:border-[#1F3B66]">
+          <div className="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-[#D9E8DD] dark:border-[#234534]">
             <button
               type="button"
               onClick={handleRetry}
               disabled={retrying}
-              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-[#1764FF] hover:bg-[#1052D8] text-white shadow-xs transition-colors disabled:opacity-60"
+              className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm bg-[#0E7C5B] hover:bg-[#0A6649] text-white shadow-xs transition-colors disabled:opacity-60"
             >
               <RefreshCw className={`w-4 h-4 ${retrying ? 'animate-spin' : ''}`} />
               <span>{retrying ? t('subCheckingStatus') : t('subRetryCheck')}</span>
@@ -256,9 +256,9 @@ export const TenantAccessNoticeView: React.FC = () => {
               href={supportUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm border border-[#DCE6FA] dark:border-[#1F3B66] bg-white dark:bg-[#0E203A] text-[#0B1B32] dark:text-slate-200 hover:bg-[#F5F8FF] dark:hover:bg-[#173056] transition-colors"
+              className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#0F261E] text-[#0B1F18] dark:text-slate-200 hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C] transition-colors"
             >
-              <MessageCircle className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />
+              <MessageCircle className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
               <span>{t('navContact')}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
@@ -266,7 +266,7 @@ export const TenantAccessNoticeView: React.FC = () => {
             <button
               type="button"
               onClick={() => logout()}
-              className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm border border-[#DCE6FA] dark:border-[#1F3B66] text-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400 transition-colors"
+              className="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-xs sm:text-sm border border-[#D9E8DD] dark:border-[#234534] text-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400 transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span>{t('navLogout')}</span>

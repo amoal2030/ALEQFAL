@@ -163,7 +163,7 @@ const AppContent: React.FC = () => {
 
   // Safe In-App Notification Banner
   const NoticeBanner = authNotice ? (
-    <div className="fixed top-4 inset-x-4 max-w-md mx-auto z-50 p-4 rounded-2xl bg-[#0B1B32] border border-[#1764FF]/45 shadow-2xl text-white flex items-center justify-between gap-3 text-sm">
+    <div className="fixed top-4 inset-x-4 max-w-md mx-auto z-50 p-4 rounded-2xl bg-[#0B1F18] border border-[#0E7C5B]/45 shadow-2xl text-white flex items-center justify-between gap-3 text-sm">
       <div className="flex items-center gap-3 min-w-0">
         <span className="w-2.5 h-2.5 rounded-full bg-[#08C99B] shrink-0" />
         <p className="text-xs text-slate-100 font-medium leading-relaxed">{authNotice.message}</p>
@@ -171,7 +171,7 @@ const AppContent: React.FC = () => {
       <button
         type="button"
         onClick={clearAuthNotice}
-        className="text-xs text-white hover:bg-[#1052D8] font-bold shrink-0 px-3 py-1.5 rounded-lg bg-[#1764FF] transition-colors"
+        className="text-xs text-white hover:bg-[#0A6649] font-bold shrink-0 px-3 py-1.5 rounded-lg bg-[#0E7C5B] transition-colors"
       >
         {t('authClose')}
       </button>
@@ -237,7 +237,7 @@ const AppContent: React.FC = () => {
   // Public Landing Page (Visitors & Unauthenticated Users)
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#F5F8FF] dark:bg-[#0B1B32] text-[#0B1B32] dark:text-white transition-colors"
+      className="min-h-screen flex flex-col bg-[#F3F7F1] dark:bg-[#0B1F18] text-[#0B1F18] dark:text-white transition-colors"
       dir={direction}
     >
       {NoticeBanner}

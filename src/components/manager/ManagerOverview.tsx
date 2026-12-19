@@ -244,52 +244,52 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
       label: tr('مراجعة الإقفالات', 'Closings Review', 'کلوزنگز کا جائزہ'),
       desc: tr('فحص واعتماد ورديات الفروع', 'Review & approve branch shifts', 'برانچ شفٹس کی جانچ اور منظوری'),
       icon: <FileSpreadsheet className="w-5 h-5" />,
-      accent: 'bg-[#1764FF]/10 text-[#1764FF] dark:text-[#6CA2FF] border-[#1764FF]/20',
+      accent: 'bg-[#0E7C5B]/10 text-[#0E7C5B] dark:text-[#6FD3AE] border-[#0E7C5B]/20',
     },
     {
       tab: 'purchase_reports',
       label: tr('تقارير المشتريات', 'Purchase Reports', 'خریداری رپورٹس'),
       desc: tr('تحليل فواتير الموردين والضرائب', 'Supplier invoices, VAT & exports', 'سپلائر انوائسز، ٹیکس اور ایکسپورٹ'),
       icon: <BarChart3 className="w-5 h-5" />,
-      accent: 'bg-[#08C99B]/12 text-[#048264] dark:text-[#08C99B] border-[#08C99B]/25',
+      accent: 'bg-[#08C99B]/12 text-[#0A6649] dark:text-[#08C99B] border-[#08C99B]/25',
     },
     {
       tab: 'reports',
       label: tr('التقارير المالية', 'Financial Reports', 'مالیاتی رپورٹس'),
       desc: tr('كشوفات الإقفال والتصدير الرسمي', 'Official statements & Excel/PDF', 'سرکاری بیان اور ایکسل/پی ڈی ایف'),
       icon: <FileText className="w-5 h-5" />,
-      accent: 'bg-[#1764FF]/10 text-[#1764FF] dark:text-[#6CA2FF] border-[#1764FF]/20',
+      accent: 'bg-[#0E7C5B]/10 text-[#0E7C5B] dark:text-[#6FD3AE] border-[#0E7C5B]/20',
     },
     {
       tab: 'suppliers',
       label: tr('إدارة الموردين', 'Suppliers', 'سپلائرز کا انتظام'),
       desc: tr('سجل الموردين المعتمدين بالمنشأة', 'Approved supplier directory', 'منظور شدہ سپلائرز کی فہرست'),
       icon: <Truck className="w-5 h-5" />,
-      accent: 'bg-[#08C99B]/12 text-[#048264] dark:text-[#08C99B] border-[#08C99B]/25',
+      accent: 'bg-[#08C99B]/12 text-[#0A6649] dark:text-[#08C99B] border-[#08C99B]/25',
     },
     {
       tab: 'branches',
       label: tr('إدارة الفروع', 'Branches', 'برانچز کا انتظام'),
       desc: tr('حالة الفروع والاشتراكات النشطة', 'Branch status & active billing', 'برانچ کی حیثیت اور سبسکرپشن'),
       icon: <GitBranch className="w-5 h-5" />,
-      accent: 'bg-[#1764FF]/10 text-[#1764FF] dark:text-[#6CA2FF] border-[#1764FF]/20',
+      accent: 'bg-[#0E7C5B]/10 text-[#0E7C5B] dark:text-[#6FD3AE] border-[#0E7C5B]/20',
     },
     {
       tab: 'employees',
       label: tr('إدارة الموظفين', 'Team & Roles', 'ملازمین اور اختیارات'),
       desc: tr('الأدوار والصلاحيات وربط الفروع', 'Roles, permissions & branches', 'کردار، اختیارات اور برانچ لنکنگ'),
       icon: <Users className="w-5 h-5" />,
-      accent: 'bg-[#08C99B]/12 text-[#048264] dark:text-[#08C99B] border-[#08C99B]/25',
+      accent: 'bg-[#08C99B]/12 text-[#0A6649] dark:text-[#08C99B] border-[#08C99B]/25',
     },
   ];
 
   return (
     <div className="space-y-6">
       {/* Executive Welcome Hero Strip */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] bg-gradient-to-br from-white via-[#F5F8FF] to-[#EAF1FF] dark:from-[#122543] dark:via-[#0E203A] dark:to-[#0B1B32] p-5 sm:p-6 shadow-xs">
+      <section className="relative overflow-hidden rounded-2xl border border-[#D9E8DD] dark:border-[#234534] bg-gradient-to-br from-white via-[#F3F7F1] to-[#E7F2E9] dark:from-[#12291F] dark:via-[#0F261E] dark:to-[#0B1F18] p-5 sm:p-6 shadow-xs">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#1764FF]/10 dark:bg-[#1764FF]/15 blur-3xl"
+          className="pointer-events-none absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#0E7C5B]/10 dark:bg-[#0E7C5B]/15 blur-3xl"
         />
         <div
           aria-hidden="true"
@@ -298,7 +298,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
 
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#1764FF] dark:text-[#6CA2FF]">
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">
               <TrendingUp className="w-4 h-4 shrink-0" />
               <span>
                 {tr(
@@ -308,9 +308,9 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
                 )}
               </span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B1B32] dark:text-white tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B1F18] dark:text-white tracking-tight">
               {tr('مرحباً،', 'Welcome,', 'خوش آمدید،')}{' '}
-              <span className="text-[#1764FF] dark:text-[#6CA2FF]">
+              <span className="text-[#0E7C5B] dark:text-[#6FD3AE]">
                 {userProfile?.displayName || currentOrg?.name}
               </span>
             </h2>
@@ -328,7 +328,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
               value={filterBranchId}
               onChange={(e) => setFilterBranchId(e.target.value)}
               aria-label={tr('تصفية حسب الفرع', 'Filter by branch', 'برانچ کے لحاظ سے فلٹر کریں')}
-              className={`${SELECT_CLASS} sm:w-56 font-bold text-xs bg-white/90 dark:bg-[#0B1B32]/90`}
+              className={`${SELECT_CLASS} sm:w-56 font-bold text-xs bg-white/90 dark:bg-[#0B1F18]/90`}
             >
               <option value="all">
                 {tr(`جميع الفروع (${branches.length})`, `All Branches (${branches.length})`, `تمام برانچز (${branches.length})`)}
@@ -348,17 +348,17 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTab('branches')}
-          className="text-start bg-white dark:bg-[#122543] rounded-2xl p-4 sm:p-5 border border-[#E2EAFA] dark:border-[#1F3B66] hover:border-[#1764FF] transition-colors flex items-center justify-between gap-3 shadow-xs"
+          className="text-start bg-white dark:bg-[#12291F] rounded-2xl p-4 sm:p-5 border border-[#DFEBE0] dark:border-[#234534] hover:border-[#0E7C5B] transition-colors flex items-center justify-between gap-3 shadow-xs"
         >
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#526785] dark:text-slate-300 truncate">
+            <p className="text-xs font-semibold text-[#55705F] dark:text-slate-300 truncate">
               {t('previewKpiBranches')}
             </p>
-            <p className="text-xl sm:text-2xl font-extrabold text-[#0B1B32] dark:text-white font-mono-num mt-1">
+            <p className="text-xl sm:text-2xl font-extrabold text-[#0B1F18] dark:text-white font-mono-num mt-1">
               {branches.length}
             </p>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-[#08C99B]/12 text-[#048264] dark:bg-[#08C99B]/20 dark:text-[#3CE0B9] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#08C99B]/12 text-[#0A6649] dark:bg-[#08C99B]/20 dark:text-[#3CE0B9] flex items-center justify-center shrink-0">
             <GitBranch className="w-5 h-5" />
           </div>
         </button>
@@ -366,17 +366,17 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTab('employees')}
-          className="text-start bg-white dark:bg-[#122543] rounded-2xl p-4 sm:p-5 border border-[#E2EAFA] dark:border-[#1F3B66] hover:border-[#1764FF] transition-colors flex items-center justify-between gap-3 shadow-xs"
+          className="text-start bg-white dark:bg-[#12291F] rounded-2xl p-4 sm:p-5 border border-[#DFEBE0] dark:border-[#234534] hover:border-[#0E7C5B] transition-colors flex items-center justify-between gap-3 shadow-xs"
         >
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#526785] dark:text-slate-300 truncate">
+            <p className="text-xs font-semibold text-[#55705F] dark:text-slate-300 truncate">
               {t('previewKpiStaff')}
             </p>
-            <p className="text-xl sm:text-2xl font-extrabold text-[#0B1B32] dark:text-white font-mono-num mt-1">
+            <p className="text-xl sm:text-2xl font-extrabold text-[#0B1F18] dark:text-white font-mono-num mt-1">
               {employees.length}
             </p>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-[#1764FF]/10 text-[#1764FF] dark:bg-[#1764FF]/20 dark:text-[#7EB0FF] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#0E7C5B]/10 text-[#0E7C5B] dark:bg-[#0E7C5B]/20 dark:text-[#8FE0BE] flex items-center justify-center shrink-0">
             <Users className="w-5 h-5" />
           </div>
         </button>
@@ -384,17 +384,17 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTab('suppliers')}
-          className="text-start bg-white dark:bg-[#122543] rounded-2xl p-4 sm:p-5 border border-[#E2EAFA] dark:border-[#1F3B66] hover:border-[#1764FF] transition-colors flex items-center justify-between gap-3 shadow-xs"
+          className="text-start bg-white dark:bg-[#12291F] rounded-2xl p-4 sm:p-5 border border-[#DFEBE0] dark:border-[#234534] hover:border-[#0E7C5B] transition-colors flex items-center justify-between gap-3 shadow-xs"
         >
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#526785] dark:text-slate-300 truncate">
+            <p className="text-xs font-semibold text-[#55705F] dark:text-slate-300 truncate">
               {t('previewKpiSuppliers')}
             </p>
-            <p className="text-xl sm:text-2xl font-extrabold text-[#0B1B32] dark:text-white font-mono-num mt-1">
+            <p className="text-xl sm:text-2xl font-extrabold text-[#0B1F18] dark:text-white font-mono-num mt-1">
               {purchasesLoaded ? orgSuppliers.length : '—'}
             </p>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-[#08C99B]/12 text-[#048264] dark:bg-[#08C99B]/20 dark:text-[#3CE0B9] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#08C99B]/12 text-[#0A6649] dark:bg-[#08C99B]/20 dark:text-[#3CE0B9] flex items-center justify-center shrink-0">
             <Truck className="w-5 h-5" />
           </div>
         </button>
@@ -402,17 +402,17 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTab('purchase_reports')}
-          className="text-start bg-white dark:bg-[#122543] rounded-2xl p-4 sm:p-5 border border-[#E2EAFA] dark:border-[#1F3B66] hover:border-[#1764FF] transition-colors flex items-center justify-between gap-3 shadow-xs"
+          className="text-start bg-white dark:bg-[#12291F] rounded-2xl p-4 sm:p-5 border border-[#DFEBE0] dark:border-[#234534] hover:border-[#0E7C5B] transition-colors flex items-center justify-between gap-3 shadow-xs"
         >
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#526785] dark:text-slate-300 truncate">
+            <p className="text-xs font-semibold text-[#55705F] dark:text-slate-300 truncate">
               {t('previewTotalPurchases')}
             </p>
-            <p className="text-base sm:text-xl font-extrabold text-[#1764FF] dark:text-[#7EB0FF] font-mono-num mt-1 truncate">
+            <p className="text-base sm:text-xl font-extrabold text-[#0E7C5B] dark:text-[#8FE0BE] font-mono-num mt-1 truncate">
               {purchasesLoaded ? formatCurrency(totalPurchasesAmount, currency, language) : '—'}
             </p>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-[#1764FF]/10 text-[#1764FF] dark:bg-[#1764FF]/20 dark:text-[#7EB0FF] flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#0E7C5B]/10 text-[#0E7C5B] dark:bg-[#0E7C5B]/20 dark:text-[#8FE0BE] flex items-center justify-center shrink-0">
             <ShoppingCart className="w-5 h-5" />
           </div>
         </button>
@@ -421,24 +421,24 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
       {/* Row 2: Executive Operational Row (Latest Notifications + System Status + Monthly Purchases Chart) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Latest Notifications Panel (4 Cols) */}
-        <div className="lg:col-span-4 bg-white dark:bg-[#122543] rounded-2xl p-5 border border-[#E2EAFA] dark:border-[#1F3B66] shadow-xs flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-white dark:bg-[#12291F] rounded-2xl p-5 border border-[#DFEBE0] dark:border-[#234534] shadow-xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#EDF2FC] dark:border-[#1E3A63]">
-              <div className="flex items-center gap-2 text-sm font-extrabold text-[#0B1B32] dark:text-white">
-                <Bell className="w-4 h-4 text-[#1764FF]" />
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#EAF2EA] dark:border-[#214636]">
+              <div className="flex items-center gap-2 text-sm font-extrabold text-[#0B1F18] dark:text-white">
+                <Bell className="w-4 h-4 text-[#0E7C5B]" />
                 <span>{t('previewLatestAlerts')}</span>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigateTab('audit')}
-                className="text-xs font-bold text-[#1764FF] dark:text-[#7EB0FF] hover:underline"
+                className="text-xs font-bold text-[#0E7C5B] dark:text-[#8FE0BE] hover:underline"
               >
                 {t('previewViewAll')}
               </button>
             </div>
 
             {latestNotifications.length === 0 ? (
-              <div className="py-8 text-center text-xs text-[#647B9C] dark:text-slate-400">
+              <div className="py-8 text-center text-xs text-[#6B8574] dark:text-slate-400">
                 {tr(
                   'لا توجد إشعارات حديثة حالياً',
                   'No recent notifications at the moment',
@@ -446,7 +446,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
                 )}
               </div>
             ) : (
-              <div className="divide-y divide-[#EDF2FC] dark:divide-[#1E3A63]">
+              <div className="divide-y divide-[#EAF2EA] dark:divide-[#214636]">
                 {latestNotifications.map((notif) => {
                   const isUnread = !isNotificationReadByUser(notif, uid);
                   const isPurchase = notif.category === 'purchases_suppliers';
@@ -456,15 +456,15 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
                       key={notif.id}
                       type="button"
                       onClick={() => handleOpenNotification(notif)}
-                      className="w-full text-start py-2.5 flex items-start gap-3 hover:bg-[#F5F8FF] dark:hover:bg-[#173056]/60 rounded-lg px-1.5 -mx-1.5 transition-colors"
+                      className="w-full text-start py-2.5 flex items-start gap-3 hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]/60 rounded-lg px-1.5 -mx-1.5 transition-colors"
                     >
                       <div
                         className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                           isPurchase
-                            ? 'bg-[#08C99B]/12 text-[#048264] dark:bg-[#08C99B]/20 dark:text-[#3CE0B9]'
+                            ? 'bg-[#08C99B]/12 text-[#0A6649] dark:bg-[#08C99B]/20 dark:text-[#3CE0B9]'
                             : isClosing
-                            ? 'bg-[#1764FF]/10 text-[#1764FF] dark:bg-[#1764FF]/20 dark:text-[#7EB0FF]'
-                            : 'bg-[#0B1B32]/8 text-[#0B1B32] dark:bg-white/10 dark:text-white'
+                            ? 'bg-[#0E7C5B]/10 text-[#0E7C5B] dark:bg-[#0E7C5B]/20 dark:text-[#8FE0BE]'
+                            : 'bg-[#0B1F18]/8 text-[#0B1F18] dark:bg-white/10 dark:text-white'
                         }`}
                       >
                         {isPurchase ? (
@@ -478,18 +478,18 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
                           {isUnread && (
-                            <span className="w-2 h-2 rounded-full bg-[#1764FF] shrink-0" />
+                            <span className="w-2 h-2 rounded-full bg-[#0E7C5B] shrink-0" />
                           )}
-                          <p className="text-xs font-bold text-[#0B1B32] dark:text-white leading-snug truncate">
+                          <p className="text-xs font-bold text-[#0B1F18] dark:text-white leading-snug truncate">
                             {notif.title}
                           </p>
                         </div>
                         {notif.body && (
-                          <p className="text-[11px] text-[#526785] dark:text-slate-300 mt-0.5 line-clamp-1">
+                          <p className="text-[11px] text-[#55705F] dark:text-slate-300 mt-0.5 line-clamp-1">
                             {notif.body}
                           </p>
                         )}
-                        <p className="text-[10px] text-[#647B9C] dark:text-slate-400 mt-0.5">
+                        <p className="text-[10px] text-[#6B8574] dark:text-slate-400 mt-0.5">
                           {formatNotifDate(notif.createdAt)}
                         </p>
                       </div>
@@ -502,8 +502,8 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         </div>
 
         {/* System Status & Integrity Card (3 Cols) */}
-        <div className="lg:col-span-3 bg-white dark:bg-[#122543] rounded-2xl p-5 border border-[#E2EAFA] dark:border-[#1F3B66] shadow-xs flex flex-col items-center justify-center text-center space-y-3">
-          <div className="flex items-center gap-1.5 text-sm font-extrabold text-[#0B1B32] dark:text-white">
+        <div className="lg:col-span-3 bg-white dark:bg-[#12291F] rounded-2xl p-5 border border-[#DFEBE0] dark:border-[#234534] shadow-xs flex flex-col items-center justify-center text-center space-y-3">
+          <div className="flex items-center gap-1.5 text-sm font-extrabold text-[#0B1F18] dark:text-white">
             <ShieldCheck
               className={`w-4 h-4 ${
                 driveReadiness.isReady ? 'text-[#08C99B]' : 'text-rose-500'
@@ -525,12 +525,12 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
             )}
           </div>
           <div className="space-y-1">
-            <p className="text-sm font-extrabold text-[#0B1B32] dark:text-white">
+            <p className="text-sm font-extrabold text-[#0B1F18] dark:text-white">
               {driveReadiness.isReady
                 ? t('previewSystemHealthy')
                 : tr('يتطلب ربط Google Drive', 'Google Drive Setup Required', 'Google Drive منسلک کرنا ضروری ہے')}
             </p>
-            <p className="text-xs text-[#526785] dark:text-slate-300 leading-relaxed">
+            <p className="text-xs text-[#55705F] dark:text-slate-300 leading-relaxed">
               {driveReadiness.isReady
                 ? t('previewSystemHealthySub')
                 : tr('أكمل الربط من صفحة الإعدادات لتفعيل الأرشفة', 'Complete setup in Settings to enable archiving', 'آرکائیو فعال کرنے کے لیے سیٹنگز مکمل کریں')}
@@ -540,7 +540,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
             <button
               type="button"
               onClick={() => onNavigateTab('settings')}
-              className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#1764FF] hover:bg-[#1052D8] transition-colors"
+              className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#0E7C5B] hover:bg-[#0A6649] transition-colors"
             >
               {tr('فتح الإعدادات', 'Open Settings', 'ترتیبات کھولیں')}
             </button>
@@ -548,17 +548,17 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         </div>
 
         {/* Monthly Purchases Bar Chart (5 Cols) */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#122543] rounded-2xl p-5 border border-[#E2EAFA] dark:border-[#1F3B66] shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2 pb-3 mb-2 border-b border-[#EDF2FC] dark:border-[#1E3A63]">
+        <div className="lg:col-span-5 bg-white dark:bg-[#12291F] rounded-2xl p-5 border border-[#DFEBE0] dark:border-[#234534] shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2 pb-3 mb-2 border-b border-[#EAF2EA] dark:border-[#214636]">
             <button
               type="button"
               onClick={() => onNavigateTab('purchase_reports')}
-              className="flex items-center gap-2 text-sm font-extrabold text-[#0B1B32] dark:text-white hover:text-[#1764FF] dark:hover:text-[#7EB0FF] transition-colors"
+              className="flex items-center gap-2 text-sm font-extrabold text-[#0B1F18] dark:text-white hover:text-[#0E7C5B] dark:hover:text-[#8FE0BE] transition-colors"
             >
-              <BarChart3 className="w-4 h-4 text-[#1764FF]" />
+              <BarChart3 className="w-4 h-4 text-[#0E7C5B]" />
               <span>{t('previewTotalPurchases')}</span>
             </button>
-            <span className="text-xs font-extrabold font-mono-num text-[#1764FF] dark:text-[#7EB0FF]">
+            <span className="text-xs font-extrabold font-mono-num text-[#0E7C5B] dark:text-[#8FE0BE]">
               {purchasesLoaded ? formatCurrency(totalPurchasesAmount, currency, language) : '—'}
             </span>
           </div>
@@ -566,19 +566,19 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
           <div className="h-36 flex items-end justify-around gap-3 pt-4 pb-1 px-2">
             {monthlyPurchasesSeries.map((bar, i) => (
               <div key={bar.key} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-                <span className="text-[10px] font-mono-num font-bold text-[#526785] dark:text-slate-300">
+                <span className="text-[10px] font-mono-num font-bold text-[#55705F] dark:text-slate-300">
                   {bar.compact}
                 </span>
                 <div
                   title={`${bar.label}: ${formatCurrency(bar.amount, currency, language)}`}
                   className={`w-full max-w-[44px] rounded-t-lg transition-all ${
                     i === monthlyPurchasesSeries.length - 1
-                      ? 'bg-gradient-to-t from-[#1764FF] to-[#4A8BFF]'
-                      : 'bg-gradient-to-t from-[#1764FF]/75 to-[#6EA3FF]/85 dark:from-[#1764FF]/80 dark:to-[#4A8BFF]/80'
+                      ? 'bg-gradient-to-t from-[#0E7C5B] to-[#4A8BFF]'
+                      : 'bg-gradient-to-t from-[#0E7C5B]/75 to-[#6FD3AE]/85 dark:from-[#0E7C5B]/80 dark:to-[#4A8BFF]/80'
                   }`}
                   style={{ height: `${bar.height}%` }}
                 />
-                <span className="text-[11px] font-semibold text-[#526785] dark:text-slate-300">
+                <span className="text-[11px] font-semibold text-[#55705F] dark:text-slate-300">
                   {bar.label}
                 </span>
               </div>
@@ -604,7 +604,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         <KpiStatCard
           label={tr('إجمالي النقد (كاش)', 'Total Cash', 'کل نقد (کیش)')}
           value={
-            <span className="font-mono-num text-base sm:text-xl text-[#1764FF] dark:text-[#6CA2FF]">
+            <span className="font-mono-num text-base sm:text-xl text-[#0E7C5B] dark:text-[#6FD3AE]">
               {formatCurrency(totalCash, currency, language)}
             </span>
           }
@@ -616,7 +616,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         <KpiStatCard
           label={tr('إجمالي الشبكة (مدى)', 'Total Card / POS', 'کل کارڈ / نیٹ ورک')}
           value={
-            <span className="font-mono-num text-base sm:text-xl text-[#048264] dark:text-[#08C99B]">
+            <span className="font-mono-num text-base sm:text-xl text-[#0A6649] dark:text-[#08C99B]">
               {formatCurrency(totalCard, currency, language)}
             </span>
           }
@@ -640,7 +640,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         <KpiStatCard
           label={tr('الكاش المتبقي بالصندوق', 'Cash in Drawer', 'باقی نقد باکس میں')}
           value={
-            <span className="font-mono-num text-base sm:text-xl text-[#1764FF] dark:text-[#6CA2FF]">
+            <span className="font-mono-num text-base sm:text-xl text-[#0E7C5B] dark:text-[#6FD3AE]">
               {formatCurrency(totalRemainingInBox, currency, language)}
             </span>
           }
@@ -652,7 +652,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         <KpiStatCard
           label={tr('صافي المبيعات', 'Net Period', 'خالص فروخت')}
           value={
-            <span className="font-mono-num text-base sm:text-xl text-[#048264] dark:text-[#08C99B]">
+            <span className="font-mono-num text-base sm:text-xl text-[#0A6649] dark:text-[#08C99B]">
               {formatCurrency(totalNetPeriod, currency, language)}
             </span>
           }
@@ -672,7 +672,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTab('closings')}
-          className="text-start bg-white dark:bg-[#122543] rounded-2xl border border-amber-300 dark:border-amber-500/40 p-4 sm:p-5 shadow-xs hover:border-[#1764FF] transition-colors"
+          className="text-start bg-white dark:bg-[#12291F] rounded-2xl border border-amber-300 dark:border-amber-500/40 p-4 sm:p-5 shadow-xs hover:border-[#0E7C5B] transition-colors"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -682,7 +682,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
               <div className="text-base sm:text-xl font-extrabold text-amber-700 dark:text-amber-300 mt-1.5 font-mono-num">
                 {pendingCount}
               </div>
-              <div className="text-[11px] font-bold text-[#1764FF] dark:text-[#6CA2FF] mt-1 underline">
+              <div className="text-[11px] font-bold text-[#0E7C5B] dark:text-[#6FD3AE] mt-1 underline">
                 {tr('فحص واعتماد الآن ←', 'Review & approve →', 'ابھی جانچیں اور منظور کریں ←')}
               </div>
             </div>
@@ -695,7 +695,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         <KpiStatCard
           label={tr('إقفالات معتمدة', 'Approved Closings', 'منظور شدہ کلوزنگز')}
           value={
-            <span className="font-mono-num text-base sm:text-xl text-[#048264] dark:text-[#08C99B]">
+            <span className="font-mono-num text-base sm:text-xl text-[#0A6649] dark:text-[#08C99B]">
               {approvedCount}
             </span>
           }
@@ -726,10 +726,10 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
 
       {/* Bottom Row: Quick Access Grid + Quick Operational Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-7 bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E6EEFC] dark:border-[#1F3B66]">
+        <div className="lg:col-span-7 bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E4EFE6] dark:border-[#234534]">
             <div>
-              <h3 className="text-sm font-extrabold text-[#0B1B32] dark:text-white">
+              <h3 className="text-sm font-extrabold text-[#0B1F18] dark:text-white">
                 {t('previewQuickAccess')}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -748,17 +748,17 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
                 key={item.tab}
                 type="button"
                 onClick={() => onNavigateTab(item.tab)}
-                className="group text-start p-3.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] hover:border-[#1764FF] dark:hover:border-[#6CA2FF] transition-all flex items-start gap-3"
+                className="group text-start p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] hover:border-[#0E7C5B] dark:hover:border-[#6FD3AE] transition-all flex items-start gap-3"
               >
                 <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${item.accent}`}>
                   {item.icon}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-extrabold text-[#0B1B32] dark:text-white group-hover:text-[#1764FF] dark:group-hover:text-[#6CA2FF] truncate transition-colors">
+                    <span className="text-xs font-extrabold text-[#0B1F18] dark:text-white group-hover:text-[#0E7C5B] dark:group-hover:text-[#6FD3AE] truncate transition-colors">
                       {item.label}
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#1764FF] shrink-0 transition-colors" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0E7C5B] shrink-0 transition-colors" />
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">
                     {item.desc}
@@ -770,40 +770,40 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         </div>
 
         {/* Quick Operational Stats */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
+        <div className="lg:col-span-5 bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
           <div className="space-y-4">
-            <div className="pb-3 border-b border-[#E6EEFC] dark:border-[#1F3B66]">
-              <h3 className="text-sm font-extrabold text-[#0B1B32] dark:text-white">
+            <div className="pb-3 border-b border-[#E4EFE6] dark:border-[#234534]">
+              <h3 className="text-sm font-extrabold text-[#0B1F18] dark:text-white">
                 {t('previewQuickStats')}
               </h3>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 text-center">
-              <div className="p-3.5 rounded-xl bg-[#1764FF]/8 dark:bg-[#1764FF]/15 border border-[#1764FF]/15">
-                <div className="text-lg font-extrabold text-[#0B1B32] dark:text-white font-mono-num">
+              <div className="p-3.5 rounded-xl bg-[#0E7C5B]/8 dark:bg-[#0E7C5B]/15 border border-[#0E7C5B]/15">
+                <div className="text-lg font-extrabold text-[#0B1F18] dark:text-white font-mono-num">
                   {approvalRate}%
                 </div>
-                <div className="text-[11px] font-medium text-[#526785] dark:text-slate-300 mt-0.5">
+                <div className="text-[11px] font-medium text-[#55705F] dark:text-slate-300 mt-0.5">
                   {t('previewComplianceRate')}
                 </div>
               </div>
               <div className="p-3.5 rounded-xl bg-[#08C99B]/12 dark:bg-[#08C99B]/18 border border-[#08C99B]/25">
-                <div className="text-lg font-extrabold text-[#048264] dark:text-[#3CE0B9] font-mono-num">
+                <div className="text-lg font-extrabold text-[#0A6649] dark:text-[#3CE0B9] font-mono-num">
                   {monthClosingsCount}
                 </div>
-                <div className="text-[11px] font-medium text-[#526785] dark:text-slate-300 mt-0.5">
+                <div className="text-[11px] font-medium text-[#55705F] dark:text-slate-300 mt-0.5">
                   {t('previewMonthClosings')}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigateTab('purchase_reports')}
-                className="p-3.5 rounded-xl bg-[#F5F8FF] dark:bg-[#162D50] border border-[#DCE6FA] dark:border-[#1F3B66] hover:border-[#1764FF] transition-colors"
+                className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#1A3529] border border-[#D9E8DD] dark:border-[#234534] hover:border-[#0E7C5B] transition-colors"
               >
-                <div className="text-lg font-extrabold text-[#1764FF] dark:text-[#7EB0FF] font-mono-num">
+                <div className="text-lg font-extrabold text-[#0E7C5B] dark:text-[#8FE0BE] font-mono-num">
                   {purchasesLoaded ? filteredPurchases.length : '—'}
                 </div>
-                <div className="text-[11px] font-medium text-[#526785] dark:text-slate-300 mt-0.5">
+                <div className="text-[11px] font-medium text-[#55705F] dark:text-slate-300 mt-0.5">
                   {t('previewPurchaseInvoices')}
                 </div>
               </button>
@@ -824,9 +824,9 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
 
       {/* Pending Reviews Alert Banner */}
       {pendingCount > 0 && (
-        <div className="p-5 rounded-2xl bg-[#0B1B32] text-white border border-[#1F3B66] flex flex-wrap items-center justify-between gap-4 shadow-sm">
+        <div className="p-5 rounded-2xl bg-[#0B1F18] text-white border border-[#234534] flex flex-wrap items-center justify-between gap-4 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#1764FF]/25 border border-[#1764FF]/40 text-[#6CA2FF] flex items-center justify-center font-bold shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[#0E7C5B]/25 border border-[#0E7C5B]/40 text-[#6FD3AE] flex items-center justify-center font-bold shrink-0">
               <Clock className="w-5 h-5" />
             </div>
             <div>

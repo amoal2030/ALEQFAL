@@ -111,7 +111,7 @@ export const ClosingsReview: React.FC = () => {
     if (arch.archiveStatus === 'archived') {
       return {
         label: tr(`مؤرشف v${arch.driveRevision || 1}`, `Archived v${arch.driveRevision || 1}`, `آرکائیو شدہ v${arch.driveRevision || 1}`),
-        class: 'bg-[#08C99B]/12 text-[#048264] dark:text-[#08C99B] border-[#08C99B]/30 font-bold',
+        class: 'bg-[#08C99B]/12 text-[#0A6649] dark:text-[#08C99B] border-[#08C99B]/30 font-bold',
       };
     }
     if (arch.archiveStatus === 'stale') {
@@ -335,7 +335,7 @@ export const ClosingsReview: React.FC = () => {
     },
     approved: {
       label: tr('معتمد', 'Approved', 'منظور شدہ'),
-      class: 'bg-[#08C99B]/12 text-[#048264] dark:text-[#08C99B] border-[#08C99B]/30 font-bold',
+      class: 'bg-[#08C99B]/12 text-[#0A6649] dark:text-[#08C99B] border-[#08C99B]/30 font-bold',
     },
     rejected: {
       label: tr('معاد للتعديل', 'Returned', 'ترمیم کے لیے واپس'),
@@ -348,8 +348,8 @@ export const ClosingsReview: React.FC = () => {
       {/* Header and Filter Controls */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-lg font-bold text-[#0B1B32] dark:text-white flex items-center gap-2">
-            <FileSpreadsheet className="w-5 h-5 text-[#1764FF] dark:text-[#6CA2FF]" />
+          <h3 className="text-lg font-bold text-[#0B1F18] dark:text-white flex items-center gap-2">
+            <FileSpreadsheet className="w-5 h-5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
             <span>
               {tr('مراجعة واعتماد إقفالات الورديات', 'Review & Approve Shift Closings', 'شفٹ کلوزنگ کا جائزہ اور منظوری')} ({filteredClosings.length})
             </span>
@@ -376,7 +376,7 @@ export const ClosingsReview: React.FC = () => {
               }
             }}
             disabled={loadingOlder}
-            className="text-xs font-semibold text-[#1764FF] dark:text-[#6CA2FF] hover:underline disabled:opacity-50"
+            className="text-xs font-semibold text-[#0E7C5B] dark:text-[#6FD3AE] hover:underline disabled:opacity-50"
           >
             {loadingOlder
               ? tr('جاري تحميل الإقفالات الأقدم...', 'Loading older closings...', 'پرانی کلوزنگز لوڈ ہو رہی ہیں...')
@@ -392,7 +392,7 @@ export const ClosingsReview: React.FC = () => {
               setSelectedPeriod('all');
               setSelectedDate('');
             }}
-            className="text-xs font-semibold text-[#1764FF] dark:text-[#6CA2FF] hover:underline"
+            className="text-xs font-semibold text-[#0E7C5B] dark:text-[#6FD3AE] hover:underline"
           >
             {tr('إعادة تعيين الفلاتر', 'Reset Filters', 'فلٹرز ری سیٹ کریں')}
           </button>
@@ -425,7 +425,7 @@ export const ClosingsReview: React.FC = () => {
             type="button"
             onClick={handleBatchArchive}
             disabled={batchArchiveLoading}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-[#1764FF] hover:bg-[#1052D8] text-white shadow-sm flex items-center gap-1.5 disabled:opacity-50 transition-colors"
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-[#0E7C5B] hover:bg-[#0A6649] text-white shadow-sm flex items-center gap-1.5 disabled:opacity-50 transition-colors"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${batchArchiveLoading ? 'animate-spin' : ''}`} />
             <span>
@@ -442,7 +442,7 @@ export const ClosingsReview: React.FC = () => {
         <div
           className={`p-3.5 rounded-xl border text-xs flex items-center justify-between gap-3 ${
             archiveFeedback.type === 'success'
-              ? 'bg-[#08C99B]/10 border-[#08C99B]/30 text-[#048264] dark:text-[#08C99B]'
+              ? 'bg-[#08C99B]/10 border-[#08C99B]/30 text-[#0A6649] dark:text-[#08C99B]'
               : archiveFeedback.type === 'warning'
               ? 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300'
               : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
@@ -463,7 +463,7 @@ export const ClosingsReview: React.FC = () => {
       )}
 
       {/* Filter Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-2xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] shadow-sm">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] shadow-sm">
         <div>
           <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
             {tr('الفرع', 'Branch', 'برانچ')}
@@ -471,7 +471,7 @@ export const ClosingsReview: React.FC = () => {
           <select
             value={selectedBranchId}
             onChange={(e) => setSelectedBranchId(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:border-[#1764FF] outline-none"
+            className="w-full px-3 py-2 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:border-[#0E7C5B] outline-none"
           >
             <option value="all">{tr('جميع الفروع', 'All Branches', 'تمام برانچز')}</option>
             {branches.map((b) => (
@@ -489,7 +489,7 @@ export const ClosingsReview: React.FC = () => {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:border-[#1764FF] outline-none"
+            className="w-full px-3 py-2 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:border-[#0E7C5B] outline-none"
           >
             <option value="all">{tr('جميع الحالات', 'All Statuses', 'تمام حیثیتیں')}</option>
             <option value="pending_review">{tr('مرسل للمراجعة (بانتظار الاعتماد)', 'Pending review (Awaiting approval)', 'جائزے کے لیے زیر التواء')}</option>
@@ -506,7 +506,7 @@ export const ClosingsReview: React.FC = () => {
           <select
             value={selectedPeriod}
             onChange={(e) => setSelectedPeriod(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:border-[#1764FF] outline-none"
+            className="w-full px-3 py-2 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:border-[#0E7C5B] outline-none"
           >
             <option value="all">{tr('الصباحية والمسائية', 'Morning & Evening', 'صبح اور شام')}</option>
             <option value="morning">{tr('الفترة الصباحية', 'Morning Shift', 'صبح کی شفٹ')}</option>
@@ -522,7 +522,7 @@ export const ClosingsReview: React.FC = () => {
             type="date"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:border-[#1764FF] outline-none"
+            className="w-full px-3 py-2 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:border-[#0E7C5B] outline-none"
           />
         </div>
       </div>
@@ -535,11 +535,11 @@ export const ClosingsReview: React.FC = () => {
           return (
             <div
               key={closing.id}
-              className="p-4 rounded-2xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] shadow-sm space-y-3"
+              className="p-4 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] shadow-sm space-y-3"
             >
-              <div className="flex items-center justify-between gap-2 border-b border-[#E6EEFC] dark:border-[#1F3B66] pb-2.5">
+              <div className="flex items-center justify-between gap-2 border-b border-[#E4EFE6] dark:border-[#234534] pb-2.5">
                 <div>
-                  <h4 className="text-sm font-bold text-[#0B1B32] dark:text-white">
+                  <h4 className="text-sm font-bold text-[#0B1F18] dark:text-white">
                     {closing.branchName}
                   </h4>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
@@ -569,27 +569,27 @@ export const ClosingsReview: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66]">
+                <div className="p-2.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534]">
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">
                     {tr('إجمالي المبيعات', 'Total Sales', 'کل فروخت')}
                   </span>
-                  <span className="text-[#0B1B32] dark:text-white font-bold font-mono text-sm">
+                  <span className="text-[#0B1F18] dark:text-white font-bold font-mono text-sm">
                     {closing.totalSales.toFixed(2)}
                   </span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66]">
+                <div className="p-2.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534]">
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-medium">
                     {tr('صافي الفترة', 'Net Period', 'خالص مدت')}
                   </span>
-                  <span className="text-[#048264] dark:text-[#08C99B] font-bold font-mono text-sm">
+                  <span className="text-[#0A6649] dark:text-[#08C99B] font-bold font-mono text-sm">
                     {closing.netPeriod.toFixed(2)}
                   </span>
                 </div>
-                <div className="p-2 rounded-lg bg-[#F5F8FF]/70 dark:bg-[#0E203A]/70 text-[11px] flex justify-between">
+                <div className="p-2 rounded-lg bg-[#F3F7F1]/70 dark:bg-[#0F261E]/70 text-[11px] flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">{tr('النقد:', 'Cash:', 'نقد:')}</span>
-                  <span className="font-mono text-[#1764FF] dark:text-[#6CA2FF] font-bold">{closing.cashSales.toFixed(2)}</span>
+                  <span className="font-mono text-[#0E7C5B] dark:text-[#6FD3AE] font-bold">{closing.cashSales.toFixed(2)}</span>
                 </div>
-                <div className="p-2 rounded-lg bg-[#F5F8FF]/70 dark:bg-[#0E203A]/70 text-[11px] flex justify-between">
+                <div className="p-2 rounded-lg bg-[#F3F7F1]/70 dark:bg-[#0F261E]/70 text-[11px] flex justify-between">
                   <span className="text-slate-500 dark:text-slate-400">{tr('الشبكة:', 'Card:', 'کارڈ:')}</span>
                   <span className="font-mono text-sky-600 dark:text-sky-400 font-bold">{closing.cardSales.toFixed(2)}</span>
                 </div>
@@ -608,7 +608,7 @@ export const ClosingsReview: React.FC = () => {
                   setCorrExpenses(String(closing.expenses));
                   setCorrReason('');
                 }}
-                className="w-full py-2.5 rounded-xl text-xs font-bold bg-[#1764FF] hover:bg-[#1052D8] text-white flex items-center justify-center gap-2 transition-all shadow-sm"
+                className="w-full py-2.5 rounded-xl text-xs font-bold bg-[#0E7C5B] hover:bg-[#0A6649] text-white flex items-center justify-center gap-2 transition-all shadow-sm"
               >
                 <Eye className="w-3.5 h-3.5 text-white" />
                 <span>{tr('فحص ومراجعة الإقفال', 'Inspect & Review Closing', 'کلوزنگ کا معائنہ اور جائزہ')}</span>
@@ -618,7 +618,7 @@ export const ClosingsReview: React.FC = () => {
         })}
 
         {filteredClosings.length === 0 && (
-          <div className="py-12 text-center text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66]">
+          <div className="py-12 text-center text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534]">
             {tr(
               'لا توجد إقفالات مطابقة للفلاتر المختارة حالياً.',
               'No shift closings match the selected filters.',
@@ -629,9 +629,9 @@ export const ClosingsReview: React.FC = () => {
       </div>
 
       {/* Desktop Closings Table (Screens >= 768px) */}
-      <div className="hidden md:block bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] shadow-sm overflow-x-auto">
+      <div className="hidden md:block bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] shadow-sm overflow-x-auto">
         <table className="w-full text-start text-xs sm:text-sm">
-          <thead className="bg-[#F5F8FF] dark:bg-[#0E203A] text-slate-600 dark:text-slate-300 text-[11px] font-bold uppercase tracking-wider border-b border-[#DCE6FA] dark:border-[#1F3B66]">
+          <thead className="bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-600 dark:text-slate-300 text-[11px] font-bold uppercase tracking-wider border-b border-[#D9E8DD] dark:border-[#234534]">
             <tr>
               <th className="p-4 text-start">{tr('التاريخ', 'Date', 'تاریخ')}</th>
               <th className="p-4 text-start">{tr('الفرع', 'Branch', 'برانچ')}</th>
@@ -648,16 +648,16 @@ export const ClosingsReview: React.FC = () => {
               <th className="p-4 text-start">{tr('معاينة', 'Inspect', 'معائنہ')}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E6EEFC] dark:divide-[#1F3B66] font-mono">
+          <tbody className="divide-y divide-[#E4EFE6] dark:divide-[#234534] font-mono">
             {filteredClosings.map((closing) => {
               const badge = statusBadgesMap[closing.status] || statusBadgesMap.draft;
 
               return (
                 <tr
                   key={closing.id}
-                  className="hover:bg-[#F5F8FF]/70 dark:hover:bg-[#173056]/40 transition-colors"
+                  className="hover:bg-[#F3F7F1]/70 dark:hover:bg-[#1D3A2C]/40 transition-colors"
                 >
-                  <td className="p-4 font-bold text-[#0B1B32] dark:text-white">
+                  <td className="p-4 font-bold text-[#0B1F18] dark:text-white">
                     {closing.date}
                   </td>
                   <td className="p-4 font-sans text-slate-700 dark:text-slate-200">
@@ -667,19 +667,19 @@ export const ClosingsReview: React.FC = () => {
                     {closing.employeeName}
                   </td>
                   <td className="p-4 font-sans">
-                    <span className="px-2 py-0.5 rounded text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-slate-700 dark:text-slate-300">
+                    <span className="px-2 py-0.5 rounded text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-slate-700 dark:text-slate-300">
                       {closing.period === 'morning'
                         ? tr('صباحية', 'Morning', 'صبح')
                         : tr('مسائية', 'Evening', 'شام')}
                     </span>
                   </td>
-                  <td className="p-4 text-[#1764FF] dark:text-[#6CA2FF] font-bold">
+                  <td className="p-4 text-[#0E7C5B] dark:text-[#6FD3AE] font-bold">
                     {closing.cashSales.toFixed(2)}
                   </td>
                   <td className="p-4 text-sky-600 dark:text-sky-400 font-bold">
                     {closing.cardSales.toFixed(2)}
                   </td>
-                  <td className="p-4 font-black text-[#0B1B32] dark:text-white">
+                  <td className="p-4 font-black text-[#0B1F18] dark:text-white">
                     {closing.totalSales.toFixed(2)}
                   </td>
                   <td className="p-4 text-rose-500 dark:text-rose-400">
@@ -688,7 +688,7 @@ export const ClosingsReview: React.FC = () => {
                   <td className="p-4 text-sky-600 dark:text-sky-400 font-bold">
                     {closing.remainingInBox.toFixed(2)}
                   </td>
-                  <td className="p-4 text-[#048264] dark:text-[#08C99B] font-bold">
+                  <td className="p-4 text-[#0A6649] dark:text-[#08C99B] font-bold">
                     {closing.netPeriod.toFixed(2)}
                   </td>
                   <td className="p-4 font-sans">
@@ -719,7 +719,7 @@ export const ClosingsReview: React.FC = () => {
                               onClick={() => handleArchiveSingle(closing.id)}
                               disabled={archiveBusyId === closing.id}
                               title={tr('أرشفة ملف Excel في Google Drive', 'Archive Excel file to Google Drive', 'Google Drive میں Excel فائل آرکائیو کریں')}
-                              className="p-1 rounded-lg bg-[#1764FF]/10 hover:bg-[#1764FF]/20 text-[#1764FF] dark:text-[#6CA2FF] border border-[#1764FF]/30 disabled:opacity-50"
+                              className="p-1 rounded-lg bg-[#0E7C5B]/10 hover:bg-[#0E7C5B]/20 text-[#0E7C5B] dark:text-[#6FD3AE] border border-[#0E7C5B]/30 disabled:opacity-50"
                             >
                               <CloudUpload
                                 className={`w-3.5 h-3.5 ${
@@ -745,9 +745,9 @@ export const ClosingsReview: React.FC = () => {
                         setCorrExpenses(String(closing.expenses));
                         setCorrReason('');
                       }}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F5F8FF] dark:bg-[#0E203A] hover:bg-[#1764FF]/10 border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white transition-colors flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F3F7F1] dark:bg-[#0F261E] hover:bg-[#0E7C5B]/10 border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white transition-colors flex items-center gap-1.5"
                     >
-                      <Eye className="w-3.5 h-3.5 text-[#1764FF] dark:text-[#6CA2FF]" />
+                      <Eye className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                       <span>{tr('فحص', 'Inspect', 'معائنہ')}</span>
                     </button>
                   </td>
@@ -770,12 +770,12 @@ export const ClosingsReview: React.FC = () => {
 
       {/* Detail & Review Modal */}
       {activeClosing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1B32]/75 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#122543] rounded-3xl border border-[#DCE6FA] dark:border-[#1F3B66] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1F18]/75 backdrop-blur-sm">
+          <div className="bg-white dark:bg-[#12291F] rounded-3xl border border-[#D9E8DD] dark:border-[#234534] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="p-6 bg-[#0B1B32] text-white flex items-center justify-between border-b border-[#1F3B66] sticky top-0 z-10">
+            <div className="p-6 bg-[#0B1F18] text-white flex items-center justify-between border-b border-[#234534] sticky top-0 z-10">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#1764FF]/20 text-[#6CA2FF] flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-[#0E7C5B]/20 text-[#6FD3AE] flex items-center justify-center font-bold">
                   <FileSpreadsheet className="w-5 h-5" />
                 </div>
                 <div>
@@ -808,7 +808,7 @@ export const ClosingsReview: React.FC = () => {
 
               {/* Status Notice */}
               {activeClosing.status === 'approved' && !isCorrecting && (
-                <div className="p-3.5 rounded-xl bg-[#08C99B]/10 border border-[#08C99B]/30 text-xs text-[#048264] dark:text-[#08C99B] flex flex-wrap items-center justify-between gap-3">
+                <div className="p-3.5 rounded-xl bg-[#08C99B]/10 border border-[#08C99B]/30 text-xs text-[#0A6649] dark:text-[#08C99B] flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <Lock className="w-4 h-4 shrink-0" />
                     <span>
@@ -822,7 +822,7 @@ export const ClosingsReview: React.FC = () => {
                   {isManager && (
                     <button
                       onClick={() => setIsCorrecting(true)}
-                      className="px-3 py-1.5 rounded-lg font-bold text-xs bg-[#1764FF] text-white hover:bg-[#1052D8] flex items-center gap-1.5 shrink-0 transition-colors"
+                      className="px-3 py-1.5 rounded-lg font-bold text-xs bg-[#0E7C5B] text-white hover:bg-[#0A6649] flex items-center gap-1.5 shrink-0 transition-colors"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>{tr('طلب تصحيح إداري مبرر', 'Admin Correction', 'انتظامی تصحیح')}</span>
@@ -847,10 +847,10 @@ export const ClosingsReview: React.FC = () => {
                   : null;
 
                 return (
-                  <div className="p-4 rounded-2xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-xs space-y-3">
+                  <div className="p-4 rounded-2xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-xs space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 font-bold text-[#0B1B32] dark:text-white">
-                        <CloudUpload className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />
+                      <div className="flex items-center gap-2 font-bold text-[#0B1F18] dark:text-white">
+                        <CloudUpload className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                         <span>{tr('أرشفة Excel في Google Drive', 'Excel Archival in Google Drive', 'Google Drive میں Excel آرکائیو')}</span>
                       </div>
                       <span className={`px-2.5 py-0.5 rounded-full text-[11px] border ${archBadge.class}`}>
@@ -881,7 +881,7 @@ export const ClosingsReview: React.FC = () => {
                     )}
 
                     {!isOrgOwner && (
-                      <div className="p-2.5 rounded-xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] text-slate-600 dark:text-slate-300 text-[11px]">
+                      <div className="p-2.5 rounded-xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-300 text-[11px]">
                         {tr(
                           `عمليات الرفع والتنزيل المباشر من Google Drive مقتصرة على مالك المؤسسة المرتبط حسابه (${currentOrg?.ownerName}).`,
                           `Direct Google Drive uploads and downloads are restricted to the linked organization owner (${currentOrg?.ownerName}).`,
@@ -896,7 +896,7 @@ export const ClosingsReview: React.FC = () => {
                           type="button"
                           onClick={() => handleArchiveSingle(activeClosing.id)}
                           disabled={archiveBusyId === activeClosing.id || !isOrgOwner}
-                          className="px-3.5 py-2 rounded-xl font-bold text-xs bg-[#1764FF] hover:bg-[#1052D8] text-white flex items-center gap-1.5 disabled:opacity-50 transition-colors"
+                          className="px-3.5 py-2 rounded-xl font-bold text-xs bg-[#0E7C5B] hover:bg-[#0A6649] text-white flex items-center gap-1.5 disabled:opacity-50 transition-colors"
                         >
                           <CloudUpload className="w-3.5 h-3.5" />
                           <span>
@@ -916,9 +916,9 @@ export const ClosingsReview: React.FC = () => {
                           type="button"
                           onClick={() => handleDownloadOriginalFromDrive(activeClosing.id)}
                           disabled={downloadBusyId === activeClosing.id || archiveBusyId === activeClosing.id || !isOrgOwner}
-                          className="px-3.5 py-2 rounded-xl font-semibold text-xs bg-white dark:bg-[#122543] hover:bg-[#F5F8FF] dark:hover:bg-[#173056] text-[#0B1B32] dark:text-white border border-[#DCE6FA] dark:border-[#1F3B66] flex items-center gap-1.5 disabled:opacity-50 transition-colors"
+                          className="px-3.5 py-2 rounded-xl font-semibold text-xs bg-white dark:bg-[#12291F] hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C] text-[#0B1F18] dark:text-white border border-[#D9E8DD] dark:border-[#234534] flex items-center gap-1.5 disabled:opacity-50 transition-colors"
                         >
-                          <Download className="w-3.5 h-3.5 text-[#1764FF] dark:text-[#6CA2FF]" />
+                          <Download className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                           <span>
                             {downloadBusyId === activeClosing.id
                               ? tr('جاري التنزيل والتحقق من Drive...', 'Downloading & verifying from Drive...', 'Drive سے ڈاؤن لوڈ اور تصدیق ہو رہی ہے...')
@@ -936,9 +936,9 @@ export const ClosingsReview: React.FC = () => {
                           href={driveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="px-3.5 py-2 rounded-xl font-semibold text-xs bg-white dark:bg-[#122543] hover:bg-[#F5F8FF] dark:hover:bg-[#173056] text-[#0B1B32] dark:text-white border border-[#DCE6FA] dark:border-[#1F3B66] flex items-center gap-1.5 transition-colors"
+                          className="px-3.5 py-2 rounded-xl font-semibold text-xs bg-white dark:bg-[#12291F] hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C] text-[#0B1F18] dark:text-white border border-[#D9E8DD] dark:border-[#234534] flex items-center gap-1.5 transition-colors"
                         >
-                          <ExternalLink className="w-3.5 h-3.5 text-[#048264] dark:text-[#08C99B]" />
+                          <ExternalLink className="w-3.5 h-3.5 text-[#0A6649] dark:text-[#08C99B]" />
                           <span>{tr('فتح في Google Drive', 'Open in Google Drive', 'Google Drive میں کھولیں')}</span>
                         </a>
                       )}
@@ -959,8 +959,8 @@ export const ClosingsReview: React.FC = () => {
 
               {/* Previous Correction History if exists */}
               {activeClosing.previousValues && (
-                <div className="p-4 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-xs space-y-2">
-                  <div className="font-bold flex items-center gap-1.5 text-[#1764FF] dark:text-[#6CA2FF]">
+                <div className="p-4 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-xs space-y-2">
+                  <div className="font-bold flex items-center gap-1.5 text-[#0E7C5B] dark:text-[#6FD3AE]">
                     <History className="w-4 h-4" />
                     <span>
                       {tr(
@@ -999,9 +999,9 @@ export const ClosingsReview: React.FC = () => {
 
               {/* Administrative Correction Form (Manager only) */}
               {isManager && isCorrecting ? (
-                <form onSubmit={handleAdminCorrection} className="p-5 rounded-2xl bg-[#1764FF]/5 dark:bg-[#1764FF]/10 border border-[#1764FF]/30 space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#1764FF]/20">
-                    <span className="text-xs font-bold text-[#1764FF] dark:text-[#6CA2FF] flex items-center gap-1.5">
+                <form onSubmit={handleAdminCorrection} className="p-5 rounded-2xl bg-[#0E7C5B]/5 dark:bg-[#0E7C5B]/10 border border-[#0E7C5B]/30 space-y-4">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#0E7C5B]/20">
+                    <span className="text-xs font-bold text-[#0E7C5B] dark:text-[#6FD3AE] flex items-center gap-1.5">
                       <Edit3 className="w-4 h-4" />
                       {tr(
                         'إجراء تصحيح إداري رسمي على إقفال معتمد',
@@ -1012,7 +1012,7 @@ export const ClosingsReview: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setIsCorrecting(false)}
-                      className="text-xs text-slate-500 dark:text-slate-400 hover:text-[#0B1B32] dark:hover:text-white"
+                      className="text-xs text-slate-500 dark:text-slate-400 hover:text-[#0B1F18] dark:hover:text-white"
                     >
                       {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                     </button>
@@ -1030,7 +1030,7 @@ export const ClosingsReview: React.FC = () => {
                         required
                         value={corrCash}
                         onChange={(e) => setCorrCash(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-xs font-mono font-bold text-[#0B1B32] dark:text-white"
+                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-xs font-mono font-bold text-[#0B1F18] dark:text-white"
                       />
                     </div>
 
@@ -1045,7 +1045,7 @@ export const ClosingsReview: React.FC = () => {
                         required
                         value={corrCard}
                         onChange={(e) => setCorrCard(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-xs font-mono font-bold text-[#0B1B32] dark:text-white"
+                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-xs font-mono font-bold text-[#0B1F18] dark:text-white"
                       />
                     </div>
 
@@ -1060,18 +1060,18 @@ export const ClosingsReview: React.FC = () => {
                         required
                         value={corrExpenses}
                         onChange={(e) => setCorrExpenses(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-xs font-mono font-bold text-[#0B1B32] dark:text-white"
+                        className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-xs font-mono font-bold text-[#0B1F18] dark:text-white"
                       />
                     </div>
                   </div>
 
                   {/* New Totals Calculated */}
-                  <div className="p-3 rounded-xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] text-xs font-mono space-y-1">
+                  <div className="p-3 rounded-xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-xs font-mono space-y-1">
                     <div className="flex justify-between">
                       <span className="font-sans text-slate-500 dark:text-slate-400">
                         {tr('إجمالي المبيعات الجديد:', 'New Total Sales:', 'نئی کل فروخت:')}
                       </span>
-                      <span className="font-bold text-[#1764FF] dark:text-[#6CA2FF]">
+                      <span className="font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">
                         {formatCurrency(corrCalc.totalSales, currentOrg?.currency || 'SAR', language)}
                       </span>
                     </div>
@@ -1087,14 +1087,14 @@ export const ClosingsReview: React.FC = () => {
                       <span className="font-sans text-slate-500 dark:text-slate-400">
                         {tr('صافي الفترة الجديد:', 'New Net Period:', 'نئی خالص مدت:')}
                       </span>
-                      <span className="font-bold text-[#048264] dark:text-[#08C99B]">
+                      <span className="font-bold text-[#0A6649] dark:text-[#08C99B]">
                         {formatCurrency(corrCalc.netPeriod, currentOrg?.currency || 'SAR', language)}
                       </span>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#1764FF] dark:text-[#6CA2FF] mb-1">
+                    <label className="block text-xs font-bold text-[#0E7C5B] dark:text-[#6FD3AE] mb-1">
                       {tr('مبرر وسبب التصحيح الإداري (إلزامي للرقابة) *', 'Administrative Correction Reason (Required for Audit) *', 'انتظامی تصحیح کی وجہ (آڈٹ کے لیے لازمی) *')}
                     </label>
                     <textarea
@@ -1107,7 +1107,7 @@ export const ClosingsReview: React.FC = () => {
                         'Example: Adjusted POS card settlement variance after reviewing daily bank statement...',
                         'مثال: روزانہ بینک اسٹیٹمنٹ کے جائزے کے بعد کارڈ ٹرمینل کے فرق کی تصحیح...'
                       )}
-                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-xs text-[#0B1B32] dark:text-white"
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-xs text-[#0B1F18] dark:text-white"
                     />
                   </div>
 
@@ -1115,7 +1115,7 @@ export const ClosingsReview: React.FC = () => {
                     <button
                       type="submit"
                       disabled={reviewLoading}
-                      className="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-[#1764FF] hover:bg-[#1052D8] disabled:opacity-50 transition-colors"
+                      className="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-[#0E7C5B] hover:bg-[#0A6649] disabled:opacity-50 transition-colors"
                     >
                       {reviewLoading
                         ? tr('جاري توثيق التصحيح...', 'Recording correction...', 'تصحیح درج ہو رہی ہے...')
@@ -1124,7 +1124,7 @@ export const ClosingsReview: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setIsCorrecting(false)}
-                      className="px-4 py-2.5 rounded-xl font-medium text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#173056]"
+                      className="px-4 py-2.5 rounded-xl font-medium text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#1D3A2C]"
                     >
                       {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                     </button>
@@ -1133,16 +1133,16 @@ export const ClosingsReview: React.FC = () => {
               ) : (
                 /* Standard Math Figures Grid */
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 font-mono text-xs">
-                  <div className="p-3 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66]">
+                  <div className="p-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534]">
                     <span className="text-[11px] font-sans text-slate-500 dark:text-slate-400 block">
                       {tr('مبيعات النقد (كاش)', 'Cash Sales', 'نقد فروخت')}
                     </span>
-                    <span className="text-base font-bold text-[#1764FF] dark:text-[#6CA2FF]">
+                    <span className="text-base font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">
                       {formatCurrency(activeClosing.cashSales, currentOrg?.currency || 'SAR', language)}
                     </span>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66]">
+                  <div className="p-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534]">
                     <span className="text-[11px] font-sans text-slate-500 dark:text-slate-400 block">
                       {tr('مبيعات الشبكة (مدى)', 'POS Card Sales', 'کارڈ فروخت')}
                     </span>
@@ -1151,7 +1151,7 @@ export const ClosingsReview: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66]">
+                  <div className="p-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534]">
                     <span className="text-[11px] font-sans text-slate-500 dark:text-slate-400 block">
                       {tr('المشتريات والمصروفات', 'Purchases & Expenses', 'خریداری اور اخراجات')}
                     </span>
@@ -1160,11 +1160,11 @@ export const ClosingsReview: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[#1764FF]/8 border border-[#1764FF]/25">
-                    <span className="text-[11px] font-sans text-[#1764FF] dark:text-[#6CA2FF] font-bold block">
+                  <div className="p-3 rounded-xl bg-[#0E7C5B]/8 border border-[#0E7C5B]/25">
+                    <span className="text-[11px] font-sans text-[#0E7C5B] dark:text-[#6FD3AE] font-bold block">
                       {tr('إجمالي المبيعات (نقد + شبكة)', 'Total Sales (Cash + Card)', 'کل فروخت (نقد + کارڈ)')}
                     </span>
-                    <span className="text-base font-extrabold text-[#0B1B32] dark:text-white">
+                    <span className="text-base font-extrabold text-[#0B1F18] dark:text-white">
                       {formatCurrency(activeClosing.totalSales, currentOrg?.currency || 'SAR', language)}
                     </span>
                   </div>
@@ -1173,16 +1173,16 @@ export const ClosingsReview: React.FC = () => {
                     <span className="text-[11px] font-sans text-sky-700 dark:text-sky-300 font-bold block">
                       {tr('الباقي بالصندوق (نقد - مشتريات)', 'Remaining Cash (Cash - Purchases)', 'باقی نقد (نقد - خریداری)')}
                     </span>
-                    <span className="text-base font-extrabold text-[#0B1B32] dark:text-white">
+                    <span className="text-base font-extrabold text-[#0B1F18] dark:text-white">
                       {formatCurrency(activeClosing.remainingInBox, currentOrg?.currency || 'SAR', language)}
                     </span>
                   </div>
 
                   <div className="p-3 rounded-xl bg-[#08C99B]/10 border border-[#08C99B]/30">
-                    <span className="text-[11px] font-sans text-[#048264] dark:text-[#08C99B] font-bold block">
+                    <span className="text-[11px] font-sans text-[#0A6649] dark:text-[#08C99B] font-bold block">
                       {tr('صافي الفترة (مبيعات - مشتريات)', 'Net Period (Sales - Purchases)', 'خالص مدت (فروخت - خریداری)')}
                     </span>
-                    <span className="text-base font-extrabold text-[#0B1B32] dark:text-white">
+                    <span className="text-base font-extrabold text-[#0B1F18] dark:text-white">
                       {formatCurrency(activeClosing.netPeriod, currentOrg?.currency || 'SAR', language)}
                     </span>
                   </div>
@@ -1191,7 +1191,7 @@ export const ClosingsReview: React.FC = () => {
 
               {/* Cashier Notes */}
               {activeClosing.notes && (
-                <div className="p-3 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-xs">
+                <div className="p-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-xs">
                   <span className="text-slate-500 dark:text-slate-400 block mb-1 font-semibold">
                     {tr('ملاحظات مسجل الإقفال:', 'Submitter notes:', 'درج کنندہ کے نوٹس:')}
                   </span>
@@ -1215,7 +1215,7 @@ export const ClosingsReview: React.FC = () => {
                       'Example: Please review the fuel expense receipt, amount does not match...',
                       'مثال: براہ کرم ایندھن کے اخراجات کی رسید چیک کریں، رقم مطابقت نہیں رکھتی...'
                     )}
-                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-xs text-[#0B1B32] dark:text-white focus:border-rose-500 outline-none"
+                    className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-xs text-[#0B1F18] dark:text-white focus:border-rose-500 outline-none"
                   />
                   <div className="flex gap-2">
                     <button
@@ -1229,7 +1229,7 @@ export const ClosingsReview: React.FC = () => {
                     </button>
                     <button
                       onClick={() => setIsRejecting(false)}
-                      className="px-3 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#173056]"
+                      className="px-3 py-2 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-[#1D3A2C]"
                     >
                       {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                     </button>
@@ -1239,7 +1239,7 @@ export const ClosingsReview: React.FC = () => {
 
               {/* Action Buttons ONLY for Pending Review Closings with Approval Permission */}
               {canApproveClosings && activeClosing.status === 'pending_review' && !isRejecting && !isCorrecting && (
-                <div className="pt-3 border-t border-[#E6EEFC] dark:border-[#1F3B66] flex items-center justify-between gap-3">
+                <div className="pt-3 border-t border-[#E4EFE6] dark:border-[#234534] flex items-center justify-between gap-3">
                   <button
                     onClick={() => setIsRejecting(true)}
                     disabled={reviewLoading}
@@ -1252,7 +1252,7 @@ export const ClosingsReview: React.FC = () => {
                   <button
                     onClick={handleApprove}
                     disabled={reviewLoading}
-                    className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-[#1764FF] hover:bg-[#1052D8] shadow-md transition-all flex items-center gap-1.5 disabled:opacity-50"
+                    className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0E7C5B] hover:bg-[#0A6649] shadow-md transition-all flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <CheckCircle2 className="w-4 h-4 text-white" />
                     <span>
@@ -1265,8 +1265,8 @@ export const ClosingsReview: React.FC = () => {
               )}
 
               {(activeClosing.status === 'draft' || activeClosing.status === 'rejected') && (
-                <div className="p-3.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-xs text-slate-600 dark:text-slate-300 flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF] shrink-0" />
+                <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-xs text-slate-600 dark:text-slate-300 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE] shrink-0" />
                   <span>
                     {activeClosing.status === 'draft'
                       ? tr(

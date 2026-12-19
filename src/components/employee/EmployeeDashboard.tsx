@@ -214,17 +214,17 @@ export const EmployeeDashboard: React.FC = () => {
             <StatusBadge variant="info" icon={<Clock className="w-3.5 h-3.5" />}>
               {tr('لوحة موظف الصندوق والورديات', 'Cashier & Shift Workspace', 'کیشیئر اور شفٹ ورک اسپیس')}
             </StatusBadge>
-            <h2 className="text-lg sm:text-2xl font-extrabold text-[#0B1B32] dark:text-white break-words">
+            <h2 className="text-lg sm:text-2xl font-extrabold text-[#0B1F18] dark:text-white break-words">
               {tr('مرحباً،', 'Welcome,', 'خوش آمدید،')} {userProfile?.displayName || currentUser?.email}
             </h2>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-slate-600 dark:text-slate-400">
-              <span className="flex items-center gap-1.5 font-bold text-[#0B1B32] dark:text-[#6CA2FF]">
-                <Building2 className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF] shrink-0" />
+              <span className="flex items-center gap-1.5 font-bold text-[#0B1F18] dark:text-[#6FD3AE]">
+                <Building2 className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE] shrink-0" />
                 {tr('المؤسسة:', 'Organization:', 'ادارہ:')} {currentOrg?.name}
               </span>
               <span className="hidden sm:inline">•</span>
               {canSelectAnyBranch ? (
-                <span className="flex items-center gap-1.5 font-bold text-[#1764FF] dark:text-[#6CA2FF]">
+                <span className="flex items-center gap-1.5 font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">
                   {tr(
                     `الفرع: جميع فروع المؤسسة (${selectableBranches.length})`,
                     `Branch: All Organization Branches (${selectableBranches.length})`,
@@ -232,7 +232,7 @@ export const EmployeeDashboard: React.FC = () => {
                   )}
                 </span>
               ) : (
-                <span className="flex items-center gap-1.5 font-bold text-[#1764FF] dark:text-[#6CA2FF]">
+                <span className="flex items-center gap-1.5 font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">
                   <Lock className="w-3.5 h-3.5 shrink-0" />
                   {tr('الفرع:', 'Branch:', 'برانچ:')}{' '}
                   {effectiveBranch?.name || tr('الفرع الرئيسي', 'Main Branch', 'مرکزی برانچ')}
@@ -277,7 +277,7 @@ export const EmployeeDashboard: React.FC = () => {
                   setCardSales('2000');
                   setExpenses('400');
                 }}
-                className="text-[11px] font-bold text-[#1764FF] dark:text-[#6CA2FF] hover:underline flex items-center gap-1 py-1 disabled:opacity-40 disabled:cursor-not-allowed"
+                className="text-[11px] font-bold text-[#0E7C5B] dark:text-[#6FD3AE] hover:underline flex items-center gap-1 py-1 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{tr('تحميل المثال القياسي', 'Load Sample', 'مثال لوڈ کریں')}</span>
@@ -311,16 +311,16 @@ export const EmployeeDashboard: React.FC = () => {
               {successMsg && (
                 <AlertBanner
                   variant="success"
-                  icon={<CheckCircle2 className="w-4 h-4 text-[#048264] dark:text-[#08C99B]" />}
+                  icon={<CheckCircle2 className="w-4 h-4 text-[#0A6649] dark:text-[#08C99B]" />}
                 >
                   {successMsg}
                 </AlertBanner>
               )}
 
               {!effectivePerms.canCreateClosing ? (
-                <div className="p-5 rounded-2xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-xs text-slate-600 dark:text-slate-300 space-y-2">
-                  <div className="font-bold text-sm text-[#0B1B32] dark:text-white flex items-center gap-2">
-                    <Lock className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />
+                <div className="p-5 rounded-2xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-xs text-slate-600 dark:text-slate-300 space-y-2">
+                  <div className="font-bold text-sm text-[#0B1F18] dark:text-white flex items-center gap-2">
+                    <Lock className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                     <span>
                       {tr(
                         'صلاحية إنشاء إقفالات الورديات غير مفعلة لهذا الحساب',
@@ -341,7 +341,7 @@ export const EmployeeDashboard: React.FC = () => {
                 <fieldset disabled={!driveReadiness.isReady || loading} className="space-y-4 disabled:opacity-60">
                   {canSelectAnyBranch && (
                     <div>
-                      <label className="block text-xs font-bold text-[#0B1B32] dark:text-slate-200 mb-1.5">
+                      <label className="block text-xs font-bold text-[#0B1F18] dark:text-slate-200 mb-1.5">
                         {tr('الفرع المستهدف للإقفال *', 'Target Branch *', 'مطلوبہ برانچ *')}
                       </label>
                       <select
@@ -361,7 +361,7 @@ export const EmployeeDashboard: React.FC = () => {
                   {/* Date & Period */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-[#0B1B32] dark:text-slate-200 mb-1.5">
+                      <label className="block text-xs font-bold text-[#0B1F18] dark:text-slate-200 mb-1.5">
                         {tr('تاريخ الوردية *', 'Shift Date *', 'شفٹ کی تاریخ *')}
                       </label>
                       <input
@@ -374,7 +374,7 @@ export const EmployeeDashboard: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#0B1B32] dark:text-slate-200 mb-1.5">
+                      <label className="block text-xs font-bold text-[#0B1F18] dark:text-slate-200 mb-1.5">
                         {tr('فترة الوردية *', 'Shift Period *', 'شفٹ کا وقت *')}
                       </label>
                       <select
@@ -391,8 +391,8 @@ export const EmployeeDashboard: React.FC = () => {
                   {/* Money Inputs */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-[#0B1B32] dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
-                        <Coins className="w-3.5 h-3.5 text-[#1764FF] dark:text-[#6CA2FF]" />
+                      <label className="block text-xs font-bold text-[#0B1F18] dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
+                        <Coins className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                         <span>{tr('النقد (كاش) *', 'Cash Sales *', 'نقد فروخت *')}</span>
                       </label>
                       <div className="relative">
@@ -413,8 +413,8 @@ export const EmployeeDashboard: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#0B1B32] dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
-                        <CreditCard className="w-3.5 h-3.5 text-[#048264] dark:text-[#08C99B]" />
+                      <label className="block text-xs font-bold text-[#0B1F18] dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
+                        <CreditCard className="w-3.5 h-3.5 text-[#0A6649] dark:text-[#08C99B]" />
                         <span>{tr('الشبكة (مدى) *', 'Card / POS *', 'کارڈ فروخت *')}</span>
                       </label>
                       <div className="relative">
@@ -435,7 +435,7 @@ export const EmployeeDashboard: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-[#0B1B32] dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
+                      <label className="block text-xs font-bold text-[#0B1F18] dark:text-slate-200 mb-1.5 flex items-center gap-1.5">
                         <ShoppingBag className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                         <span>{tr('المشتريات *', 'Expenses *', 'اخراجات *')}</span>
                       </label>
@@ -458,12 +458,12 @@ export const EmployeeDashboard: React.FC = () => {
                   </div>
 
                   {/* Instant Financial Equations Display Card */}
-                  <div className="p-4 rounded-2xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] space-y-2.5 text-xs">
+                  <div className="p-4 rounded-2xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-2.5 text-xs">
                     <div className="flex justify-between items-center text-slate-700 dark:text-slate-300">
                       <span className="font-semibold">
                         {tr('إجمالي المبيعات = النقد + الشبكة:', 'Total Sales = Cash + Card:', 'کل فروخت = نقد + کارڈ:')}
                       </span>
-                      <span className="font-mono-num font-extrabold text-[#0B1B32] dark:text-white text-sm">
+                      <span className="font-mono-num font-extrabold text-[#0B1F18] dark:text-white text-sm">
                         {formatCurrency(calc.totalSales, currency, language)}
                       </span>
                     </div>
@@ -472,16 +472,16 @@ export const EmployeeDashboard: React.FC = () => {
                       <span className="font-semibold">
                         {tr('الباقي في الصندوق = النقد - المشتريات:', 'Cash in Drawer = Cash - Expenses:', 'باکس میں باقی نقد = نقد - اخراجات:')}
                       </span>
-                      <span className="font-mono-num font-extrabold text-[#1764FF] dark:text-[#6CA2FF] text-sm">
+                      <span className="font-mono-num font-extrabold text-[#0E7C5B] dark:text-[#6FD3AE] text-sm">
                         {formatCurrency(calc.remainingInBox, currency, language)}
                       </span>
                     </div>
 
-                    <div className="flex justify-between items-center pt-2.5 border-t border-[#DCE6FA] dark:border-[#1F3B66]">
-                      <span className="font-extrabold text-[#0B1B32] dark:text-white">
+                    <div className="flex justify-between items-center pt-2.5 border-t border-[#D9E8DD] dark:border-[#234534]">
+                      <span className="font-extrabold text-[#0B1F18] dark:text-white">
                         {tr('صافي الفترة = إجمالي المبيعات - المشتريات:', 'Net Period = Total Sales - Expenses:', 'خالص مدت = کل فروخت - اخراجات:')}
                       </span>
-                      <span className="font-mono-num font-extrabold text-[#048264] dark:text-[#08C99B] text-base">
+                      <span className="font-mono-num font-extrabold text-[#0A6649] dark:text-[#08C99B] text-base">
                         {formatCurrency(calc.netPeriod, currency, language)}
                       </span>
                     </div>
@@ -489,7 +489,7 @@ export const EmployeeDashboard: React.FC = () => {
 
                   {/* Notes */}
                   <div>
-                    <label className="block text-xs font-bold text-[#0B1B32] dark:text-slate-200 mb-1.5">
+                    <label className="block text-xs font-bold text-[#0B1F18] dark:text-slate-200 mb-1.5">
                       {tr(
                         'ملاحظات الصندوق أو أسباب المصروفات (اختياري)',
                         'Cash Drawer Notes or Expense Details (Optional)',
@@ -541,29 +541,29 @@ export const EmployeeDashboard: React.FC = () => {
         <div className="lg:col-span-5 space-y-5">
           <SurfaceCard title={tr('إحصائيات إقفالاتي السابقة', 'My Closings Summary', 'میری کلوزنگز کا خلاصہ')}>
             <div className="grid grid-cols-2 gap-3 text-center">
-              <div className="p-3.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66]">
+              <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534]">
                 <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">
                   {tr('إجمالي إقفالاتي', 'Total Closings', 'میری کل کلوزنگز')}
                 </span>
-                <span className="text-xl font-extrabold font-mono-num text-[#0B1B32] dark:text-white">
+                <span className="text-xl font-extrabold font-mono-num text-[#0B1F18] dark:text-white">
                   {myClosings.length}
                 </span>
               </div>
 
               <div className="p-3.5 rounded-xl bg-[#08C99B]/10 dark:bg-[#08C99B]/15 border border-[#08C99B]/30">
-                <span className="text-[11px] text-[#048264] dark:text-[#08C99B] font-bold block mb-1">
+                <span className="text-[11px] text-[#0A6649] dark:text-[#08C99B] font-bold block mb-1">
                   {tr('المعتمدة رسمياً', 'Approved', 'منظور شدہ')}
                 </span>
-                <span className="text-xl font-extrabold font-mono-num text-[#048264] dark:text-[#08C99B]">
+                <span className="text-xl font-extrabold font-mono-num text-[#0A6649] dark:text-[#08C99B]">
                   {myClosings.filter((c) => c.status === 'approved').length}
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#1764FF]/8 dark:bg-[#1764FF]/15 border border-[#1764FF]/25">
-                <span className="text-[11px] text-[#1764FF] dark:text-[#6CA2FF] font-bold block mb-1">
+              <div className="p-3.5 rounded-xl bg-[#0E7C5B]/8 dark:bg-[#0E7C5B]/15 border border-[#0E7C5B]/25">
+                <span className="text-[11px] text-[#0E7C5B] dark:text-[#6FD3AE] font-bold block mb-1">
                   {tr('قيد المراجعة', 'Pending Review', 'زیر جائزہ')}
                 </span>
-                <span className="text-xl font-extrabold font-mono-num text-[#1764FF] dark:text-[#6CA2FF]">
+                <span className="text-xl font-extrabold font-mono-num text-[#0E7C5B] dark:text-[#6FD3AE]">
                   {myClosings.filter((c) => c.status === 'pending_review').length}
                 </span>
               </div>
@@ -581,7 +581,7 @@ export const EmployeeDashboard: React.FC = () => {
 
           <AlertBanner
             variant="info"
-            icon={<CheckCircle2 className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />}
+            icon={<CheckCircle2 className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />}
             title={tr('توجيهات إقفال الصندوق', 'Shift Closing Checklist', 'کیش باکس کلوزنگ ہدایات')}
           >
             <ul className="space-y-1 list-disc list-inside leading-relaxed text-[11px] mt-1">
@@ -625,7 +625,7 @@ export const EmployeeDashboard: React.FC = () => {
           `My Shift Closing History (${myClosings.length})`,
           `میری پچھلی کلوزنگز کا ریکارڈ (${myClosings.length})`
         )}
-        headerAction={<FileText className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />}
+        headerAction={<FileText className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />}
       >
         {/* Mobile View */}
         <div className="block md:hidden space-y-3.5">
@@ -635,14 +635,14 @@ export const EmployeeDashboard: React.FC = () => {
             return (
               <div
                 key={c.id}
-                className="p-4 rounded-2xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] space-y-3"
+                className="p-4 rounded-2xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm text-[#0B1B32] dark:text-white font-mono-num">
+                    <span className="font-bold text-sm text-[#0B1F18] dark:text-white font-mono-num">
                       {c.date}
                     </span>
-                    <span className="text-xs px-2 py-0.5 rounded bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] text-slate-700 dark:text-slate-300">
+                    <span className="text-xs px-2 py-0.5 rounded bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-slate-700 dark:text-slate-300">
                       {periodLabel(c.period)}
                     </span>
                   </div>
@@ -650,23 +650,23 @@ export const EmployeeDashboard: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs font-mono-num">
-                  <div className="p-2 rounded-lg bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66]">
+                  <div className="p-2 rounded-lg bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534]">
                     <span className="text-[10px] font-sans text-slate-400 block">
                       {tr('النقد (كاش)', 'Cash', 'نقد')}
                     </span>
-                    <span className="font-bold text-[#1764FF] dark:text-[#6CA2FF]">
+                    <span className="font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">
                       {formatCurrency(c.cashSales, currency, language)}
                     </span>
                   </div>
-                  <div className="p-2 rounded-lg bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66]">
+                  <div className="p-2 rounded-lg bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534]">
                     <span className="text-[10px] font-sans text-slate-400 block">
                       {tr('الشبكة (مدى)', 'Card', 'کارڈ')}
                     </span>
-                    <span className="font-bold text-[#048264] dark:text-[#08C99B]">
+                    <span className="font-bold text-[#0A6649] dark:text-[#08C99B]">
                       {formatCurrency(c.cardSales, currency, language)}
                     </span>
                   </div>
-                  <div className="p-2 rounded-lg bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66]">
+                  <div className="p-2 rounded-lg bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534]">
                     <span className="text-[10px] font-sans text-slate-400 block">
                       {tr('المشتريات', 'Expenses', 'اخراجات')}
                     </span>
@@ -674,22 +674,22 @@ export const EmployeeDashboard: React.FC = () => {
                       {formatCurrency(c.expenses, currency, language)}
                     </span>
                   </div>
-                  <div className="p-2 rounded-lg bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66]">
+                  <div className="p-2 rounded-lg bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534]">
                     <span className="text-[10px] font-sans text-slate-400 block">
                       {tr('الباقي بالصندوق', 'Drawer Cash', 'باقی نقد')}
                     </span>
-                    <span className="font-bold text-[#1764FF] dark:text-[#6CA2FF]">
+                    <span className="font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">
                       {formatCurrency(c.remainingInBox, currency, language)}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-[#DCE6FA] dark:border-[#1F3B66] text-xs">
+                <div className="flex items-center justify-between pt-2 border-t border-[#D9E8DD] dark:border-[#234534] text-xs">
                   <div>
                     <span className="text-slate-500 text-[11px] me-1">
                       {tr('صافي الفترة:', 'Net:', 'خالص:')}
                     </span>
-                    <span className="font-extrabold text-[#048264] dark:text-[#08C99B] font-mono-num text-sm">
+                    <span className="font-extrabold text-[#0A6649] dark:text-[#08C99B] font-mono-num text-sm">
                       {formatCurrency(c.netPeriod, currency, language)}
                     </span>
                   </div>
@@ -750,26 +750,26 @@ export const EmployeeDashboard: React.FC = () => {
 
                   return (
                     <tr key={c.id} className={TABLE_ROW}>
-                      <td className="p-3.5 font-mono-num font-bold text-[#0B1B32] dark:text-white">
+                      <td className="p-3.5 font-mono-num font-bold text-[#0B1F18] dark:text-white">
                         {c.date}
                       </td>
                       <td className="p-3.5">{periodLabel(c.period)}</td>
-                      <td className="p-3.5 font-mono-num text-[#1764FF] dark:text-[#6CA2FF] font-bold">
+                      <td className="p-3.5 font-mono-num text-[#0E7C5B] dark:text-[#6FD3AE] font-bold">
                         {c.cashSales.toFixed(2)}
                       </td>
-                      <td className="p-3.5 font-mono-num text-[#048264] dark:text-[#08C99B] font-bold">
+                      <td className="p-3.5 font-mono-num text-[#0A6649] dark:text-[#08C99B] font-bold">
                         {c.cardSales.toFixed(2)}
                       </td>
-                      <td className="p-3.5 font-mono-num font-extrabold text-[#0B1B32] dark:text-white">
+                      <td className="p-3.5 font-mono-num font-extrabold text-[#0B1F18] dark:text-white">
                         {c.totalSales.toFixed(2)}
                       </td>
                       <td className="p-3.5 font-mono-num text-rose-600 dark:text-rose-400">
                         {c.expenses.toFixed(2)}
                       </td>
-                      <td className="p-3.5 font-mono-num text-[#1764FF] dark:text-[#6CA2FF] font-bold">
+                      <td className="p-3.5 font-mono-num text-[#0E7C5B] dark:text-[#6FD3AE] font-bold">
                         {c.remainingInBox.toFixed(2)}
                       </td>
-                      <td className="p-3.5 font-mono-num text-[#048264] dark:text-[#08C99B] font-bold">
+                      <td className="p-3.5 font-mono-num text-[#0A6649] dark:text-[#08C99B] font-bold">
                         {c.netPeriod.toFixed(2)}
                       </td>
                       <td className="p-3.5">

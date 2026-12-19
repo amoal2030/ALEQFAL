@@ -159,10 +159,17 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
   };
 
   const tabClass = (active: boolean) =>
-    `px-3.5 py-2 rounded-xl transition-all whitespace-nowrap flex items-center gap-1.5 ${
+    `w-full px-3 py-2.5 rounded-2xl transition-all flex items-center gap-2.5 text-[13px] ${
       active
-        ? 'bg-[#1764FF] text-white shadow-sm shadow-[#1764FF]/20 font-bold'
-        : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1B32] dark:hover:text-white hover:bg-[#F5F8FF] dark:hover:bg-[#173056]'
+        ? 'bg-white text-[#0B1F18] shadow-lg shadow-black/20 font-extrabold'
+        : 'text-emerald-50/75 hover:text-white hover:bg-white/10 font-semibold'
+    }`;
+
+  const mobileTabClass = (active: boolean) =>
+    `px-3.5 py-2 rounded-full transition-all whitespace-nowrap flex items-center gap-1.5 text-xs shrink-0 ${
+      active
+        ? 'bg-[#0E7C5B] text-white shadow-md shadow-[#0E7C5B]/30 font-extrabold'
+        : 'bg-white dark:bg-[#12291F] text-slate-600 dark:text-slate-300 border border-[#D9E8DD] dark:border-[#234534] font-semibold'
     }`;
 
 
@@ -334,72 +341,108 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
     activeTab: T,
     onSelect: (tab: T) => void
   ) => (
-    <>
-      {groups.map((group, groupIndex) => (
-        <div key={group.title} className="flex items-center gap-1.5 shrink-0">
-          {groupIndex > 0 && (
-            <span
-              aria-hidden="true"
-              className="w-px h-6 bg-[#DCE6FA] dark:bg-[#1F3B66] mx-1 shrink-0"
-            />
-          )}
-          <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 whitespace-nowrap">
+    <div className="space-y-5">
+      {groups.map((group) => (
+        <div key={group.title}>
+          <p className="px-3 pb-2 text-[10px] font-extrabold tracking-widest text-[#E9C46A]/90 uppercase">
             {group.title}
-          </span>
-          {group.items.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelect(item.id)}
-              className={tabClass(activeTab === item.id)}
-              aria-current={activeTab === item.id ? 'page' : undefined}
-            >
-              {item.icon}
-              <span>
-                {item.label}
-                {item.suffix ? ` ${item.suffix}` : ''}
-              </span>
-              {item.badge !== undefined && item.badge > 0 && (
+          </p>
+          <div className="space-y-1">
+            {group.items.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelect(item.id)}
+                className={tabClass(activeTab === item.id)}
+                aria-current={activeTab === item.id ? 'page' : undefined}
+              >
                 <span
-                  className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10px] flex items-center justify-center font-bold tabular-nums ${
+                  className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
                     activeTab === item.id
-                      ? 'bg-white text-[#1764FF]'
-                      : 'bg-[#1764FF] text-white'
+                      ? 'bg-[#0E7C5B]/12 text-[#0E7C5B]'
+                      : 'bg-white/10 text-emerald-100'
                   }`}
                 >
-                  {item.badge}
+                  {item.icon}
                 </span>
-              )}
-            </button>
-          ))}
+                <span className="flex-1 text-start truncate">
+                  {item.label}
+                  {item.suffix ? ` ${item.suffix}` : ''}
+                </span>
+                {item.badge !== undefined && item.badge > 0 && (
+                  <span className="min-w-[20px] h-5 px-1.5 rounded-full text-[10px] flex items-center justify-center font-extrabold tabular-nums bg-[#E9A23B] text-[#0B1F18]">
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
         </div>
       ))}
-    </>
+    </div>
   );
+
+  const renderMobileNav = <T extends string>(
+    groups: NavGroup<T>[],
+    activeTab: T,
+    onSelect: (tab: T) => void
+  ) => (
+    <nav
+      aria-label={t('dashChooseScreen')}
+      className="lg:hidden sticky top-16 sm:top-20 z-30 -mx-4 px-4 py-2.5 bg-[#F3F7F1]/90 dark:bg-[#0B1F18]/90 backdrop-blur-md flex items-center gap-2 overflow-x-auto scrollbar-none no-print"
+    >
+      {groups.flatMap((group) =>
+        group.items.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onSelect(item.id)}
+            className={mobileTabClass(activeTab === item.id)}
+            aria-current={activeTab === item.id ? 'page' : undefined}
+          >
+            {item.icon}
+            <span>
+              {item.label}
+              {item.suffix ? ` ${item.suffix}` : ''}
+            </span>
+            {item.badge !== undefined && item.badge > 0 && (
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] flex items-center justify-center font-extrabold tabular-nums bg-[#E9A23B] text-[#0B1F18]">
+                {item.badge}
+              </span>
+            )}
+          </button>
+        ))
+      )}
+    </nav>
+  );
+
+  const activeSectionLabel = isManager
+    ? managerNavGroups.flatMap((g) => g.items).find((i) => i.id === managerTab)?.label
+    : staffNavGroups.flatMap((g) => g.items).find((i) => i.id === staffTab)?.label;
 
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#F5F8FF] dark:bg-[#0B1B32] text-[#0B1B32] dark:text-white transition-colors"
+      className="min-h-screen flex flex-col bg-[#F3F7F1] dark:bg-[#0B1F18] text-[#0B1F18] dark:text-white transition-colors"
       dir={direction}
     >
       {/* Top Organization Header */}
-      <header className="bg-white dark:bg-[#0B1B32] border-b border-[#DCE6FA] dark:border-[#1F3B66] shadow-xs sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <header className="bg-white/85 dark:bg-[#0B1F18]/90 backdrop-blur-xl border-b border-[#D9E8DD] dark:border-[#234534] sticky top-0 z-40 no-print">
+        <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
             {/* Official Brand Logo + Org Info */}
             <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
               <BrandLogo size="sm" />
-              <div className="h-7 w-px bg-[#DCE6FA] dark:bg-[#1F3B66] hidden sm:block shrink-0" />
+              <div className="h-7 w-px bg-[#D9E8DD] dark:bg-[#234534] hidden sm:block shrink-0" />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <h1 className="text-sm sm:text-base font-extrabold text-[#0B1B32] dark:text-white truncate max-w-[130px] xs:max-w-[180px] sm:max-w-none">
+                  <h1 className="text-sm sm:text-base font-extrabold text-[#0B1F18] dark:text-white truncate max-w-[130px] xs:max-w-[180px] sm:max-w-none">
                     {currentOrg?.name || t('dashMyOrgDefault')}
                   </h1>
                   <span
                     className={`text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md border shrink-0 ${
                       isManager
-                        ? 'bg-[#1764FF]/10 text-[#1764FF] dark:text-[#6CA2FF] border-[#1764FF]/25'
-                        : 'bg-[#08C99B]/12 text-[#048264] dark:text-[#08C99B] border-[#08C99B]/30'
+                        ? 'bg-[#0E7C5B]/10 text-[#0E7C5B] dark:text-[#6FD3AE] border-[#0E7C5B]/25'
+                        : 'bg-[#08C99B]/12 text-[#0A6649] dark:text-[#08C99B] border-[#08C99B]/30'
                     }`}
                   >
                     {getUserRoleLabel(userProfile?.role, language)}
@@ -429,13 +472,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                 type="button"
                 onClick={toggleTheme}
                 aria-label={theme === 'dark' ? t('lightMode') : t('darkMode')}
-                className="p-2 sm:p-2.5 rounded-xl border border-[#DCE6FA] dark:border-[#1F3B66] text-slate-600 dark:text-slate-300 hover:text-[#1764FF] dark:hover:text-[#6CA2FF] hover:border-[#1764FF]/40 bg-[#F5F8FF] dark:bg-[#122543] transition-colors"
+                className="p-2 sm:p-2.5 rounded-xl border border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-300 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] hover:border-[#0E7C5B]/40 bg-[#F3F7F1] dark:bg-[#12291F] transition-colors"
                 title={theme === 'dark' ? t('lightMode') : t('darkMode')}
               >
                 {theme === 'dark' ? (
                   <Sun className="w-4 h-4 text-[#08C99B]" />
                 ) : (
-                  <Moon className="w-4 h-4 text-[#0B1B32]" />
+                  <Moon className="w-4 h-4 text-[#0B1F18]" />
                 )}
               </button>
 
@@ -444,15 +487,15 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                 <button
                   type="button"
                   onClick={() => setLangMenuOpen(!langMenuOpen)}
-                  className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#DCE6FA] dark:border-[#1F3B66] text-xs font-bold text-[#0B1B32] dark:text-slate-200 bg-[#F5F8FF] dark:bg-[#122543] hover:border-[#1764FF]/50 transition-colors"
+                  className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] text-xs font-bold text-[#0B1F18] dark:text-slate-200 bg-[#F3F7F1] dark:bg-[#12291F] hover:border-[#0E7C5B]/50 transition-colors"
                 >
-                  <Globe className="w-3.5 h-3.5 text-[#1764FF] dark:text-[#6CA2FF]" />
+                  <Globe className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                   <span className="uppercase">{language}</span>
                   <ChevronDown className="w-3 h-3 text-slate-400" />
                 </button>
 
                 {langMenuOpen && (
-                  <div className="absolute end-0 mt-1.5 w-36 rounded-xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] shadow-xl py-1 z-50 text-xs font-semibold">
+                  <div className="absolute end-0 mt-1.5 w-36 rounded-xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] shadow-xl py-1 z-50 text-xs font-semibold">
                     <button
                       type="button"
                       onClick={() => {
@@ -461,8 +504,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                       }}
                       className={`w-full px-3 py-2 text-start flex items-center justify-between ${
                         language === 'ar'
-                          ? 'text-[#1764FF] dark:text-[#6CA2FF] font-bold bg-[#1764FF]/10'
-                          : 'text-[#0B1B32] dark:text-slate-200 hover:bg-[#F5F8FF] dark:hover:bg-[#173056]'
+                          ? 'text-[#0E7C5B] dark:text-[#6FD3AE] font-bold bg-[#0E7C5B]/10'
+                          : 'text-[#0B1F18] dark:text-slate-200 hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]'
                       }`}
                     >
                       <span>العربية</span>
@@ -476,8 +519,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                       }}
                       className={`w-full px-3 py-2 text-start flex items-center justify-between ${
                         language === 'en'
-                          ? 'text-[#1764FF] dark:text-[#6CA2FF] font-bold bg-[#1764FF]/10'
-                          : 'text-[#0B1B32] dark:text-slate-200 hover:bg-[#F5F8FF] dark:hover:bg-[#173056]'
+                          ? 'text-[#0E7C5B] dark:text-[#6FD3AE] font-bold bg-[#0E7C5B]/10'
+                          : 'text-[#0B1F18] dark:text-slate-200 hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]'
                       }`}
                     >
                       <span>English</span>
@@ -491,8 +534,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                       }}
                       className={`w-full px-3 py-2 text-start flex items-center justify-between ${
                         language === 'ur'
-                          ? 'text-[#1764FF] dark:text-[#6CA2FF] font-bold bg-[#1764FF]/10'
-                          : 'text-[#0B1B32] dark:text-slate-200 hover:bg-[#F5F8FF] dark:hover:bg-[#173056]'
+                          ? 'text-[#0E7C5B] dark:text-[#6FD3AE] font-bold bg-[#0E7C5B]/10'
+                          : 'text-[#0B1F18] dark:text-slate-200 hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]'
                       }`}
                     >
                       <span>اردو</span>
@@ -503,8 +546,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
               </div>
 
               {/* User Identity Info */}
-              <div className="hidden lg:flex flex-col text-end ps-2.5 border-s border-[#DCE6FA] dark:border-[#1F3B66]">
-                <span className="text-xs font-bold text-[#0B1B32] dark:text-white truncate max-w-[150px]">
+              <div className="hidden lg:flex flex-col text-end ps-2.5 border-s border-[#D9E8DD] dark:border-[#234534]">
+                <span className="text-xs font-bold text-[#0B1F18] dark:text-white truncate max-w-[150px]">
                   {userProfile?.displayName || currentUser?.displayName || currentUser?.email}
                 </span>
                 <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate max-w-[150px]">
@@ -516,7 +559,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                 <button
                   type="button"
                   onClick={onOpenSuperAdmin}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#1764FF] dark:text-[#6CA2FF] bg-[#1764FF]/10 hover:bg-[#1764FF]/15 border border-[#1764FF]/25 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#0E7C5B] dark:text-[#6FD3AE] bg-[#0E7C5B]/10 hover:bg-[#0E7C5B]/15 border border-[#0E7C5B]/25 transition-colors whitespace-nowrap shrink-0"
                 >
                   <ShieldCheck className="w-4 h-4" />
                   <span className="hidden sm:inline">{t('dashSuperAdminPortal')}</span>
@@ -536,62 +579,62 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
             </div>
           </div>
 
-          {/* Manager Sub-Navigation (Adaptive: Selector on mobile, Tabs on desktop) */}
-          {isManager && (
-            <div className="py-2.5 border-t border-[#E6EEFC] dark:border-[#1B345B] no-print">
-              {/* Mobile Tab Selector (Visible on small screens < 768px) */}
-              <div className="block md:hidden">
-                <label htmlFor="mobile-manager-nav" className="sr-only">
-                  {t('dashChooseScreen')}
-                </label>
-                <div className="relative">
-                  <select
-                    id="mobile-manager-nav"
-                    value={managerTab}
-                    onChange={(e) => setManagerTab(e.target.value as ManagerDashboardTab)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF]"
-                  >
-                    {managerNavGroups.map((group) => (
-                      <optgroup key={group.title} label={group.title}>
-                        {group.items.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.emoji} {item.mobileLabel || item.label}
-                            {item.suffix ? ` ${item.suffix}` : ''}
-                            {item.badge !== undefined && item.badge > 0
-                              ? ` (${item.badge} ${t('pendingLabel')})`
-                              : ''}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Desktop Sub-Navigation Bar (Visible on screens >= 768px) */}
-              <nav
-                aria-label={t('dashChooseScreen')}
-                className="hidden md:flex items-center gap-1.5 overflow-x-auto text-xs font-semibold scrollbar-none"
-              >
-                {renderNavGroups(managerNavGroups, managerTab, setManagerTab)}
-              </nav>
-            </div>
-          )}
-
-          {/* Staff Sub-Navigation (Shown ONLY for Branch Manager with purchases OR Supervisor with enabled tabs; NEVER for Employee) */}
-          {!isManager && hasStaffExtraTabs && (
-            <nav
-              aria-label={t('dashChooseScreen')}
-              className="py-2.5 border-t border-[#E6EEFC] dark:border-[#1B345B] no-print flex items-center gap-1.5 overflow-x-auto text-xs font-semibold scrollbar-none"
-            >
-              {renderNavGroups(staffNavGroups, staffTab, setStaffTab)}
-            </nav>
-          )}
         </div>
       </header>
 
+      {/* Sidebar + Content Layout */}
+      <div className="flex-1 w-full max-w-[1600px] mx-auto flex items-stretch">
+        {(isManager || hasStaffExtraTabs) && (
+          <aside className="hidden lg:block w-72 shrink-0 p-4 ps-6 no-print">
+            <div className="sticky top-24 rounded-[28px] bg-gradient-to-b from-[#0E3B2C] via-[#0B2A20] to-[#081A13] p-4 shadow-xl shadow-emerald-950/20 overflow-hidden relative">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-16 -end-16 w-44 h-44 rounded-full bg-[#08C99B]/20 blur-2xl"
+              />
+              <div className="relative">
+                <p className="px-3 pb-1 text-sm font-extrabold text-white truncate">
+                  {currentOrg?.name || t('dashMyOrgDefault')}
+                </p>
+                <p className="px-3 pb-4 text-[11px] font-semibold text-emerald-100/60">
+                  {getUserRoleLabel(userProfile?.role, language)}
+                </p>
+                {isManager
+                  ? renderNavGroups(managerNavGroups, managerTab, setManagerTab)
+                  : renderNavGroups(staffNavGroups, staffTab, setStaffTab)}
+              </div>
+            </div>
+          </aside>
+        )}
+
+        <div className="flex-1 min-w-0 flex flex-col px-4 sm:px-6 lg:px-8">
+          {isManager
+            ? renderMobileNav(managerNavGroups, managerTab, setManagerTab)
+            : hasStaffExtraTabs
+              ? renderMobileNav(staffNavGroups, staffTab, setStaffTab)
+              : null}
+
       {/* Main Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 w-full space-y-6">
+      <main className="py-5 sm:py-7 flex-1 w-full space-y-6">
+        {activeSectionLabel && (
+          <div className="no-print flex items-end justify-between gap-3">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0B1F18] dark:text-white">
+                {activeSectionLabel}
+              </h2>
+              <p className="mt-1 text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+                {currentOrg?.name || t('dashMyOrgDefault')}
+                {' · '}
+                {userProfile?.role === 'manager' || userProfile?.role === 'supervisor'
+                  ? t('dashAllOrgBranches')
+                  : currentBranch?.name || t('dashMainBranch')}
+              </p>
+            </div>
+            <span
+              aria-hidden="true"
+              className="hidden sm:block h-2.5 w-24 rounded-full bg-gradient-to-l from-[#08C99B] to-[#E9C46A]"
+            />
+          </div>
+        )}
         {isManager && !driveReadiness.isReady && managerTab !== 'settings' && (
           <div className="p-4 sm:p-5 rounded-2xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/35 flex flex-wrap items-center justify-between gap-4 no-print">
             <div className="flex items-start gap-3">
@@ -627,7 +670,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
             <button
               type="button"
               onClick={() => setManagerTab('settings')}
-              className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#1764FF] hover:bg-[#1052D8] shrink-0 transition-colors"
+              className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#0E7C5B] hover:bg-[#0A6649] shrink-0 transition-colors"
             >
               {t('driveReauthBtn')}
             </button>
@@ -676,10 +719,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
           </>
         )}
       </main>
+        </div>
+      </div>
 
       {/* Dashboard Bottom Attribution */}
-      <footer className="mt-auto border-t border-[#DCE6FA] dark:border-[#1F3B66] py-4 text-xs text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-[#0E203A]/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-start">
+      <footer className="mt-auto border-t border-[#D9E8DD] dark:border-[#234534] py-4 text-xs text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-[#0F261E]/80">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-start">
           <p>
             © {new Date().getFullYear()} {currentOrg?.name || `${t('brandName')} | ${t('brandSub')}`}
           </p>
@@ -692,7 +737,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                   onNavigatePage('privacy');
                 }
               }}
-              className="hover:text-[#1764FF] dark:hover:text-[#6CA2FF] transition-colors font-medium"
+              className="hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] transition-colors font-medium"
             >
               {t('privacyPolicy')}
             </a>
@@ -705,7 +750,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                   onNavigatePage('terms');
                 }
               }}
-              className="hover:text-[#1764FF] dark:hover:text-[#6CA2FF] transition-colors font-medium"
+              className="hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] transition-colors font-medium"
             >
               {t('termsOfService')}
             </a>
@@ -716,7 +761,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
               href="https://amoal2030.github.io/a1/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#1764FF] dark:text-[#6CA2FF] hover:underline font-medium transition-colors"
+              className="text-[#0E7C5B] dark:text-[#6FD3AE] hover:underline font-medium transition-colors"
               dir="ltr"
             >
               https://amoal2030.github.io/a1/

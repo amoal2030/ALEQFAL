@@ -279,7 +279,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
           `Archived v${arch.driveRevision || 1}`,
           `آرکائیو شدہ v${arch.driveRevision || 1}`
         ),
-        class: 'bg-[#08C99B]/10 text-[#048264] dark:text-[#08C99B] border-[#08C99B]/30',
+        class: 'bg-[#08C99B]/10 text-[#0A6649] dark:text-[#08C99B] border-[#08C99B]/30',
       };
     }
     if (arch.archiveStatus === 'failed') {
@@ -503,11 +503,11 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
 
   if (!isManager) {
     return (
-      <div className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-8 text-center max-w-2xl mx-auto space-y-3">
+      <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-8 text-center max-w-2xl mx-auto space-y-3">
         <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
           <Lock className="w-6 h-6" />
         </div>
-        <h2 className="text-lg font-bold text-[#0B1B32] dark:text-white">
+        <h2 className="text-lg font-bold text-[#0B1F18] dark:text-white">
           {tr('قسم مخصص لمدير المؤسسة', 'Organization Manager Only', 'صرف ادارے کے مینیجر کے لیے')}
         </h2>
         <p className="text-sm text-slate-600 dark:text-slate-300">
@@ -527,11 +527,11 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
       <div className="flex flex-wrap items-center justify-between gap-4 no-print">
         <div className="space-y-1">
           {language === 'ar' ? (
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B1B32] dark:text-white">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B1F18] dark:text-white">
               تقارير المشتريات
             </h2>
           ) : (
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B1B32] dark:text-white">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B1F18] dark:text-white">
               {tr('تقارير المشتريات', 'Purchase Reports', 'خریداری کی رپورٹس')}
             </h2>
           )}
@@ -555,7 +555,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
             type="button"
             onClick={() => void loadData()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#0B1B32] dark:text-slate-200 bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] hover:border-[#1764FF]/50 transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#0B1F18] dark:text-slate-200 bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] hover:border-[#0E7C5B]/50 transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>{tr('تحديث', 'Refresh', 'تازہ کریں')}</span>
@@ -565,7 +565,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
             type="button"
             onClick={() => void handleExportExcel()}
             disabled={loading || exportingExcel || exportingPdf}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-[#0B1B32] bg-[#08C99B] hover:bg-[#06B48A] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-[#0B1F18] bg-[#08C99B] hover:bg-[#06B48A] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
           >
             <FileSpreadsheet className="w-4 h-4" />
             <span>
@@ -579,7 +579,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
             type="button"
             onClick={() => void handleExportPdf()}
             disabled={loading || exportingPdf || exportingExcel}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#1764FF] hover:bg-[#1052D8] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 shadow-sm shadow-[#1764FF]/20"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0E7C5B] hover:bg-[#0A6649] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 shadow-sm shadow-[#0E7C5B]/20"
           >
             <FileText className="w-4 h-4" />
             <span>
@@ -639,7 +639,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
             type="button"
             onClick={() => void handleBatchArchivePurchases()}
             disabled={batchArchiveLoading}
-            className="px-4 py-2 rounded-xl text-xs font-bold bg-[#1764FF] hover:bg-[#1052D8] text-white shadow-sm flex items-center gap-1.5 disabled:opacity-50 transition-colors"
+            className="px-4 py-2 rounded-xl text-xs font-bold bg-[#0E7C5B] hover:bg-[#0A6649] text-white shadow-sm flex items-center gap-1.5 disabled:opacity-50 transition-colors"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${batchArchiveLoading ? 'animate-spin' : ''}`} />
             <span>
@@ -662,7 +662,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
           role="status"
           className={`p-3.5 rounded-xl border text-xs flex items-center justify-between gap-3 no-print ${
             archiveFeedback.type === 'success'
-              ? 'bg-[#08C99B]/10 border-[#08C99B]/30 text-[#048264] dark:text-[#08C99B]'
+              ? 'bg-[#08C99B]/10 border-[#08C99B]/30 text-[#0A6649] dark:text-[#08C99B]'
               : archiveFeedback.type === 'warning'
                 ? 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300'
                 : 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400'
@@ -681,8 +681,8 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
       )}
 
       {/* Filter Toolbar */}
-      <section className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-4 sm:p-5 space-y-4 no-print">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[#E6EEFC] dark:border-[#1F3B66]">
+      <section className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-4 sm:p-5 space-y-4 no-print">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-[#E4EFE6] dark:border-[#234534]">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 me-1">
               {tr('الفترة الزمنية:', 'Period:', 'مدت:')}
@@ -699,8 +699,8 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                 }
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${
                   filters.datePreset === preset.id
-                    ? 'bg-[#1764FF]/12 text-[#1764FF] dark:text-[#6CA2FF] border border-[#1764FF]/35'
-                    : 'bg-[#F5F8FF] dark:bg-[#0E203A] text-slate-600 dark:text-slate-300 border border-transparent hover:border-[#DCE6FA] dark:hover:border-[#1F3B66]'
+                    ? 'bg-[#0E7C5B]/12 text-[#0E7C5B] dark:text-[#6FD3AE] border border-[#0E7C5B]/35'
+                    : 'bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-600 dark:text-slate-300 border border-transparent hover:border-[#D9E8DD] dark:hover:border-[#234534]'
                 }`}
               >
                 {tr(preset.ar, preset.en, preset.ur)}
@@ -712,7 +712,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#1764FF] dark:hover:text-[#6CA2FF] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] transition-colors whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{tr('إعادة ضبط الفلاتر', 'Reset Filters', 'فلٹرز ری سیٹ کریں')}</span>
@@ -738,7 +738,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                   onChange={(e) =>
                     setFilters((prev) => ({ ...prev, fromDate: e.target.value }))
                   }
-                  className="w-full px-3 py-2.5 rounded-xl text-xs font-mono tabular-nums bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF]"
+                  className="w-full px-3 py-2.5 rounded-xl text-xs font-mono tabular-nums bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
                 />
               </div>
               <div className="lg:col-span-2 space-y-1">
@@ -755,7 +755,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                   onChange={(e) =>
                     setFilters((prev) => ({ ...prev, toDate: e.target.value }))
                   }
-                  className="w-full px-3 py-2.5 rounded-xl text-xs font-mono tabular-nums bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF]"
+                  className="w-full px-3 py-2.5 rounded-xl text-xs font-mono tabular-nums bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
                 />
               </div>
             </>
@@ -774,7 +774,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
               onChange={(e) =>
                 setFilters((prev) => ({ ...prev, branchId: e.target.value }))
               }
-              className="w-full px-3 py-2.5 rounded-xl text-xs font-semibold bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF]"
+              className="w-full px-3 py-2.5 rounded-xl text-xs font-semibold bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
             >
               <option value="all">
                 {tr('جميع الفروع', 'All Branches', 'تمام برانچز')} ({branches.length})
@@ -804,7 +804,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
               onChange={(e) =>
                 setFilters((prev) => ({ ...prev, supplierId: e.target.value }))
               }
-              className="w-full px-3 py-2.5 rounded-xl text-xs font-semibold bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF]"
+              className="w-full px-3 py-2.5 rounded-xl text-xs font-semibold bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
             >
               <option value="all">
                 {tr('جميع الموردين', 'All Suppliers', 'تمام سپلائرز')} ({suppliers.length})
@@ -847,7 +847,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                   'Search by invoice number, supplier name, VAT ID, or note...',
                   'انوائس نمبر، سپلائر نام، ٹیکس نمبر یا نوٹ سے تلاش کریں...'
                 )}
-                className="w-full ps-10 pe-3.5 py-2.5 rounded-xl text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF]"
+                className="w-full ps-10 pe-3.5 py-2.5 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
               />
             </div>
           </div>
@@ -861,24 +861,24 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
             {[0, 1, 2, 3].map((k) => (
               <div
                 key={k}
-                className="h-28 rounded-2xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] animate-pulse"
+                className="h-28 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] animate-pulse"
               />
             ))}
           </div>
-          <div className="h-64 rounded-2xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] animate-pulse" />
+          <div className="h-64 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] animate-pulse" />
         </div>
       ) : (
         <>
           {/* 4 Primary KPI Cards */}
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-5 space-y-2">
+            <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 space-y-2">
               <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
                 <span>{tr('إجمالي قيمة المشتريات', 'Total Purchases Value', 'کل خریداری کی مالیت')}</span>
-                <span className="w-8 h-8 rounded-xl bg-[#1764FF]/10 text-[#1764FF] dark:text-[#6CA2FF] flex items-center justify-center">
+                <span className="w-8 h-8 rounded-xl bg-[#0E7C5B]/10 text-[#0E7C5B] dark:text-[#6FD3AE] flex items-center justify-center">
                   <BarChart3 className="w-4 h-4" />
                 </span>
               </div>
-              <div className="text-xl sm:text-2xl font-extrabold text-[#0B1B32] dark:text-white font-mono-num">
+              <div className="text-xl sm:text-2xl font-extrabold text-[#0B1F18] dark:text-white font-mono-num">
                 {formatCurrency(report.summary.totalAmount, currency, language)}
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono-num">
@@ -887,14 +887,14 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
               </p>
             </div>
 
-            <div className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-5 space-y-2">
+            <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 space-y-2">
               <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
                 <span>{tr('عدد فواتير المشتريات', 'Purchase Invoices Count', 'خریداری انوائسز کی تعداد')}</span>
-                <span className="w-8 h-8 rounded-xl bg-[#1764FF]/10 text-[#1764FF] dark:text-[#6CA2FF] flex items-center justify-center">
+                <span className="w-8 h-8 rounded-xl bg-[#0E7C5B]/10 text-[#0E7C5B] dark:text-[#6FD3AE] flex items-center justify-center">
                   <Receipt className="w-4 h-4" />
                 </span>
               </div>
-              <div className="text-xl sm:text-2xl font-extrabold text-[#0B1B32] dark:text-white font-mono-num">
+              <div className="text-xl sm:text-2xl font-extrabold text-[#0B1F18] dark:text-white font-mono-num">
                 {report.summary.invoiceCount}
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono-num">
@@ -903,14 +903,14 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
               </p>
             </div>
 
-            <div className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-5 space-y-2">
+            <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 space-y-2">
               <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
                 <span>{tr('إجمالي الضرائب', 'Total VAT', 'کل ٹیکس')}</span>
-                <span className="w-8 h-8 rounded-xl bg-[#1764FF]/10 text-[#1764FF] dark:text-[#6CA2FF] flex items-center justify-center">
+                <span className="w-8 h-8 rounded-xl bg-[#0E7C5B]/10 text-[#0E7C5B] dark:text-[#6FD3AE] flex items-center justify-center">
                   <Percent className="w-4 h-4" />
                 </span>
               </div>
-              <div className="text-xl sm:text-2xl font-extrabold text-[#1764FF] dark:text-[#6CA2FF] font-mono-num">
+              <div className="text-xl sm:text-2xl font-extrabold text-[#0E7C5B] dark:text-[#6FD3AE] font-mono-num">
                 {formatCurrency(report.summary.totalVat, currency, language)}
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -918,14 +918,14 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
               </p>
             </div>
 
-            <div className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-5 space-y-2">
+            <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 space-y-2">
               <div className="flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400">
                 <span>{tr('إجمالي الخصومات', 'Total Discounts', 'کل رعایتیں')}</span>
-                <span className="w-8 h-8 rounded-xl bg-[#08C99B]/15 text-[#048264] dark:text-[#08C99B] flex items-center justify-center">
+                <span className="w-8 h-8 rounded-xl bg-[#08C99B]/15 text-[#0A6649] dark:text-[#08C99B] flex items-center justify-center">
                   <Tag className="w-4 h-4" />
                 </span>
               </div>
-              <div className="text-xl sm:text-2xl font-extrabold text-[#048264] dark:text-[#08C99B] font-mono-num">
+              <div className="text-xl sm:text-2xl font-extrabold text-[#0A6649] dark:text-[#08C99B] font-mono-num">
                 {formatCurrency(report.summary.totalDiscount, currency, language)}
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -941,11 +941,11 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
           {/* Breakdown Tables: By Branch & By Supplier */}
           <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
             {/* By Branch */}
-            <div className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] overflow-hidden flex flex-col">
-              <div className="px-5 py-4 border-b border-[#E6EEFC] dark:border-[#1F3B66] flex items-center justify-between gap-2">
+            <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] overflow-hidden flex flex-col">
+              <div className="px-5 py-4 border-b border-[#E4EFE6] dark:border-[#234534] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <GitBranch className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />
-                  <h3 className="text-sm sm:text-base font-bold text-[#0B1B32] dark:text-white">
+                  <GitBranch className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
+                  <h3 className="text-sm sm:text-base font-bold text-[#0B1F18] dark:text-white">
                     {tr('إجمالي المشتريات حسب الفرع', 'Purchases by Branch', 'برانچ کے لحاظ سے خریداری')}
                   </h3>
                 </div>
@@ -966,7 +966,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                 <div className="overflow-x-auto flex-1">
                   <table className="w-full text-start border-collapse text-xs">
                     <thead>
-                      <tr className="bg-[#F5F8FF] dark:bg-[#0E203A] border-b border-[#DCE6FA] dark:border-[#1F3B66] text-slate-600 dark:text-slate-400 font-bold">
+                      <tr className="bg-[#F3F7F1] dark:bg-[#0F261E] border-b border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-400 font-bold">
                         <th className="py-2.5 px-4 text-start">{tr('الفرع', 'Branch', 'برانچ')}</th>
                         <th className="py-2.5 px-3 text-center">{tr('الفواتير', 'Invoices', 'انوائسز')}</th>
                         <th className="py-2.5 px-3 text-center">{tr('الضريبة', 'VAT', 'ٹیکس')}</th>
@@ -974,7 +974,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                         <th className="py-2.5 px-3 text-center">{tr('النسبة', 'Share', 'حصہ')}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E6EEFC] dark:divide-[#1F3B66]/70">
+                    <tbody className="divide-y divide-[#E4EFE6] dark:divide-[#234534]/70">
                       {report.byBranch.map((br) => (
                         <tr
                           key={br.id}
@@ -989,15 +989,15 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                             'Click to filter by this branch',
                             'اس برانچ کے لحاظ سے فلٹر کرنے کے لیے کلک کریں'
                           )}
-                          className={`cursor-pointer hover:bg-[#F5F8FF] dark:hover:bg-[#173056]/60 transition-colors ${
-                            filters.branchId === br.id ? 'bg-[#1764FF]/8 dark:bg-[#1764FF]/15' : ''
+                          className={`cursor-pointer hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]/60 transition-colors ${
+                            filters.branchId === br.id ? 'bg-[#0E7C5B]/8 dark:bg-[#0E7C5B]/15' : ''
                           }`}
                         >
-                          <td className="py-3 px-4 font-bold text-[#0B1B32] dark:text-white">
+                          <td className="py-3 px-4 font-bold text-[#0B1F18] dark:text-white">
                             <div>{br.name}</div>
-                            <div className="w-full h-1.5 bg-[#E6EEFC] dark:bg-[#0E203A] rounded-full mt-1.5 overflow-hidden">
+                            <div className="w-full h-1.5 bg-[#E4EFE6] dark:bg-[#0F261E] rounded-full mt-1.5 overflow-hidden">
                               <div
-                                className="h-full bg-[#1764FF] rounded-full"
+                                className="h-full bg-[#0E7C5B] rounded-full"
                                 style={{ width: `${Math.min(100, br.sharePercent)}%` }}
                               />
                             </div>
@@ -1008,7 +1008,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                           <td className="py-3 px-3 text-center font-mono-num text-slate-600 dark:text-slate-400">
                             {formatCurrency(br.vatAmount, currency, language)}
                           </td>
-                          <td className="py-3 px-4 text-end font-mono-num font-bold text-[#0B1B32] dark:text-white whitespace-nowrap">
+                          <td className="py-3 px-4 text-end font-mono-num font-bold text-[#0B1F18] dark:text-white whitespace-nowrap">
                             {formatCurrency(br.totalAmount, currency, language)}
                           </td>
                           <td className="py-3 px-3 text-center font-mono-num text-slate-500 dark:text-slate-400">
@@ -1023,11 +1023,11 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
             </div>
 
             {/* By Supplier */}
-            <div className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] overflow-hidden flex flex-col">
-              <div className="px-5 py-4 border-b border-[#E6EEFC] dark:border-[#1F3B66] flex items-center justify-between gap-2">
+            <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] overflow-hidden flex flex-col">
+              <div className="px-5 py-4 border-b border-[#E4EFE6] dark:border-[#234534] flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Truck className="w-4 h-4 text-[#048264] dark:text-[#08C99B]" />
-                  <h3 className="text-sm sm:text-base font-bold text-[#0B1B32] dark:text-white">
+                  <Truck className="w-4 h-4 text-[#0A6649] dark:text-[#08C99B]" />
+                  <h3 className="text-sm sm:text-base font-bold text-[#0B1F18] dark:text-white">
                     {tr('إجمالي المشتريات حسب المورد', 'Purchases by Supplier', 'سپلائر کے لحاظ سے خریداری')}
                   </h3>
                 </div>
@@ -1048,7 +1048,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                 <div className="overflow-x-auto flex-1">
                   <table className="w-full text-start border-collapse text-xs">
                     <thead>
-                      <tr className="bg-[#F5F8FF] dark:bg-[#0E203A] border-b border-[#DCE6FA] dark:border-[#1F3B66] text-slate-600 dark:text-slate-400 font-bold">
+                      <tr className="bg-[#F3F7F1] dark:bg-[#0F261E] border-b border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-400 font-bold">
                         <th className="py-2.5 px-4 text-start">{tr('المورد', 'Supplier', 'سپلائر')}</th>
                         <th className="py-2.5 px-3 text-center">{tr('الفواتير', 'Invoices', 'انوائسز')}</th>
                         <th className="py-2.5 px-3 text-center">{tr('الضريبة', 'VAT', 'ٹیکس')}</th>
@@ -1056,7 +1056,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                         <th className="py-2.5 px-3 text-center">{tr('النسبة', 'Share', 'حصہ')}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E6EEFC] dark:divide-[#1F3B66]/70">
+                    <tbody className="divide-y divide-[#E4EFE6] dark:divide-[#234534]/70">
                       {report.bySupplier.map((sup) => (
                         <tr
                           key={sup.id}
@@ -1071,18 +1071,18 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                             'Click to filter by this supplier',
                             'اس سپلائر کے لحاظ سے فلٹر کرنے کے لیے کلک کریں'
                           )}
-                          className={`cursor-pointer hover:bg-[#F5F8FF] dark:hover:bg-[#173056]/60 transition-colors ${
+                          className={`cursor-pointer hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]/60 transition-colors ${
                             filters.supplierId === sup.id ? 'bg-[#08C99B]/10' : ''
                           }`}
                         >
-                          <td className="py-3 px-4 font-bold text-[#0B1B32] dark:text-white">
+                          <td className="py-3 px-4 font-bold text-[#0B1F18] dark:text-white">
                             <div>{sup.name}</div>
                             {sup.secondaryLabel && (
                               <div className="text-[10px] font-mono text-slate-400 mt-0.5" dir="ltr">
                                 {sup.secondaryLabel}
                               </div>
                             )}
-                            <div className="w-full h-1.5 bg-[#E6EEFC] dark:bg-[#0E203A] rounded-full mt-1.5 overflow-hidden">
+                            <div className="w-full h-1.5 bg-[#E4EFE6] dark:bg-[#0F261E] rounded-full mt-1.5 overflow-hidden">
                               <div
                                 className="h-full bg-[#08C99B] rounded-full"
                                 style={{ width: `${Math.min(100, sup.sharePercent)}%` }}
@@ -1095,7 +1095,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                           <td className="py-3 px-3 text-center font-mono-num text-slate-600 dark:text-slate-400">
                             {formatCurrency(sup.vatAmount, currency, language)}
                           </td>
-                          <td className="py-3 px-4 text-end font-mono-num font-bold text-[#0B1B32] dark:text-white whitespace-nowrap">
+                          <td className="py-3 px-4 text-end font-mono-num font-bold text-[#0B1F18] dark:text-white whitespace-nowrap">
                             {formatCurrency(sup.totalAmount, currency, language)}
                           </td>
                           <td className="py-3 px-3 text-center font-mono-num text-slate-500 dark:text-slate-400">
@@ -1111,11 +1111,11 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
           </section>
 
           {/* Detailed Purchase Invoices Table + Expandable Line Items */}
-          <section className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#E6EEFC] dark:border-[#1F3B66] flex flex-wrap items-center justify-between gap-2">
+          <section className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#E4EFE6] dark:border-[#234534] flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Building2 className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />
-                <h3 className="text-sm sm:text-base font-bold text-[#0B1B32] dark:text-white">
+                <Building2 className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
+                <h3 className="text-sm sm:text-base font-bold text-[#0B1F18] dark:text-white">
                   {tr('تفاصيل فواتير المشتريات', 'Purchase Invoices Details', 'خریداری انوائسز کی تفصیلات')}
                 </h3>
               </div>
@@ -1130,10 +1130,10 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
 
             {report.invoices.length === 0 ? (
               <div className="p-10 text-center space-y-2.5">
-                <div className="w-12 h-12 rounded-2xl bg-[#F5F8FF] dark:bg-[#0E203A] text-slate-400 flex items-center justify-center mx-auto">
+                <div className="w-12 h-12 rounded-2xl bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-400 flex items-center justify-center mx-auto">
                   <Receipt className="w-6 h-6" />
                 </div>
-                <h4 className="text-sm font-bold text-[#0B1B32] dark:text-white">
+                <h4 className="text-sm font-bold text-[#0B1F18] dark:text-white">
                   {purchases.length === 0
                     ? tr(
                         'لا توجد فواتير مشتريات مسجلة في المؤسسة حتى الآن',
@@ -1164,7 +1164,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="px-4 py-2 rounded-xl text-xs font-bold bg-[#1764FF] text-white hover:bg-[#1052D8] transition-colors"
+                      className="px-4 py-2 rounded-xl text-xs font-bold bg-[#0E7C5B] text-white hover:bg-[#0A6649] transition-colors"
                     >
                       {tr('عرض جميع المشتريات', 'Show All Purchases', 'تمام خریداری دکھائیں')}
                     </button>
@@ -1177,7 +1177,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                 <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-start border-collapse text-xs">
                     <thead>
-                      <tr className="bg-[#F5F8FF] dark:bg-[#0E203A] border-b border-[#DCE6FA] dark:border-[#1F3B66] text-slate-600 dark:text-slate-400 font-bold">
+                      <tr className="bg-[#F3F7F1] dark:bg-[#0F261E] border-b border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-400 font-bold">
                         <th className="py-3 px-4 text-start">{tr('التاريخ', 'Date', 'تاریخ')}</th>
                         <th className="py-3 px-3 text-start">{tr('رقم الفاتورة', 'Invoice #', 'انوائس نمبر')}</th>
                         <th className="py-3 px-3 text-start">{tr('الفرع', 'Branch', 'برانچ')}</th>
@@ -1191,7 +1191,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                         <th className="py-3 px-3 text-center">{tr('أرشفة Drive', 'Drive Archive', 'Drive آرکائیو')}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E6EEFC] dark:divide-[#1F3B66]/70">
+                    <tbody className="divide-y divide-[#E4EFE6] dark:divide-[#234534]/70">
                       {report.invoices.map((inv) => {
                         const isExpanded = expandedInvoiceId === inv.id;
                         const isLoadingItems = loadingItemsId === inv.id;
@@ -1199,21 +1199,21 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                           <React.Fragment key={inv.id}>
                             <tr
                               onClick={() => void handleToggleInvoiceDetails(inv)}
-                              className={`cursor-pointer hover:bg-[#F5F8FF] dark:hover:bg-[#173056]/50 transition-colors ${
-                                isExpanded ? 'bg-[#1764FF]/6 dark:bg-[#1764FF]/12' : ''
+                              className={`cursor-pointer hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]/50 transition-colors ${
+                                isExpanded ? 'bg-[#0E7C5B]/6 dark:bg-[#0E7C5B]/12' : ''
                               }`}
                             >
                               <td className="py-3.5 px-4 font-mono-num text-slate-700 dark:text-slate-300 whitespace-nowrap">
                                 {inv.date}
                               </td>
-                              <td className="py-3.5 px-3 font-mono-num font-bold text-[#0B1B32] dark:text-white whitespace-nowrap">
+                              <td className="py-3.5 px-3 font-mono-num font-bold text-[#0B1F18] dark:text-white whitespace-nowrap">
                                 {inv.invoiceNumber}
                               </td>
                               <td className="py-3.5 px-3 text-slate-700 dark:text-slate-300 font-medium">
                                 {inv.branchName}
                               </td>
                               <td className="py-3.5 px-3">
-                                <div className="font-bold text-[#0B1B32] dark:text-white">
+                                <div className="font-bold text-[#0B1F18] dark:text-white">
                                   {inv.supplierName}
                                 </div>
                                 {inv.supplierTaxNumber && (
@@ -1228,18 +1228,18 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                               <td className="py-3.5 px-3 text-end font-mono-num text-slate-700 dark:text-slate-300 whitespace-nowrap">
                                 {formatCurrency(inv.subtotalAmount, currency, language)}
                               </td>
-                              <td className="py-3.5 px-3 text-end font-mono-num text-[#048264] dark:text-[#08C99B] whitespace-nowrap">
+                              <td className="py-3.5 px-3 text-end font-mono-num text-[#0A6649] dark:text-[#08C99B] whitespace-nowrap">
                                 {inv.discountAmount > 0
                                   ? `-${formatCurrency(inv.discountAmount, currency, language)}`
                                   : '0.00'}
                               </td>
-                              <td className="py-3.5 px-3 text-end font-mono-num text-[#1764FF] dark:text-[#6CA2FF] whitespace-nowrap">
+                              <td className="py-3.5 px-3 text-end font-mono-num text-[#0E7C5B] dark:text-[#6FD3AE] whitespace-nowrap">
                                 {formatCurrency(inv.vatAmount, currency, language)}
                                 <span className="text-[10px] text-slate-400 ms-1">
                                   ({inv.vatRate}%)
                                 </span>
                               </td>
-                              <td className="py-3.5 px-4 text-end font-mono-num font-extrabold text-[#0B1B32] dark:text-white whitespace-nowrap">
+                              <td className="py-3.5 px-4 text-end font-mono-num font-extrabold text-[#0B1F18] dark:text-white whitespace-nowrap">
                                 {formatCurrency(inv.totalAmount, currency, language)}
                               </td>
                               <td className="py-3.5 px-3 text-center">
@@ -1249,7 +1249,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                                     e.stopPropagation();
                                     void handleToggleInvoiceDetails(inv);
                                   }}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-[#1764FF] dark:text-[#6CA2FF] bg-[#1764FF]/10 hover:bg-[#1764FF]/20 transition-colors whitespace-nowrap"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-[#0E7C5B] dark:text-[#6FD3AE] bg-[#0E7C5B]/10 hover:bg-[#0E7C5B]/20 transition-colors whitespace-nowrap"
                                 >
                                   <span>
                                     {isExpanded
@@ -1284,7 +1284,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                                       onClick={() => void handleArchiveSinglePurchase(inv.id)}
                                       disabled={archiveBusyId === inv.id}
                                       title={tr('أرشفة ملف Excel في Google Drive', 'Archive Excel file to Google Drive', 'Google Drive میں Excel فائل آرکائیو کریں')}
-                                      className="p-1 rounded-lg bg-[#1764FF]/10 hover:bg-[#1764FF]/20 text-[#1764FF] dark:text-[#6CA2FF] border border-[#1764FF]/30 disabled:opacity-50"
+                                      className="p-1 rounded-lg bg-[#0E7C5B]/10 hover:bg-[#0E7C5B]/20 text-[#0E7C5B] dark:text-[#6FD3AE] border border-[#0E7C5B]/30 disabled:opacity-50"
                                     >
                                       <CloudUpload
                                         className={`w-3.5 h-3.5 ${archiveBusyId === inv.id ? 'animate-pulse' : ''}`}
@@ -1296,7 +1296,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                                       onClick={() => void handleDownloadArchivedPurchase(inv.id)}
                                       disabled={archiveBusyId === inv.id}
                                       title={tr('تنزيل ملف الأرشيف من Google Drive', 'Download archived file from Google Drive', 'Google Drive سے آرکائیو فائل ڈاؤن لوڈ کریں')}
-                                      className="p-1 rounded-lg bg-[#08C99B]/10 hover:bg-[#08C99B]/20 text-[#048264] dark:text-[#08C99B] border border-[#08C99B]/30 disabled:opacity-50"
+                                      className="p-1 rounded-lg bg-[#08C99B]/10 hover:bg-[#08C99B]/20 text-[#0A6649] dark:text-[#08C99B] border border-[#08C99B]/30 disabled:opacity-50"
                                     >
                                       <Download
                                         className={`w-3.5 h-3.5 ${archiveBusyId === inv.id ? 'animate-pulse' : ''}`}
@@ -1308,7 +1308,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                             </tr>
 
                             {isExpanded && (
-                              <tr className="bg-[#F5F8FF]/80 dark:bg-[#0E203A]/85">
+                              <tr className="bg-[#F3F7F1]/80 dark:bg-[#0F261E]/85">
                                 <td colSpan={11} className="p-4 sm:p-5">
                                   <InvoiceDetailsPanel
                                     inv={inv}
@@ -1326,7 +1326,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                       })}
                     </tbody>
                     <tfoot>
-                      <tr className="bg-[#1764FF]/8 dark:bg-[#1764FF]/15 border-t-2 border-[#1764FF]/30 font-extrabold text-[#0B1B32] dark:text-white">
+                      <tr className="bg-[#0E7C5B]/8 dark:bg-[#0E7C5B]/15 border-t-2 border-[#0E7C5B]/30 font-extrabold text-[#0B1F18] dark:text-white">
                         <td colSpan={5} className="py-3.5 px-4 text-start">
                           {tr('المجموع الكلي', 'Grand Total', 'مجموعی کل')} ({report.summary.invoiceCount}{' '}
                           {tr('فاتورة', 'invoices', 'انوائسز')})
@@ -1334,10 +1334,10 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                         <td className="py-3.5 px-3 text-end font-mono-num whitespace-nowrap">
                           {formatCurrency(report.summary.subtotalAmount, currency, language)}
                         </td>
-                        <td className="py-3.5 px-3 text-end font-mono-num text-[#048264] dark:text-[#08C99B] whitespace-nowrap">
+                        <td className="py-3.5 px-3 text-end font-mono-num text-[#0A6649] dark:text-[#08C99B] whitespace-nowrap">
                           {formatCurrency(report.summary.totalDiscount, currency, language)}
                         </td>
-                        <td className="py-3.5 px-3 text-end font-mono-num text-[#1764FF] dark:text-[#6CA2FF] whitespace-nowrap">
+                        <td className="py-3.5 px-3 text-end font-mono-num text-[#0E7C5B] dark:text-[#6FD3AE] whitespace-nowrap">
                           {formatCurrency(report.summary.totalVat, currency, language)}
                         </td>
                         <td className="py-3.5 px-4 text-end font-mono-num whitespace-nowrap">
@@ -1353,7 +1353,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                 </div>
 
                 {/* Mobile Stacked Cards */}
-                <div className="md:hidden divide-y divide-[#DCE6FA] dark:divide-[#1F3B66]">
+                <div className="md:hidden divide-y divide-[#D9E8DD] dark:divide-[#234534]">
                   {report.invoices.map((inv) => {
                     const isExpanded = expandedInvoiceId === inv.id;
                     const isLoadingItems = loadingItemsId === inv.id;
@@ -1361,7 +1361,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                       <div key={inv.id} className="p-4 space-y-3">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-sm font-bold text-[#0B1B32] dark:text-white truncate">
+                            <p className="text-sm font-bold text-[#0B1F18] dark:text-white truncate">
                               {inv.supplierName}
                             </p>
                             <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -1373,7 +1373,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                             </div>
                           </div>
                           <div className="text-end shrink-0">
-                            <div className="text-sm font-extrabold font-mono-num text-[#0B1B32] dark:text-white">
+                            <div className="text-sm font-extrabold font-mono-num text-[#0B1F18] dark:text-white">
                               {formatCurrency(inv.totalAmount, currency, language)}
                             </div>
                             <div className="text-[10px] text-slate-500 dark:text-slate-400">
@@ -1382,7 +1382,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-2 text-[11px] pt-2 border-t border-[#E6EEFC] dark:border-[#1F3B66]/70">
+                        <div className="grid grid-cols-3 gap-2 text-[11px] pt-2 border-t border-[#E4EFE6] dark:border-[#234534]/70">
                           <div>
                             <span className="text-slate-400 block">
                               {tr('قبل الضريبة', 'Subtotal', 'ٹیکس سے پہلے')}
@@ -1395,7 +1395,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                             <span className="text-slate-400 block">
                               {tr('الخصم', 'Discount', 'رعایت')}
                             </span>
-                            <span className="font-mono-num font-bold text-[#048264] dark:text-[#08C99B]">
+                            <span className="font-mono-num font-bold text-[#0A6649] dark:text-[#08C99B]">
                               {formatCurrency(inv.discountAmount, currency, language)}
                             </span>
                           </div>
@@ -1403,7 +1403,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                             <span className="text-slate-400 block">
                               {tr('الضريبة', 'VAT', 'ٹیکس')} ({inv.vatRate}%)
                             </span>
-                            <span className="font-mono-num font-bold text-[#1764FF] dark:text-[#6CA2FF]">
+                            <span className="font-mono-num font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">
                               {formatCurrency(inv.vatAmount, currency, language)}
                             </span>
                           </div>
@@ -1420,7 +1420,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                               type="button"
                               onClick={() => void handleArchiveSinglePurchase(inv.id)}
                               disabled={archiveBusyId === inv.id}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#1764FF] hover:bg-[#1052D8] text-white disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#0E7C5B] hover:bg-[#0A6649] text-white disabled:opacity-50"
                             >
                               <CloudUpload className={`w-3.5 h-3.5 ${archiveBusyId === inv.id ? 'animate-pulse' : ''}`} />
                               <span>{tr('أرشفة في Google Drive', 'Archive to Google Drive', 'Google Drive میں آرکائیو کریں')}</span>
@@ -1430,7 +1430,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                               type="button"
                               onClick={() => void handleDownloadArchivedPurchase(inv.id)}
                               disabled={archiveBusyId === inv.id}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#08C99B]/15 hover:bg-[#08C99B]/25 text-[#048264] dark:text-[#08C99B] disabled:opacity-50"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#08C99B]/15 hover:bg-[#08C99B]/25 text-[#0A6649] dark:text-[#08C99B] disabled:opacity-50"
                             >
                               <Download className={`w-3.5 h-3.5 ${archiveBusyId === inv.id ? 'animate-pulse' : ''}`} />
                               <span>{tr('تنزيل ملف الأرشيف', 'Download Archived File', 'آرکائیو فائل ڈاؤن لوڈ کریں')}</span>
@@ -1441,7 +1441,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                         <button
                           type="button"
                           onClick={() => void handleToggleInvoiceDetails(inv)}
-                          className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#1764FF] dark:text-[#6CA2FF] bg-[#1764FF]/10 hover:bg-[#1764FF]/20 transition-colors"
+                          className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#0E7C5B] dark:text-[#6FD3AE] bg-[#0E7C5B]/10 hover:bg-[#0E7C5B]/20 transition-colors"
                         >
                           <span>
                             {isExpanded
@@ -1524,7 +1524,7 @@ const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
         {archive?.archiveStatus === 'archived' && (
           <>
             <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1 text-[#048264] dark:text-[#08C99B] font-semibold">
+            <span className="inline-flex items-center gap-1 text-[#0A6649] dark:text-[#08C99B] font-semibold">
               <CloudUpload className="w-3.5 h-3.5" />
               <span>
                 {tr('مؤرشفة في Google Drive', 'Archived in Google Drive', 'Google Drive میں آرکائیو شدہ')}
@@ -1546,7 +1546,7 @@ const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
         {inv.attachmentsCount > 0 && (
           <>
             <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1 text-[#1764FF] dark:text-[#6CA2FF] font-semibold">
+            <span className="inline-flex items-center gap-1 text-[#0E7C5B] dark:text-[#6FD3AE] font-semibold">
               <Paperclip className="w-3.5 h-3.5" />
               <span>
                 {inv.attachmentsCount} {tr('مرفق مرتبط', 'attachment(s)', 'منسلک فائل')}
@@ -1558,16 +1558,16 @@ const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
 
       {loadingItems ? (
         <div className="py-4 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
-          <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#1764FF]" />
+          <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#0E7C5B]" />
           <span>
             {tr('جاري تحميل أصناف الفاتورة...', 'Loading invoice items...', 'انوائس کی اشیاء لوڈ ہو رہی ہیں...')}
           </span>
         </div>
       ) : inv.items.length > 0 ? (
-        <div className="overflow-x-auto rounded-xl border border-[#DCE6FA] dark:border-[#1F3B66] bg-white dark:bg-[#122543]">
+        <div className="overflow-x-auto rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F]">
           <table className="w-full text-start border-collapse text-xs">
             <thead>
-              <tr className="bg-[#F5F8FF] dark:bg-[#0E203A] border-b border-[#DCE6FA] dark:border-[#1F3B66] text-slate-600 dark:text-slate-300 font-bold">
+              <tr className="bg-[#F3F7F1] dark:bg-[#0F261E] border-b border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-300 font-bold">
                 <th className="py-2.5 px-3 text-center w-12">#</th>
                 <th className="py-2.5 px-3 text-start">{tr('اسم الصنف', 'Item Name', 'شے کا نام')}</th>
                 <th className="py-2.5 px-3 text-center">{tr('الكمية', 'Qty', 'مقدار')}</th>
@@ -1575,13 +1575,13 @@ const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
                 <th className="py-2.5 px-3 text-end">{tr('الإجمالي', 'Total', 'کل')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E6EEFC] dark:divide-[#1F3B66]/70">
+            <tbody className="divide-y divide-[#E4EFE6] dark:divide-[#234534]/70">
               {inv.items.map((item, idx) => (
                 <tr key={item.id || `${inv.id}_${idx}`}>
                   <td className="py-2.5 px-3 text-center font-mono-num text-slate-400">
                     {idx + 1}
                   </td>
-                  <td className="py-2.5 px-3 font-semibold text-[#0B1B32] dark:text-white">
+                  <td className="py-2.5 px-3 font-semibold text-[#0B1F18] dark:text-white">
                     {item.name}
                   </td>
                   <td className="py-2.5 px-3 text-center font-mono-num text-slate-700 dark:text-slate-300">
@@ -1590,7 +1590,7 @@ const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
                   <td className="py-2.5 px-3 text-end font-mono-num text-slate-700 dark:text-slate-300 whitespace-nowrap">
                     {formatCurrency(item.unitPrice, currency, language)}
                   </td>
-                  <td className="py-2.5 px-3 text-end font-mono-num font-bold text-[#0B1B32] dark:text-white whitespace-nowrap">
+                  <td className="py-2.5 px-3 text-end font-mono-num font-bold text-[#0B1F18] dark:text-white whitespace-nowrap">
                     {formatCurrency(item.total, currency, language)}
                   </td>
                 </tr>
@@ -1599,7 +1599,7 @@ const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
           </table>
         </div>
       ) : (
-        <div className="p-3 rounded-xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] text-xs text-slate-500 dark:text-slate-400">
+        <div className="p-3 rounded-xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-xs text-slate-500 dark:text-slate-400">
           {tr(
             'فاتورة مسجلة بالمبلغ الإجمالي بدون بنود أصناف منفصلة.',
             'Invoice recorded by lump-sum total without separate line items.',
@@ -1608,11 +1608,11 @@ const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#DCE6FA] dark:border-[#1F3B66] text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#D9E8DD] dark:border-[#234534] text-xs">
         <div className="text-slate-600 dark:text-slate-400 max-w-xl">
           {inv.notes ? (
             <span>
-              <strong className="text-[#0B1B32] dark:text-slate-200">
+              <strong className="text-[#0B1F18] dark:text-slate-200">
                 {tr('ملاحظات:', 'Notes:', 'نوٹس:')}
               </strong>{' '}
               {inv.notes}
@@ -1633,15 +1633,15 @@ const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
             {tr('المجموع:', 'Subtotal:', 'ذیلی کل:')}{' '}
             <strong>{formatCurrency(inv.subtotalAmount, currency, language)}</strong>
           </span>
-          <span className="text-[#048264] dark:text-[#08C99B]">
+          <span className="text-[#0A6649] dark:text-[#08C99B]">
             {tr('الخصم:', 'Discount:', 'رعایت:')}{' '}
             <strong>{formatCurrency(inv.discountAmount, currency, language)}</strong>
           </span>
-          <span className="text-[#1764FF] dark:text-[#6CA2FF]">
+          <span className="text-[#0E7C5B] dark:text-[#6FD3AE]">
             {tr('الضريبة', 'VAT', 'ٹیکس')} ({inv.vatRate}%):{' '}
             <strong>{formatCurrency(inv.vatAmount, currency, language)}</strong>
           </span>
-          <span className="text-[#0B1B32] dark:text-white font-extrabold">
+          <span className="text-[#0B1F18] dark:text-white font-extrabold">
             {tr('الصافي النهائي:', 'Net Total:', 'حتمی کل:')}{' '}
             {formatCurrency(inv.totalAmount, currency, language)}
           </span>

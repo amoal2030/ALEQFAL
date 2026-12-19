@@ -189,7 +189,7 @@ export const FinancialReports: React.FC = () => {
             canExport ? (
               <>
                 <button type="button" onClick={handleExportCSV} className={BTN_SECONDARY}>
-                  <Download className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />
+                  <Download className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                   <span>{tr('تصدير (CSV)', 'Export CSV', 'CSV ایکسپورٹ')}</span>
                 </button>
 
@@ -213,7 +213,7 @@ export const FinancialReports: React.FC = () => {
                 </button>
               </>
             ) : (
-              <div className="px-3.5 py-2 rounded-xl text-xs bg-[#F5F8FF] dark:bg-[#0E203A] text-slate-600 dark:text-slate-300 border border-[#DCE6FA] dark:border-[#1F3B66]">
+              <div className="px-3.5 py-2 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-600 dark:text-slate-300 border border-[#D9E8DD] dark:border-[#234534]">
                 {tr(
                   'وضع العرض فقط — التصدير متاح لمن يملك صلاحية تصدير التقارير',
                   'View-only mode — export requires report export permission',
@@ -229,7 +229,7 @@ export const FinancialReports: React.FC = () => {
       <SurfaceCard className="no-print">
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />
+            <ShieldCheck className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
             <span className="text-slate-600 dark:text-slate-300 font-semibold">
               {tr('نطاق الاحتساب المالي:', 'Calculation Scope:', 'مالیاتی حساب کا دائرہ:')}
             </span>
@@ -257,8 +257,8 @@ export const FinancialReports: React.FC = () => {
               onClick={() => setStatusScope('approved')}
               className={`px-3 py-1.5 rounded-xl transition-colors ${
                 statusScope === 'approved'
-                  ? 'bg-[#1764FF] text-white'
-                  : 'bg-[#F5F8FF] dark:bg-[#0E203A] text-[#0B1B32] dark:text-slate-300 hover:bg-[#EAF1FF] dark:hover:bg-[#173056]'
+                  ? 'bg-[#0E7C5B] text-white'
+                  : 'bg-[#F3F7F1] dark:bg-[#0F261E] text-[#0B1F18] dark:text-slate-300 hover:bg-[#E7F2E9] dark:hover:bg-[#1D3A2C]'
               }`}
             >
               {tr('المعتمدة فقط (افتراضي)', 'Approved Only (Default)', 'صرف منظور شدہ (ڈیفالٹ)')}
@@ -268,8 +268,8 @@ export const FinancialReports: React.FC = () => {
               onClick={() => setStatusScope('all')}
               className={`px-3 py-1.5 rounded-xl transition-colors ${
                 statusScope === 'all'
-                  ? 'bg-[#1764FF] text-white'
-                  : 'bg-[#F5F8FF] dark:bg-[#0E203A] text-[#0B1B32] dark:text-slate-300 hover:bg-[#EAF1FF] dark:hover:bg-[#173056]'
+                  ? 'bg-[#0E7C5B] text-white'
+                  : 'bg-[#F3F7F1] dark:bg-[#0F261E] text-[#0B1F18] dark:text-slate-300 hover:bg-[#E7F2E9] dark:hover:bg-[#1D3A2C]'
               }`}
             >
               {tr('كافة الحالات', 'All Statuses', 'تمام حالات')}
@@ -282,7 +282,7 @@ export const FinancialReports: React.FC = () => {
       <SurfaceCard className="no-print">
         <div className="space-y-3">
           {/* Quick Date Presets */}
-          <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold pb-3 border-b border-[#E6EEFC] dark:border-[#1F3B66]">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold pb-3 border-b border-[#E4EFE6] dark:border-[#234534]">
             <span className="text-slate-500 dark:text-slate-400 me-2 font-semibold">
               {tr('الفترة الزمنية:', 'Date Range:', 'مدت:')}
             </span>
@@ -300,8 +300,8 @@ export const FinancialReports: React.FC = () => {
                 onClick={() => setDateFilterType(preset.id as any)}
                 className={`px-3 py-1.5 rounded-xl transition-colors ${
                   dateFilterType === preset.id
-                    ? 'bg-[#1764FF] text-white'
-                    : 'bg-[#F5F8FF] dark:bg-[#0E203A] text-[#0B1B32] dark:text-slate-300 hover:bg-[#EAF1FF] dark:hover:bg-[#173056]'
+                    ? 'bg-[#0E7C5B] text-white'
+                    : 'bg-[#F3F7F1] dark:bg-[#0F261E] text-[#0B1F18] dark:text-slate-300 hover:bg-[#E7F2E9] dark:hover:bg-[#1D3A2C]'
                 }`}
               >
                 {preset.label}
@@ -416,9 +416,9 @@ export const FinancialReports: React.FC = () => {
           return (
             <SurfaceCard key={closing.id}>
               <div className="space-y-2.5 text-xs">
-                <div className="flex items-center justify-between border-b border-[#E6EEFC] dark:border-[#1F3B66] pb-2">
+                <div className="flex items-center justify-between border-b border-[#E4EFE6] dark:border-[#234534] pb-2">
                   <div>
-                    <h4 className="font-bold text-[#0B1B32] dark:text-white text-sm">{closing.branchName}</h4>
+                    <h4 className="font-bold text-[#0B1F18] dark:text-white text-sm">{closing.branchName}</h4>
                     <span className="text-[11px] text-slate-500">
                       {closing.date} • {periodLabel(closing.period)} • {closing.employeeName}
                     </span>
@@ -427,31 +427,31 @@ export const FinancialReports: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="p-2 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66]">
+                  <div className="p-2 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534]">
                     <span className="text-[10px] text-slate-500 block font-medium">
                       {tr('إجمالي المبيعات', 'Total Sales', 'کل فروخت')}
                     </span>
-                    <span className="font-mono-num font-bold text-[#0B1B32] dark:text-white">
+                    <span className="font-mono-num font-bold text-[#0B1F18] dark:text-white">
                       {closing.totalSales.toFixed(2)}
                     </span>
                   </div>
                   <div className="p-2 rounded-xl bg-[#08C99B]/10 border border-[#08C99B]/25">
-                    <span className="text-[10px] text-[#048264] dark:text-[#08C99B] block font-medium">
+                    <span className="text-[10px] text-[#0A6649] dark:text-[#08C99B] block font-medium">
                       {tr('صافي الفترة', 'Net Period', 'خالص مدت')}
                     </span>
-                    <span className="font-mono-num font-bold text-[#048264] dark:text-[#08C99B]">
+                    <span className="font-mono-num font-bold text-[#0A6649] dark:text-[#08C99B]">
                       {closing.netPeriod.toFixed(2)}
                     </span>
                   </div>
-                  <div className="p-1.5 px-2 rounded-lg bg-[#F5F8FF] dark:bg-[#0E203A] text-[11px] flex justify-between">
+                  <div className="p-1.5 px-2 rounded-lg bg-[#F3F7F1] dark:bg-[#0F261E] text-[11px] flex justify-between">
                     <span className="text-slate-500">{tr('النقد:', 'Cash:', 'نقد:')}</span>
-                    <span className="font-mono-num font-bold text-[#1764FF] dark:text-[#6CA2FF]">
+                    <span className="font-mono-num font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">
                       {closing.cashSales.toFixed(2)}
                     </span>
                   </div>
-                  <div className="p-1.5 px-2 rounded-lg bg-[#F5F8FF] dark:bg-[#0E203A] text-[11px] flex justify-between">
+                  <div className="p-1.5 px-2 rounded-lg bg-[#F3F7F1] dark:bg-[#0F261E] text-[11px] flex justify-between">
                     <span className="text-slate-500">{tr('الشبكة:', 'Card:', 'کارڈ:')}</span>
-                    <span className="font-mono-num font-bold text-[#048264] dark:text-[#08C99B]">
+                    <span className="font-mono-num font-bold text-[#0A6649] dark:text-[#08C99B]">
                       {closing.cardSales.toFixed(2)}
                     </span>
                   </div>
@@ -463,8 +463,8 @@ export const FinancialReports: React.FC = () => {
 
         {/* Mobile Grand Total Card */}
         {filtered.length > 0 && (
-          <div className="p-4 rounded-2xl bg-[#0B1B32] text-white border border-[#1F3B66] shadow-sm space-y-2">
-            <span className="text-xs font-extrabold text-[#6CA2FF] block">
+          <div className="p-4 rounded-2xl bg-[#0B1F18] text-white border border-[#234534] shadow-sm space-y-2">
+            <span className="text-xs font-extrabold text-[#6FD3AE] block">
               {tr(
                 `إجمالي الفترة المعروضة (${filtered.length} وردية)`,
                 `Displayed Period Total (${filtered.length} shifts)`,
@@ -488,7 +488,7 @@ export const FinancialReports: React.FC = () => {
                 <span className="text-[10px] font-sans text-slate-300 block">
                   {tr('مجموع النقد', 'Total Cash', 'کل نقد')}
                 </span>
-                <span className="text-xs text-[#6CA2FF]">{totalCash.toFixed(2)}</span>
+                <span className="text-xs text-[#6FD3AE]">{totalCash.toFixed(2)}</span>
               </div>
               <div>
                 <span className="text-[10px] font-sans text-slate-300 block">
@@ -525,7 +525,7 @@ export const FinancialReports: React.FC = () => {
                 const st = getStatus(closing.status);
                 return (
                   <tr key={closing.id} className={TABLE_ROW}>
-                    <td className="p-3.5 font-mono-num font-bold text-[#0B1B32] dark:text-white">
+                    <td className="p-3.5 font-mono-num font-bold text-[#0B1F18] dark:text-white">
                       {closing.date}
                     </td>
                     <td className="p-3.5 text-slate-700 dark:text-slate-300 font-medium">
@@ -535,26 +535,26 @@ export const FinancialReports: React.FC = () => {
                       {closing.employeeName}
                     </td>
                     <td className="p-3.5">
-                      <span className="px-2 py-0.5 rounded-md text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-slate-700 dark:text-slate-300">
+                      <span className="px-2 py-0.5 rounded-md text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-slate-700 dark:text-slate-300">
                         {periodLabel(closing.period)}
                       </span>
                     </td>
-                    <td className="p-3.5 font-mono-num text-[#1764FF] dark:text-[#6CA2FF] font-bold">
+                    <td className="p-3.5 font-mono-num text-[#0E7C5B] dark:text-[#6FD3AE] font-bold">
                       {closing.cashSales.toFixed(2)}
                     </td>
-                    <td className="p-3.5 font-mono-num text-[#048264] dark:text-[#08C99B] font-bold">
+                    <td className="p-3.5 font-mono-num text-[#0A6649] dark:text-[#08C99B] font-bold">
                       {closing.cardSales.toFixed(2)}
                     </td>
-                    <td className="p-3.5 font-mono-num font-extrabold text-[#0B1B32] dark:text-white">
+                    <td className="p-3.5 font-mono-num font-extrabold text-[#0B1F18] dark:text-white">
                       {closing.totalSales.toFixed(2)}
                     </td>
                     <td className="p-3.5 font-mono-num text-rose-600 dark:text-rose-400">
                       {closing.expenses.toFixed(2)}
                     </td>
-                    <td className="p-3.5 font-mono-num text-[#1764FF] dark:text-[#6CA2FF] font-bold">
+                    <td className="p-3.5 font-mono-num text-[#0E7C5B] dark:text-[#6FD3AE] font-bold">
                       {closing.remainingInBox.toFixed(2)}
                     </td>
-                    <td className="p-3.5 font-mono-num text-[#048264] dark:text-[#08C99B] font-bold">
+                    <td className="p-3.5 font-mono-num text-[#0A6649] dark:text-[#08C99B] font-bold">
                       {closing.netPeriod.toFixed(2)}
                     </td>
                     <td className="p-3.5">
@@ -566,31 +566,31 @@ export const FinancialReports: React.FC = () => {
             </tbody>
 
             {/* MANDATORY BOTTOM SUMMARY TOTALS BAR */}
-            <tfoot className="bg-[#EAF1FF] dark:bg-[#0E203A] border-t-2 border-[#DCE6FA] dark:border-[#1F3B66] font-mono-num text-xs sm:text-sm font-bold">
+            <tfoot className="bg-[#E7F2E9] dark:bg-[#0F261E] border-t-2 border-[#D9E8DD] dark:border-[#234534] font-mono-num text-xs sm:text-sm font-bold">
               <tr>
-                <td colSpan={4} className="p-4 text-[#0B1B32] dark:text-white font-sans font-extrabold">
+                <td colSpan={4} className="p-4 text-[#0B1F18] dark:text-white font-sans font-extrabold">
                   {tr(
                     `المجموع الكلي (${filtered.length} وردية معروضة):`,
                     `Grand Total (${filtered.length} shifts shown):`,
                     `کل میزان (${filtered.length} شفٹس):`
                   )}
                 </td>
-                <td className="p-4 text-[#1764FF] dark:text-[#6CA2FF] font-extrabold">
+                <td className="p-4 text-[#0E7C5B] dark:text-[#6FD3AE] font-extrabold">
                   {totalCash.toFixed(2)}
                 </td>
-                <td className="p-4 text-[#048264] dark:text-[#08C99B] font-extrabold">
+                <td className="p-4 text-[#0A6649] dark:text-[#08C99B] font-extrabold">
                   {totalCard.toFixed(2)}
                 </td>
-                <td className="p-4 text-[#0B1B32] dark:text-white font-extrabold text-sm">
+                <td className="p-4 text-[#0B1F18] dark:text-white font-extrabold text-sm">
                   {totalSales.toFixed(2)}
                 </td>
                 <td className="p-4 text-rose-600 dark:text-rose-400 font-extrabold">
                   {totalExpenses.toFixed(2)}
                 </td>
-                <td className="p-4 text-[#1764FF] dark:text-[#6CA2FF] font-extrabold">
+                <td className="p-4 text-[#0E7C5B] dark:text-[#6FD3AE] font-extrabold">
                   {totalRemainingInBox.toFixed(2)}
                 </td>
-                <td className="p-4 text-[#048264] dark:text-[#08C99B] font-extrabold text-sm">
+                <td className="p-4 text-[#0A6649] dark:text-[#08C99B] font-extrabold text-sm">
                   {totalNetPeriod.toFixed(2)}
                 </td>
                 <td className="p-4 font-sans text-xs text-slate-500 dark:text-slate-400">
@@ -614,34 +614,34 @@ export const FinancialReports: React.FC = () => {
 
       {/* Summary Stat Cards Below Table */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 no-print">
-        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] text-center shadow-xs">
+        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center shadow-xs">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">
             {tr('مجموع النقد', 'Total Cash', 'کل نقد')}
           </span>
-          <span className="font-mono-num font-extrabold text-[#1764FF] dark:text-[#6CA2FF] text-sm">
+          <span className="font-mono-num font-extrabold text-[#0E7C5B] dark:text-[#6FD3AE] text-sm">
             {formatCurrency(totalCash, currency, language)}
           </span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] text-center shadow-xs">
+        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center shadow-xs">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">
             {tr('مجموع الشبكة', 'Total Card', 'کل کارڈ')}
           </span>
-          <span className="font-mono-num font-extrabold text-[#048264] dark:text-[#08C99B] text-sm">
+          <span className="font-mono-num font-extrabold text-[#0A6649] dark:text-[#08C99B] text-sm">
             {formatCurrency(totalCard, currency, language)}
           </span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-[#1764FF]/8 dark:bg-[#1764FF]/15 border border-[#1764FF]/25 text-center shadow-xs">
-          <span className="text-[11px] text-[#1764FF] dark:text-[#6CA2FF] font-bold block mb-1">
+        <div className="p-3.5 rounded-2xl bg-[#0E7C5B]/8 dark:bg-[#0E7C5B]/15 border border-[#0E7C5B]/25 text-center shadow-xs">
+          <span className="text-[11px] text-[#0E7C5B] dark:text-[#6FD3AE] font-bold block mb-1">
             {tr('مجموع المبيعات', 'Total Sales', 'کل فروخت')}
           </span>
-          <span className="font-mono-num font-extrabold text-[#0B1B32] dark:text-white text-base">
+          <span className="font-mono-num font-extrabold text-[#0B1F18] dark:text-white text-base">
             {formatCurrency(totalSales, currency, language)}
           </span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] text-center shadow-xs">
+        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center shadow-xs">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">
             {tr('مجموع المشتريات', 'Total Expenses', 'کل اخراجات')}
           </span>
@@ -650,20 +650,20 @@ export const FinancialReports: React.FC = () => {
           </span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-[#1764FF]/8 dark:bg-[#1764FF]/15 border border-[#1764FF]/25 text-center shadow-xs">
-          <span className="text-[11px] text-[#1764FF] dark:text-[#6CA2FF] font-bold block mb-1">
+        <div className="p-3.5 rounded-2xl bg-[#0E7C5B]/8 dark:bg-[#0E7C5B]/15 border border-[#0E7C5B]/25 text-center shadow-xs">
+          <span className="text-[11px] text-[#0E7C5B] dark:text-[#6FD3AE] font-bold block mb-1">
             {tr('باقي الصناديق', 'Cash in Drawers', 'باقی کیش باکس')}
           </span>
-          <span className="font-mono-num font-extrabold text-[#1764FF] dark:text-[#6CA2FF] text-sm">
+          <span className="font-mono-num font-extrabold text-[#0E7C5B] dark:text-[#6FD3AE] text-sm">
             {formatCurrency(totalRemainingInBox, currency, language)}
           </span>
         </div>
 
         <div className="p-3.5 rounded-2xl bg-[#08C99B]/10 dark:bg-[#08C99B]/15 border border-[#08C99B]/30 text-center shadow-xs">
-          <span className="text-[11px] text-[#048264] dark:text-[#08C99B] font-bold block mb-1">
+          <span className="text-[11px] text-[#0A6649] dark:text-[#08C99B] font-bold block mb-1">
             {tr('صافي الفترات', 'Total Net', 'کل خالص')}
           </span>
-          <span className="font-mono-num font-extrabold text-[#048264] dark:text-[#08C99B] text-base">
+          <span className="font-mono-num font-extrabold text-[#0A6649] dark:text-[#08C99B] text-base">
             {formatCurrency(totalNetPeriod, currency, language)}
           </span>
         </div>

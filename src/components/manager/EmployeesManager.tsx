@@ -511,7 +511,7 @@ export const EmployeesManager: React.FC = () => {
   const renderRoleBadge = (role: UserRole) => {
     if (role === 'manager') {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#1764FF]/12 text-[#1764FF] dark:text-[#6CA2FF] border border-[#1764FF]/30">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#0E7C5B]/12 text-[#0E7C5B] dark:text-[#6FD3AE] border border-[#0E7C5B]/30">
           {getUserRoleLabel(role, language)}
         </span>
       );
@@ -525,7 +525,7 @@ export const EmployeesManager: React.FC = () => {
     }
     if (role === 'branch_manager') {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#08C99B]/12 text-[#048264] dark:text-[#08C99B] border border-[#08C99B]/30">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#08C99B]/12 text-[#0A6649] dark:text-[#08C99B] border border-[#08C99B]/30">
           {getUserRoleLabel(role, language)}
         </span>
       );
@@ -540,7 +540,7 @@ export const EmployeesManager: React.FC = () => {
   const renderStatusBadge = (emp: UserProfile) => {
     if (emp.isArchived) {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-200 dark:bg-[#0E203A] text-slate-600 dark:text-slate-300 border border-[#DCE6FA] dark:border-[#1F3B66]">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-200 dark:bg-[#0F261E] text-slate-600 dark:text-slate-300 border border-[#D9E8DD] dark:border-[#234534]">
           <Archive className="w-3 h-3" />
           <span>{t('empStatusArchived')}</span>
         </span>
@@ -555,7 +555,7 @@ export const EmployeesManager: React.FC = () => {
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#08C99B]/12 text-[#048264] dark:text-[#08C99B] border border-[#08C99B]/30">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#08C99B]/12 text-[#0A6649] dark:text-[#08C99B] border border-[#08C99B]/30">
         <UserCheck className="w-3 h-3" />
         <span>{t('empStatusActive')}</span>
       </span>
@@ -575,8 +575,8 @@ export const EmployeesManager: React.FC = () => {
       {/* Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="text-lg font-bold text-[#0B1B32] dark:text-white flex items-center gap-2">
-            <Users className="w-5 h-5 text-[#1764FF] dark:text-[#6CA2FF]" />
+          <h3 className="text-lg font-bold text-[#0B1F18] dark:text-white flex items-center gap-2">
+            <Users className="w-5 h-5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
             <span>
               {t('empManageTitle')} ({staffList.length})
             </span>
@@ -592,7 +592,7 @@ export const EmployeesManager: React.FC = () => {
             resetCreateForm();
             setCreateOpen(true);
           }}
-          className="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-[#1764FF] hover:bg-[#1052D8] transition-all flex items-center gap-2 shadow-sm shrink-0"
+          className="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-[#0E7C5B] hover:bg-[#0A6649] transition-all flex items-center gap-2 shadow-sm shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>{t('empAddButton')}</span>
@@ -604,7 +604,7 @@ export const EmployeesManager: React.FC = () => {
         <div
           className={`p-3.5 rounded-xl border text-xs flex items-center justify-between gap-3 ${
             actionFeedback.type === 'success'
-              ? 'bg-[#08C99B]/10 border-[#08C99B]/30 text-[#048264] dark:text-[#08C99B]'
+              ? 'bg-[#08C99B]/10 border-[#08C99B]/30 text-[#0A6649] dark:text-[#08C99B]'
               : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
           }`}
         >
@@ -628,31 +628,31 @@ export const EmployeesManager: React.FC = () => {
 
       {/* KPI Summary Strip */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-4 shadow-sm">
+        <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-4 shadow-sm">
           <div className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold mb-1">
             {tr('إجمالي أعضاء الطاقم', 'Total Staff Members', 'کل عملے کے ارکان')}
           </div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-[#0B1B32] dark:text-white">
+          <div className="text-2xl font-bold font-mono tabular-nums text-[#0B1F18] dark:text-white">
             {stats.totalStaff}
           </div>
         </div>
-        <div className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-4 shadow-sm">
+        <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-4 shadow-sm">
           <div className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold mb-1">
             {tr('الحسابات النشطة', 'Active Accounts', 'فعال اکاؤنٹس')}
           </div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-[#048264] dark:text-[#08C99B]">
+          <div className="text-2xl font-bold font-mono tabular-nums text-[#0A6649] dark:text-[#08C99B]">
             {stats.activeCount}
           </div>
         </div>
-        <div className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-4 shadow-sm">
+        <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-4 shadow-sm">
           <div className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold mb-1">
             {tr('المسؤولون ومسؤولو الفروع', 'Supervisors & Branch Managers', 'سپروائزرز اور برانچ مینیجرز')}
           </div>
-          <div className="text-2xl font-bold font-mono tabular-nums text-[#1764FF] dark:text-[#6CA2FF]">
+          <div className="text-2xl font-bold font-mono tabular-nums text-[#0E7C5B] dark:text-[#6FD3AE]">
             {stats.supervisorsCount + stats.branchManagersCount}
           </div>
         </div>
-        <div className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-4 shadow-sm">
+        <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-4 shadow-sm">
           <div className="text-[11px] text-slate-500 dark:text-slate-400 font-semibold mb-1">
             {tr('معطل / مؤرشف', 'Disabled / Archived', 'معطل / آرکائیو شدہ')}
           </div>
@@ -663,7 +663,7 @@ export const EmployeesManager: React.FC = () => {
       </section>
 
       {/* Search & Filters */}
-      <section className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-4 space-y-3 shadow-sm">
+      <section className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-4 space-y-3 shadow-sm">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -672,14 +672,14 @@ export const EmployeesManager: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('empSearchPlaceholder')}
-              className="w-full ps-9 pe-3 py-2 rounded-xl text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:border-[#1764FF] outline-none"
+              className="w-full ps-9 pe-3 py-2 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:border-[#0E7C5B] outline-none"
             />
           </div>
 
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value as 'all' | UserRole)}
-            className="w-full px-3 py-2 rounded-xl text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:border-[#1764FF] outline-none"
+            className="w-full px-3 py-2 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:border-[#0E7C5B] outline-none"
           >
             <option value="all">{t('empAllRoles')}</option>
             <option value="supervisor">{getUserRoleLabel('supervisor', language)}</option>
@@ -690,7 +690,7 @@ export const EmployeesManager: React.FC = () => {
           <select
             value={branchFilter}
             onChange={(e) => setBranchFilter(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:border-[#1764FF] outline-none"
+            className="w-full px-3 py-2 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:border-[#0E7C5B] outline-none"
           >
             <option value="all">{t('empAllBranches')}</option>
             <option value="__org_wide__">{t('empOrgWideScope')}</option>
@@ -705,7 +705,7 @@ export const EmployeesManager: React.FC = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusFilterValue)}
-              className="w-full px-3 py-2 rounded-xl text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:border-[#1764FF] outline-none"
+              className="w-full px-3 py-2 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:border-[#0E7C5B] outline-none"
             >
               <option value="all">{t('empAllStatuses')}</option>
               <option value="active">{t('empStatusActive')}</option>
@@ -722,7 +722,7 @@ export const EmployeesManager: React.FC = () => {
                   setBranchFilter('all');
                   setStatusFilter('all');
                 }}
-                className="px-3 py-2 rounded-xl text-xs font-semibold text-[#1764FF] dark:text-[#6CA2FF] hover:bg-[#1764FF]/10 border border-[#1764FF]/30 whitespace-nowrap shrink-0"
+                className="px-3 py-2 rounded-xl text-xs font-semibold text-[#0E7C5B] dark:text-[#6FD3AE] hover:bg-[#0E7C5B]/10 border border-[#0E7C5B]/30 whitespace-nowrap shrink-0"
               >
                 {t('empResetFilters')}
               </button>
@@ -734,9 +734,9 @@ export const EmployeesManager: React.FC = () => {
       {/* Mobile Cards View (< 768px) */}
       <div className="block md:hidden space-y-3">
         {/* Pinned Organization Manager Card */}
-        <div className="p-4 rounded-2xl bg-[#1764FF]/8 border border-[#1764FF]/30 space-y-2">
+        <div className="p-4 rounded-2xl bg-[#0E7C5B]/8 border border-[#0E7C5B]/30 space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <div className="font-bold text-sm text-[#0B1B32] dark:text-white">
+            <div className="font-bold text-sm text-[#0B1F18] dark:text-white">
               {userProfile?.displayName} ({tr('أنت', 'You', 'آپ')})
             </div>
             {renderRoleBadge('manager')}
@@ -746,18 +746,18 @@ export const EmployeesManager: React.FC = () => {
           </div>
           <div className="text-xs text-slate-600 dark:text-slate-300 flex items-center justify-between pt-1">
             <span>{t('empOrgWideScope')}</span>
-            <span className="text-[#048264] dark:text-[#08C99B] font-semibold">{t('empStatusActive')}</span>
+            <span className="text-[#0A6649] dark:text-[#08C99B] font-semibold">{t('empStatusActive')}</span>
           </div>
         </div>
 
         {filteredStaff.map((emp) => (
           <div
             key={emp.uid}
-            className="p-4 rounded-2xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] shadow-sm space-y-3"
+            className="p-4 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] shadow-sm space-y-3"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className="font-bold text-sm text-[#0B1B32] dark:text-white truncate">
+                <div className="font-bold text-sm text-[#0B1F18] dark:text-white truncate">
                   {emp.displayName}
                 </div>
                 <div
@@ -773,18 +773,18 @@ export const EmployeesManager: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               {renderRoleBadge(emp.role)}
               <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1">
-                <GitBranch className="w-3.5 h-3.5 text-[#1764FF] dark:text-[#6CA2FF]" />
+                <GitBranch className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                 <span>{getBranchName(emp)}</span>
               </span>
             </div>
 
-            <div className="flex items-center gap-2 pt-2 border-t border-[#E6EEFC] dark:border-[#1F3B66]">
+            <div className="flex items-center gap-2 pt-2 border-t border-[#E4EFE6] dark:border-[#234534]">
               <button
                 type="button"
                 onClick={() => setSelectedUid(emp.uid)}
-                className="flex-1 py-2 rounded-xl text-xs font-bold bg-[#F5F8FF] dark:bg-[#0E203A] hover:bg-[#1764FF]/10 border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white flex items-center justify-center gap-1.5"
+                className="flex-1 py-2 rounded-xl text-xs font-bold bg-[#F3F7F1] dark:bg-[#0F261E] hover:bg-[#0E7C5B]/10 border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white flex items-center justify-center gap-1.5"
               >
-                <Edit3 className="w-3.5 h-3.5 text-[#1764FF] dark:text-[#6CA2FF]" />
+                <Edit3 className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                 <span>{t('empDetailsAction')}</span>
               </button>
               {emp.isActive ? (
@@ -801,7 +801,7 @@ export const EmployeesManager: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => toggleEmployeeStatus(emp.uid, true)}
-                  className="px-3 py-2 rounded-xl text-xs font-semibold text-[#048264] dark:text-[#08C99B] border border-[#08C99B]/35 hover:bg-[#08C99B]/10"
+                  className="px-3 py-2 rounded-xl text-xs font-semibold text-[#0A6649] dark:text-[#08C99B] border border-[#08C99B]/35 hover:bg-[#08C99B]/10"
                 >
                   {tr('تنشيط', 'Activate', 'فعال کریں')}
                 </button>
@@ -812,9 +812,9 @@ export const EmployeesManager: React.FC = () => {
       </div>
 
       {/* Desktop Table View (>= 768px) */}
-      <div className="hidden md:block bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] shadow-sm overflow-x-auto">
+      <div className="hidden md:block bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] shadow-sm overflow-x-auto">
         <table className="w-full text-start text-xs sm:text-sm">
-          <thead className="bg-[#F5F8FF] dark:bg-[#0E203A] text-slate-600 dark:text-slate-300 text-[11px] font-bold uppercase tracking-wider border-b border-[#DCE6FA] dark:border-[#1F3B66]">
+          <thead className="bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-600 dark:text-slate-300 text-[11px] font-bold uppercase tracking-wider border-b border-[#D9E8DD] dark:border-[#234534]">
             <tr>
               <th className="p-4 text-start">{tr('الاسم والهاتف', 'Name & Phone', 'نام اور فون')}</th>
               <th className="p-4 text-start">{tr('البريد الإلكتروني', 'Email', 'ای میل')}</th>
@@ -824,11 +824,11 @@ export const EmployeesManager: React.FC = () => {
               <th className="p-4 text-start">{tr('الإجراءات', 'Actions', 'اقدامات')}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E6EEFC] dark:divide-[#1F3B66]">
+          <tbody className="divide-y divide-[#E4EFE6] dark:divide-[#234534]">
             {/* Pinned Organization Manager Row */}
-            <tr className="bg-[#1764FF]/5 dark:bg-[#1764FF]/10">
-              <td className="p-4 font-bold text-[#0B1B32] dark:text-white flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-[#1764FF]/15 text-[#1764FF] dark:text-[#6CA2FF] flex items-center justify-center font-bold text-xs shrink-0">
+            <tr className="bg-[#0E7C5B]/5 dark:bg-[#0E7C5B]/10">
+              <td className="p-4 font-bold text-[#0B1F18] dark:text-white flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-[#0E7C5B]/15 text-[#0E7C5B] dark:text-[#6FD3AE] flex items-center justify-center font-bold text-xs shrink-0">
                   ★
                 </div>
                 <span>
@@ -843,7 +843,7 @@ export const EmployeesManager: React.FC = () => {
                 {t('empOrgWideScope')}
               </td>
               <td className="p-4">
-                <span className="text-xs font-semibold text-[#048264] dark:text-[#08C99B]">
+                <span className="text-xs font-semibold text-[#0A6649] dark:text-[#08C99B]">
                   {tr('نشط دائماً', 'Always Active', 'ہمیشہ فعال')}
                 </span>
               </td>
@@ -857,10 +857,10 @@ export const EmployeesManager: React.FC = () => {
               return (
                 <tr
                   key={emp.uid}
-                  className="hover:bg-[#F5F8FF]/70 dark:hover:bg-[#173056]/40 transition-colors"
+                  className="hover:bg-[#F3F7F1]/70 dark:hover:bg-[#1D3A2C]/40 transition-colors"
                 >
                   <td className="p-4">
-                    <div className="font-bold text-[#0B1B32] dark:text-white">
+                    <div className="font-bold text-[#0B1F18] dark:text-white">
                       {emp.displayName}
                     </div>
                     {emp.phone && (
@@ -876,7 +876,7 @@ export const EmployeesManager: React.FC = () => {
                     <div className="flex flex-col items-start gap-1">
                       {renderRoleBadge(emp.role)}
                       {emp.role === 'branch_manager' && emp.permissions?.canCreateSuppliers === true && (
-                        <span className="text-[10px] font-semibold text-[#1764FF] dark:text-[#6CA2FF] flex items-center gap-1">
+                        <span className="text-[10px] font-semibold text-[#0E7C5B] dark:text-[#6FD3AE] flex items-center gap-1">
                           <Truck className="w-3 h-3" />
                           <span>
                             {tr('إضافة موردين', 'Can add suppliers', 'سپلائر شامل کرنے کی اجازت')}
@@ -908,7 +908,7 @@ export const EmployeesManager: React.FC = () => {
                             );
                           }
                         }}
-                        className="px-2.5 py-1.5 rounded-lg text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-slate-700 dark:text-slate-200 disabled:opacity-50"
+                        className="px-2.5 py-1.5 rounded-lg text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-slate-700 dark:text-slate-200 disabled:opacity-50"
                       >
                         {activeBranches.map((b) => (
                           <option key={b.id} value={b.id}>
@@ -924,9 +924,9 @@ export const EmployeesManager: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setSelectedUid(emp.uid)}
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#F5F8FF] dark:bg-[#0E203A] hover:bg-[#1764FF]/10 border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white transition-colors inline-flex items-center gap-1"
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#F3F7F1] dark:bg-[#0F261E] hover:bg-[#0E7C5B]/10 border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white transition-colors inline-flex items-center gap-1"
                       >
-                        <Edit3 className="w-3.5 h-3.5 text-[#1764FF] dark:text-[#6CA2FF]" />
+                        <Edit3 className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                         <span>{t('empDetailsAction')}</span>
                       </button>
 
@@ -953,7 +953,7 @@ export const EmployeesManager: React.FC = () => {
                               })
                             )
                           }
-                          className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#048264] dark:text-[#08C99B] hover:bg-[#08C99B]/10 border border-[#08C99B]/30 transition-colors"
+                          className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[#0A6649] dark:text-[#08C99B] hover:bg-[#08C99B]/10 border border-[#08C99B]/30 transition-colors"
                         >
                           {tr('إعادة التنشيط', 'Reactivate', 'دوبارہ فعال کریں')}
                         </button>
@@ -985,17 +985,17 @@ export const EmployeesManager: React.FC = () => {
 
       {/* Add Staff Modal */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1B32]/75 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto p-6 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#E6EEFC] dark:border-[#1F3B66]">
-              <h4 className="text-base font-bold text-[#0B1B32] dark:text-white flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1F18]/75 backdrop-blur-sm">
+          <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] shadow-2xl w-full max-w-xl max-h-[92vh] overflow-y-auto p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E4EFE6] dark:border-[#234534]">
+              <h4 className="text-base font-bold text-[#0B1F18] dark:text-white flex items-center gap-2">
+                <Users className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                 <span>{tr('إضافة عضو جديد للطاقم', 'Add New Staff Member', 'عملے کا نیا رکن شامل کریں')}</span>
               </h4>
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="text-slate-400 hover:text-[#0B1B32] dark:hover:text-white"
+                className="text-slate-400 hover:text-[#0B1F18] dark:hover:text-white"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1009,7 +1009,7 @@ export const EmployeesManager: React.FC = () => {
             )}
 
             {createSuccess && (
-              <div className="p-3 rounded-xl bg-[#08C99B]/10 border border-[#08C99B]/30 text-[#048264] dark:text-[#08C99B] text-xs flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-[#08C99B]/10 border border-[#08C99B]/30 text-[#0A6649] dark:text-[#08C99B] text-xs flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>{createSuccess}</span>
               </div>
@@ -1027,7 +1027,7 @@ export const EmployeesManager: React.FC = () => {
                     value={createName}
                     onChange={(e) => setCreateName(e.target.value)}
                     placeholder={tr('مثال: خالد المحاسب', 'e.g., Khalid Al-Harbi', 'مثال: خالد اکاؤنٹنٹ')}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-sm text-[#0B1B32] dark:text-white focus:border-[#1764FF] outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-sm text-[#0B1F18] dark:text-white focus:border-[#0E7C5B] outline-none"
                   />
                 </div>
 
@@ -1040,7 +1040,7 @@ export const EmployeesManager: React.FC = () => {
                     value={createPhone}
                     onChange={(e) => setCreatePhone(e.target.value)}
                     placeholder="05xxxxxxxx"
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-sm text-[#0B1B32] dark:text-white focus:border-[#1764FF] outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-sm text-[#0B1F18] dark:text-white focus:border-[#0E7C5B] outline-none"
                   />
                 </div>
               </div>
@@ -1062,7 +1062,7 @@ export const EmployeesManager: React.FC = () => {
                       value={createEmail}
                       onChange={(e) => setCreateEmail(e.target.value)}
                       placeholder="staff@company.com"
-                      className="w-full ps-3.5 pe-10 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-sm text-[#0B1B32] dark:text-white focus:border-[#1764FF] outline-none"
+                      className="w-full ps-3.5 pe-10 py-2.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-sm text-[#0B1F18] dark:text-white focus:border-[#0E7C5B] outline-none"
                     />
                     <Mail className="w-4 h-4 text-slate-400 absolute end-3 top-3 pointer-events-none" />
                   </div>
@@ -1086,13 +1086,13 @@ export const EmployeesManager: React.FC = () => {
                         value={createPassword}
                         onChange={(e) => setCreatePassword(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full ps-3.5 pe-10 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-sm text-[#0B1B32] dark:text-white focus:border-[#1764FF] outline-none"
+                        className="w-full ps-3.5 pe-10 py-2.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-sm text-[#0B1F18] dark:text-white focus:border-[#0E7C5B] outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => setShowCreatePassword((prev) => !prev)}
                         aria-label={showCreatePassword ? t('authHidePassword') : t('authShowPassword')}
-                        className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-[#0B1B32] dark:hover:text-white"
+                        className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-[#0B1F18] dark:hover:text-white"
                       >
                         {showCreatePassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -1116,13 +1116,13 @@ export const EmployeesManager: React.FC = () => {
                         value={createConfirmPassword}
                         onChange={(e) => setCreateConfirmPassword(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full ps-3.5 pe-10 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-sm text-[#0B1B32] dark:text-white focus:border-[#1764FF] outline-none"
+                        className="w-full ps-3.5 pe-10 py-2.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-sm text-[#0B1F18] dark:text-white focus:border-[#0E7C5B] outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => setShowCreateConfirmPassword((prev) => !prev)}
                         aria-label={showCreateConfirmPassword ? t('authHidePassword') : t('authShowPassword')}
-                        className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-[#0B1B32] dark:hover:text-white"
+                        className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-[#0B1F18] dark:hover:text-white"
                       >
                         {showCreateConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -1179,8 +1179,8 @@ export const EmployeesManager: React.FC = () => {
                       }}
                       className={`p-3 rounded-xl border text-start transition-all ${
                         createRole === item.role
-                          ? 'bg-[#1764FF]/10 border-[#1764FF] text-[#0B1B32] dark:text-white'
-                          : 'bg-[#F5F8FF] dark:bg-[#0E203A] border-[#DCE6FA] dark:border-[#1F3B66] text-slate-600 dark:text-slate-300 hover:border-[#1764FF]/50'
+                          ? 'bg-[#0E7C5B]/10 border-[#0E7C5B] text-[#0B1F18] dark:text-white'
+                          : 'bg-[#F3F7F1] dark:bg-[#0F261E] border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-300 hover:border-[#0E7C5B]/50'
                       }`}
                     >
                       <div className="text-xs font-bold">{item.title}</div>
@@ -1200,7 +1200,7 @@ export const EmployeesManager: React.FC = () => {
                     required
                     value={createBranchId}
                     onChange={(e) => setCreateBranchId(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-sm text-[#0B1B32] dark:text-white focus:border-[#1764FF] outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-sm text-[#0B1F18] dark:text-white focus:border-[#0E7C5B] outline-none"
                   >
                     {activeBranches.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -1215,10 +1215,10 @@ export const EmployeesManager: React.FC = () => {
               {createRole === 'branch_manager' && (
                 <div
                   data-testid="create-branch-manager-suppliers-permission"
-                  className="p-4 rounded-2xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] space-y-3"
+                  className="p-4 rounded-2xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-3"
                 >
-                  <div className="text-xs font-bold text-[#0B1B32] dark:text-white flex items-center gap-1.5">
-                    <Truck className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />
+                  <div className="text-xs font-bold text-[#0B1F18] dark:text-white flex items-center gap-1.5">
+                    <Truck className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                     <span>
                       {tr(
                         'السماح لمسؤول الفرع بإضافة موردين؟',
@@ -1231,8 +1231,8 @@ export const EmployeesManager: React.FC = () => {
                     <label
                       className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 cursor-pointer transition-colors ${
                         createBranchMgrCanCreateSuppliers === true
-                          ? 'bg-[#1764FF]/10 border-[#1764FF] text-[#0B1B32] dark:text-white'
-                          : 'bg-white dark:bg-[#122543] border-[#DCE6FA] dark:border-[#1F3B66] text-slate-600 dark:text-slate-300'
+                          ? 'bg-[#0E7C5B]/10 border-[#0E7C5B] text-[#0B1F18] dark:text-white'
+                          : 'bg-white dark:bg-[#12291F] border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       <input
@@ -1240,7 +1240,7 @@ export const EmployeesManager: React.FC = () => {
                         name="createBranchMgrCanCreateSuppliers"
                         checked={createBranchMgrCanCreateSuppliers === true}
                         onChange={() => setCreateBranchMgrCanCreateSuppliers(true)}
-                        className="mt-0.5 text-[#1764FF] focus:ring-[#1764FF]"
+                        className="mt-0.5 text-[#0E7C5B] focus:ring-[#0E7C5B]"
                       />
                       <div>
                         <div className="font-bold">
@@ -1263,8 +1263,8 @@ export const EmployeesManager: React.FC = () => {
                     <label
                       className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 cursor-pointer transition-colors ${
                         createBranchMgrCanCreateSuppliers === false
-                          ? 'bg-[#1764FF]/10 border-[#1764FF] text-[#0B1B32] dark:text-white'
-                          : 'bg-white dark:bg-[#122543] border-[#DCE6FA] dark:border-[#1F3B66] text-slate-600 dark:text-slate-300'
+                          ? 'bg-[#0E7C5B]/10 border-[#0E7C5B] text-[#0B1F18] dark:text-white'
+                          : 'bg-white dark:bg-[#12291F] border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-300'
                       }`}
                     >
                       <input
@@ -1272,7 +1272,7 @@ export const EmployeesManager: React.FC = () => {
                         name="createBranchMgrCanCreateSuppliers"
                         checked={createBranchMgrCanCreateSuppliers === false}
                         onChange={() => setCreateBranchMgrCanCreateSuppliers(false)}
-                        className="mt-0.5 text-[#1764FF] focus:ring-[#1764FF]"
+                        className="mt-0.5 text-[#0E7C5B] focus:ring-[#0E7C5B]"
                       />
                       <div>
                         <div className="font-bold">
@@ -1297,10 +1297,10 @@ export const EmployeesManager: React.FC = () => {
 
               {/* Supervisor Optional Permissions (All OFF by default) */}
               {createRole === 'supervisor' && (
-                <div className="p-4 rounded-2xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] space-y-3">
+                <div className="p-4 rounded-2xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[#0B1B32] dark:text-white flex items-center gap-1.5">
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#1764FF] dark:text-[#6CA2FF]" />
+                    <span className="text-xs font-bold text-[#0B1F18] dark:text-white flex items-center gap-1.5">
+                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                       <span>
                         {tr(
                           'صلاحيات المسؤول الاختيارية (معطلة افتراضياً)',
@@ -1319,15 +1319,15 @@ export const EmployeesManager: React.FC = () => {
                           key={permKey}
                           className={`p-2.5 rounded-xl border text-xs flex items-start gap-2.5 cursor-pointer transition-colors ${
                             checked
-                              ? 'bg-[#1764FF]/10 border-[#1764FF]/40 text-[#0B1B32] dark:text-white'
-                              : 'bg-white dark:bg-[#122543] border-[#DCE6FA] dark:border-[#1F3B66] text-slate-600 dark:text-slate-300'
+                              ? 'bg-[#0E7C5B]/10 border-[#0E7C5B]/40 text-[#0B1F18] dark:text-white'
+                              : 'bg-white dark:bg-[#12291F] border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-300'
                           }`}
                         >
                           <input
                             type="checkbox"
                             checked={checked}
                             onChange={() => handleToggleSupPerm(setCreateSupPerms, permKey)}
-                            className="mt-0.5 rounded border-slate-400 text-[#1764FF] focus:ring-[#1764FF]"
+                            className="mt-0.5 rounded border-slate-400 text-[#0E7C5B] focus:ring-[#0E7C5B]"
                           />
                           <div>
                             <div className="font-bold">
@@ -1344,7 +1344,7 @@ export const EmployeesManager: React.FC = () => {
                 </div>
               )}
 
-              <div className="p-3 rounded-xl bg-[#1764FF]/8 border border-[#1764FF]/20 text-[11px] text-[#0B1B32] dark:text-slate-200 space-y-1.5 leading-relaxed">
+              <div className="p-3 rounded-xl bg-[#0E7C5B]/8 border border-[#0E7C5B]/20 text-[11px] text-[#0B1F18] dark:text-slate-200 space-y-1.5 leading-relaxed">
                 <p>
                   {tr(
                     'ملاحظة أمنية: يتم إنشاء الحساب عبر جلسة معزولة دون تسجيل خروجك، ولا تُحفظ كلمة المرور الأولية في قاعدة البيانات أو السجلات.',
@@ -1364,7 +1364,7 @@ export const EmployeesManager: React.FC = () => {
               <button
                 type="submit"
                 disabled={createLoading}
-                className="w-full py-3 rounded-xl font-bold text-xs text-white bg-[#1764FF] hover:bg-[#1052D8] transition-all disabled:opacity-50 shadow-sm"
+                className="w-full py-3 rounded-xl font-bold text-xs text-white bg-[#0E7C5B] hover:bg-[#0A6649] transition-all disabled:opacity-50 shadow-sm"
               >
                 {createLoading
                   ? tr('جاري إنشاء الحساب...', 'Creating account...', 'اکاؤنٹ بنایا جا رہا ہے...')
@@ -1377,10 +1377,10 @@ export const EmployeesManager: React.FC = () => {
 
       {/* Employee Details, Edit & Activity Drawer/Modal */}
       {selectedEmployee && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1B32]/75 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#122543] rounded-3xl border border-[#DCE6FA] dark:border-[#1F3B66] shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0B1F18]/75 backdrop-blur-sm">
+          <div className="bg-white dark:bg-[#12291F] rounded-3xl border border-[#D9E8DD] dark:border-[#234534] shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto">
             {/* Drawer Header */}
-            <div className="p-5 sm:p-6 bg-[#0B1B32] text-white flex items-center justify-between gap-3 border-b border-[#1F3B66] sticky top-0 z-10">
+            <div className="p-5 sm:p-6 bg-[#0B1F18] text-white flex items-center justify-between gap-3 border-b border-[#234534] sticky top-0 z-10">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h4 className="text-base font-bold truncate">{selectedEmployee.displayName}</h4>
@@ -1412,8 +1412,8 @@ export const EmployeesManager: React.FC = () => {
             <div className="p-5 sm:p-6 space-y-6">
               {/* Edit Profile, Role & Permissions Form */}
               <form onSubmit={handleSaveDetails} className="space-y-4">
-                <div className="text-xs font-bold text-[#0B1B32] dark:text-white flex items-center gap-1.5">
-                  <Edit3 className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />
+                <div className="text-xs font-bold text-[#0B1F18] dark:text-white flex items-center gap-1.5">
+                  <Edit3 className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                   <span>
                     {tr(
                       'تعديل البيانات الأساسية والدور والفرع',
@@ -1433,7 +1433,7 @@ export const EmployeesManager: React.FC = () => {
                       required
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
-                      className="w-full px-3 py-2 rounded-xl text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white"
+                      className="w-full px-3 py-2 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white"
                     />
                   </div>
 
@@ -1450,7 +1450,7 @@ export const EmployeesManager: React.FC = () => {
                       disabled
                       value={editEmail}
                       dir="ltr"
-                      className="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#0A182D] border border-[#DCE6FA] dark:border-[#1F3B66] text-slate-500 dark:text-slate-400 font-mono cursor-not-allowed"
+                      className="w-full px-3 py-2 rounded-xl text-xs bg-slate-100 dark:bg-[#0A182D] border border-[#D9E8DD] dark:border-[#234534] text-slate-500 dark:text-slate-400 font-mono cursor-not-allowed"
                     />
                     <p className="mt-1 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
                       {tr(
@@ -1470,7 +1470,7 @@ export const EmployeesManager: React.FC = () => {
                       value={editPhone}
                       onChange={(e) => setEditPhone(e.target.value)}
                       placeholder="05xxxxxxxx"
-                      className="w-full px-3 py-2 rounded-xl text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white"
+                      className="w-full px-3 py-2 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white"
                     />
                   </div>
                 </div>
@@ -1489,7 +1489,7 @@ export const EmployeesManager: React.FC = () => {
                           setEditBranchMgrCanCreateSuppliers(false);
                         }
                       }}
-                      className="w-full px-3 py-2 rounded-xl text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white"
+                      className="w-full px-3 py-2 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white"
                     >
                       <option value="employee">{getUserRoleLabel('employee', language)}</option>
                       <option value="branch_manager">
@@ -1508,7 +1508,7 @@ export const EmployeesManager: React.FC = () => {
                         required
                         value={editBranchId}
                         onChange={(e) => setEditBranchId(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white"
+                        className="w-full px-3 py-2 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white"
                       >
                         {activeBranches.map((b) => (
                           <option key={b.id} value={b.id}>
@@ -1532,9 +1532,9 @@ export const EmployeesManager: React.FC = () => {
                 </div>
 
                 {editRole === 'supervisor' && (
-                  <div className="p-4 rounded-2xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] space-y-3">
-                    <div className="text-xs font-bold text-[#0B1B32] dark:text-white flex items-center gap-1.5">
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#1764FF] dark:text-[#6CA2FF]" />
+                  <div className="p-4 rounded-2xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-3">
+                    <div className="text-xs font-bold text-[#0B1F18] dark:text-white flex items-center gap-1.5">
+                      <SlidersHorizontal className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                       <span>
                         {tr('صلاحيات المسؤول الاختيارية', 'Optional Supervisor Permissions', 'سپروائزر کے اختیاری اختیارات')}
                       </span>
@@ -1548,15 +1548,15 @@ export const EmployeesManager: React.FC = () => {
                             key={permKey}
                             className={`p-2.5 rounded-xl border text-xs flex items-start gap-2.5 cursor-pointer transition-colors ${
                               checked
-                                ? 'bg-[#1764FF]/10 border-[#1764FF]/40 text-[#0B1B32] dark:text-white'
-                                : 'bg-white dark:bg-[#122543] border-[#DCE6FA] dark:border-[#1F3B66] text-slate-600 dark:text-slate-300'
+                                ? 'bg-[#0E7C5B]/10 border-[#0E7C5B]/40 text-[#0B1F18] dark:text-white'
+                                : 'bg-white dark:bg-[#12291F] border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-300'
                             }`}
                           >
                             <input
                               type="checkbox"
                               checked={checked}
                               onChange={() => handleToggleSupPerm(setEditSupPerms, permKey)}
-                              className="mt-0.5 rounded border-slate-400 text-[#1764FF] focus:ring-[#1764FF]"
+                              className="mt-0.5 rounded border-slate-400 text-[#0E7C5B] focus:ring-[#0E7C5B]"
                             />
                             <div>
                               <div className="font-bold">
@@ -1577,10 +1577,10 @@ export const EmployeesManager: React.FC = () => {
                   <div className="space-y-3">
                     <div
                       data-testid="edit-branch-manager-suppliers-permission"
-                      className="p-4 rounded-2xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] space-y-3"
+                      className="p-4 rounded-2xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-3"
                     >
-                      <div className="text-xs font-bold text-[#0B1B32] dark:text-white flex items-center gap-1.5">
-                        <Truck className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />
+                      <div className="text-xs font-bold text-[#0B1F18] dark:text-white flex items-center gap-1.5">
+                        <Truck className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                         <span>
                           {tr(
                             'السماح لمسؤول الفرع بإضافة موردين؟',
@@ -1593,8 +1593,8 @@ export const EmployeesManager: React.FC = () => {
                         <label
                           className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 cursor-pointer transition-colors ${
                             editBranchMgrCanCreateSuppliers === true
-                              ? 'bg-[#1764FF]/10 border-[#1764FF] text-[#0B1B32] dark:text-white'
-                              : 'bg-white dark:bg-[#122543] border-[#DCE6FA] dark:border-[#1F3B66] text-slate-600 dark:text-slate-300'
+                              ? 'bg-[#0E7C5B]/10 border-[#0E7C5B] text-[#0B1F18] dark:text-white'
+                              : 'bg-white dark:bg-[#12291F] border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-300'
                           }`}
                         >
                           <input
@@ -1602,7 +1602,7 @@ export const EmployeesManager: React.FC = () => {
                             name="editBranchMgrCanCreateSuppliers"
                             checked={editBranchMgrCanCreateSuppliers === true}
                             onChange={() => setEditBranchMgrCanCreateSuppliers(true)}
-                            className="mt-0.5 text-[#1764FF] focus:ring-[#1764FF]"
+                            className="mt-0.5 text-[#0E7C5B] focus:ring-[#0E7C5B]"
                           />
                           <div>
                             <div className="font-bold">
@@ -1625,8 +1625,8 @@ export const EmployeesManager: React.FC = () => {
                         <label
                           className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 cursor-pointer transition-colors ${
                             editBranchMgrCanCreateSuppliers === false
-                              ? 'bg-[#1764FF]/10 border-[#1764FF] text-[#0B1B32] dark:text-white'
-                              : 'bg-white dark:bg-[#122543] border-[#DCE6FA] dark:border-[#1F3B66] text-slate-600 dark:text-slate-300'
+                              ? 'bg-[#0E7C5B]/10 border-[#0E7C5B] text-[#0B1F18] dark:text-white'
+                              : 'bg-white dark:bg-[#12291F] border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-300'
                           }`}
                         >
                           <input
@@ -1634,7 +1634,7 @@ export const EmployeesManager: React.FC = () => {
                             name="editBranchMgrCanCreateSuppliers"
                             checked={editBranchMgrCanCreateSuppliers === false}
                             onChange={() => setEditBranchMgrCanCreateSuppliers(false)}
-                            className="mt-0.5 text-[#1764FF] focus:ring-[#1764FF]"
+                            className="mt-0.5 text-[#0E7C5B] focus:ring-[#0E7C5B]"
                           />
                           <div>
                             <div className="font-bold">
@@ -1656,7 +1656,7 @@ export const EmployeesManager: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-[#08C99B]/10 border border-[#08C99B]/25 text-[11px] text-[#048264] dark:text-[#08C99B]">
+                    <div className="p-3 rounded-xl bg-[#08C99B]/10 border border-[#08C99B]/25 text-[11px] text-[#0A6649] dark:text-[#08C99B]">
                       {editBranchMgrCanCreateSuppliers
                         ? tr(
                             'صلاحيات مسؤول الفرع: تسجيل الإقفالات والمشتريات داخل الفرع المعين فقط، واختيار الموردين النشطين أو إضافة مورد جديد (دون تعديل أو إيقاف أو حذف أي مورد، ودون قراءة بيانات الفروع الأخرى).',
@@ -1693,7 +1693,7 @@ export const EmployeesManager: React.FC = () => {
                   <button
                     type="submit"
                     disabled={editSaving || selectedEmployee.isArchived === true}
-                    className="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-[#1764FF] hover:bg-[#1052D8] transition-colors disabled:opacity-50"
+                    className="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-[#0E7C5B] hover:bg-[#0A6649] transition-colors disabled:opacity-50"
                   >
                     {editSaving
                       ? tr('جاري الحفظ...', 'Saving...', 'محفوظ ہو رہا ہے...')
@@ -1703,9 +1703,9 @@ export const EmployeesManager: React.FC = () => {
               </form>
 
               {/* Password Reset & Account Lifecycle Controls */}
-              <div className="p-4 rounded-2xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] space-y-3">
-                <div className="text-xs font-bold text-[#0B1B32] dark:text-white flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />
+              <div className="p-4 rounded-2xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-3">
+                <div className="text-xs font-bold text-[#0B1F18] dark:text-white flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                   <span>
                     {tr(
                       'أمان الحساب وإدارة الإيقاف والأرشفة',
@@ -1720,9 +1720,9 @@ export const EmployeesManager: React.FC = () => {
                     type="button"
                     onClick={handleSendPasswordReset}
                     disabled={resetSending || selectedEmployee.isArchived === true}
-                    className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] hover:border-[#1764FF] text-[#0B1B32] dark:text-white inline-flex items-center gap-1.5 disabled:opacity-50 transition-colors"
+                    className="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] hover:border-[#0E7C5B] text-[#0B1F18] dark:text-white inline-flex items-center gap-1.5 disabled:opacity-50 transition-colors"
                   >
-                    <Send className="w-3.5 h-3.5 text-[#1764FF] dark:text-[#6CA2FF]" />
+                    <Send className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                     <span>
                       {resetSending
                         ? tr('جاري الإرسال...', 'Sending...', 'بھیجا جا رہا ہے...')
@@ -1758,7 +1758,7 @@ export const EmployeesManager: React.FC = () => {
                           })
                         )
                       }
-                      className="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#048264] dark:text-[#08C99B] border border-[#08C99B]/35 hover:bg-[#08C99B]/10 inline-flex items-center gap-1.5"
+                      className="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#0A6649] dark:text-[#08C99B] border border-[#08C99B]/35 hover:bg-[#08C99B]/10 inline-flex items-center gap-1.5"
                     >
                       <UserCheck className="w-3.5 h-3.5" />
                       <span>{tr('إعادة تنشيط الحساب', 'Reactivate Account', 'اکاؤنٹ دوبارہ فعال کریں')}</span>
@@ -1790,8 +1790,8 @@ export const EmployeesManager: React.FC = () => {
 
               {/* Employee Activity History (Audit Logs + Closings) */}
               <div className="space-y-3">
-                <div className="text-xs font-bold text-[#0B1B32] dark:text-white flex items-center gap-1.5">
-                  <History className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />
+                <div className="text-xs font-bold text-[#0B1F18] dark:text-white flex items-center gap-1.5">
+                  <History className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                   <span>
                     {tr(
                       'سجل نشاط الموظف وإقفالاته الأخيرة',
@@ -1802,10 +1802,10 @@ export const EmployeesManager: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-3.5 rounded-2xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] space-y-2.5">
+                  <div className="p-3.5 rounded-2xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-2.5">
                     <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center justify-between">
                       <span>{tr('الورديات والإقفالات', 'Shifts & Closings', 'شفٹس اور کلوزنگ')}</span>
-                      <span className="font-mono tabular-nums text-[#1764FF] dark:text-[#6CA2FF]">
+                      <span className="font-mono tabular-nums text-[#0E7C5B] dark:text-[#6FD3AE]">
                         {employeeActivity.closings.length}
                       </span>
                     </div>
@@ -1822,10 +1822,10 @@ export const EmployeesManager: React.FC = () => {
                         {employeeActivity.closings.map((c) => (
                           <div
                             key={c.id}
-                            className="p-2.5 rounded-xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] text-[11px] flex items-center justify-between gap-2"
+                            className="p-2.5 rounded-xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-[11px] flex items-center justify-between gap-2"
                           >
                             <div className="min-w-0">
-                              <div className="font-bold text-[#0B1B32] dark:text-white truncate">
+                              <div className="font-bold text-[#0B1F18] dark:text-white truncate">
                                 {c.branchName} •{' '}
                                 {c.period === 'morning'
                                   ? tr('صباحية', 'Morning', 'صبح')
@@ -1834,7 +1834,7 @@ export const EmployeesManager: React.FC = () => {
                               <div className="font-mono text-slate-500 dark:text-slate-400">{c.date}</div>
                             </div>
                             <div className="text-end shrink-0">
-                              <div className="font-mono font-bold text-[#048264] dark:text-[#08C99B]">
+                              <div className="font-mono font-bold text-[#0A6649] dark:text-[#08C99B]">
                                 {formatCurrency(
                                   c.totalSales,
                                   currentOrg?.currency || 'SAR',
@@ -1849,7 +1849,7 @@ export const EmployeesManager: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] space-y-2.5">
+                  <div className="p-3.5 rounded-2xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-2.5">
                     <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300 flex items-center justify-between">
                       <span>{tr('سجل الرقابة الإداري', 'Administrative Audit Log', 'انتظامی آڈٹ لاگ')}</span>
                       <span className="font-mono tabular-nums text-sky-600 dark:text-sky-400">
@@ -1869,10 +1869,10 @@ export const EmployeesManager: React.FC = () => {
                         {employeeActivity.logs.map((l) => (
                           <div
                             key={l.id}
-                            className="p-2.5 rounded-xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] text-[11px] space-y-1"
+                            className="p-2.5 rounded-xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-[11px] space-y-1"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-bold text-[#1764FF] dark:text-[#6CA2FF]">{l.action}</span>
+                              <span className="font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">{l.action}</span>
                               <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
                                 {new Date(l.timestamp).toLocaleDateString(dateLocale)}
                               </span>
@@ -1894,14 +1894,14 @@ export const EmployeesManager: React.FC = () => {
 
       {/* Confirmation Modal before Disable or Archive */}
       {confirmAction && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#0B1B32]/80 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] shadow-2xl w-full max-w-md p-6 space-y-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#0B1F18]/80 backdrop-blur-sm">
+          <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] shadow-2xl w-full max-w-md p-6 space-y-4">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h5 className="text-sm font-bold text-[#0B1B32] dark:text-white">
+                <h5 className="text-sm font-bold text-[#0B1F18] dark:text-white">
                   {confirmAction.type === 'archive'
                     ? tr(
                         `تأكيد أرشفة وإيقاف حساب "${confirmAction.employee.displayName}"`,
@@ -1948,7 +1948,7 @@ export const EmployeesManager: React.FC = () => {
                     'e.g., End of employment',
                     'مثال: ملازمت کی مدت مکمل ہونا'
                   )}
-                  className="w-full px-3 py-2 rounded-xl text-xs bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white"
+                  className="w-full px-3 py-2 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white"
                 />
               </div>
             )}
@@ -1958,7 +1958,7 @@ export const EmployeesManager: React.FC = () => {
                 type="button"
                 onClick={() => setConfirmAction(null)}
                 disabled={confirmBusy}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-[#F5F8FF] dark:hover:bg-[#173056]"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]"
               >
                 {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
               </button>

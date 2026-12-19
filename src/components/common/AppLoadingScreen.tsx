@@ -204,8 +204,8 @@ export const AppLoadingScreen: React.FC = () => {
       data-theme-mode={theme}
       className={`fixed inset-0 z-50 h-[100dvh] w-full overflow-hidden flex items-center justify-center select-none transition-colors duration-300 ${
         isDark
-          ? 'bg-[radial-gradient(ellipse_at_50%_40%,#102546_0%,#0B1B32_55%,#061121_100%)] text-white'
-          : 'bg-[radial-gradient(ellipse_at_50%_38%,#FFFFFF_0%,#F5F8FF_58%,#EAF1FF_100%)] text-[#0B1B32]'
+          ? 'bg-[radial-gradient(ellipse_at_50%_40%,#102546_0%,#0B1F18_55%,#061121_100%)] text-white'
+          : 'bg-[radial-gradient(ellipse_at_50%_38%,#FFFFFF_0%,#F3F7F1_58%,#E7F2E9_100%)] text-[#0B1F18]'
       }`}
     >
       {/* Background Light Particles Canvas */}
@@ -220,8 +220,8 @@ export const AppLoadingScreen: React.FC = () => {
         aria-hidden="true"
         className={`pointer-events-none absolute -top-20 -start-16 h-[290px] w-[290px] sm:h-[430px] sm:w-[430px] rounded-full blur-3xl al-loader-halo-a ${
           isDark
-            ? 'bg-[radial-gradient(circle,rgba(23,100,255,0.34)_0%,rgba(23,100,255,0)_70%)]'
-            : 'bg-[radial-gradient(circle,rgba(23,100,255,0.16)_0%,rgba(23,100,255,0)_70%)]'
+            ? 'bg-[radial-gradient(circle,rgba(14,124,91,0.34)_0%,rgba(14,124,91,0)_70%)]'
+            : 'bg-[radial-gradient(circle,rgba(14,124,91,0.16)_0%,rgba(14,124,91,0)_70%)]'
         }`}
       />
       <div
@@ -236,8 +236,8 @@ export const AppLoadingScreen: React.FC = () => {
         aria-hidden="true"
         className={`pointer-events-none absolute h-[240px] w-[240px] sm:h-[320px] sm:w-[320px] rounded-full blur-3xl ${
           isDark
-            ? 'bg-[radial-gradient(circle,rgba(23,100,255,0.18)_0%,rgba(8,201,155,0.08)_48%,transparent_72%)]'
-            : 'bg-[radial-gradient(circle,rgba(23,100,255,0.09)_0%,rgba(8,201,155,0.07)_52%,transparent_74%)]'
+            ? 'bg-[radial-gradient(circle,rgba(14,124,91,0.18)_0%,rgba(8,201,155,0.08)_48%,transparent_72%)]'
+            : 'bg-[radial-gradient(circle,rgba(14,124,91,0.09)_0%,rgba(8,201,155,0.07)_52%,transparent_74%)]'
         }`}
       />
 
@@ -260,9 +260,9 @@ export const AppLoadingScreen: React.FC = () => {
                 y2="28"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop offset="0%" stopColor="#1764FF" stopOpacity="0" />
-                <stop offset="28%" stopColor="#1764FF" stopOpacity={isDark ? '0.45' : '0.35'} />
-                <stop offset="68%" stopColor="#1764FF" stopOpacity="0.95" />
+                <stop offset="0%" stopColor="#0E7C5B" stopOpacity="0" />
+                <stop offset="28%" stopColor="#0E7C5B" stopOpacity={isDark ? '0.45' : '0.35'} />
+                <stop offset="68%" stopColor="#0E7C5B" stopOpacity="0.95" />
                 <stop offset="100%" stopColor="#08C99B" stopOpacity="1" />
               </linearGradient>
 
@@ -275,8 +275,8 @@ export const AppLoadingScreen: React.FC = () => {
                 y2="28"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop offset="0%" stopColor="#1764FF" stopOpacity="0" />
-                <stop offset="55%" stopColor="#1764FF" stopOpacity={isDark ? '0.38' : '0.22'} />
+                <stop offset="0%" stopColor="#0E7C5B" stopOpacity="0" />
+                <stop offset="55%" stopColor="#0E7C5B" stopOpacity={isDark ? '0.38' : '0.22'} />
                 <stop offset="100%" stopColor="#08C99B" stopOpacity={isDark ? '0.68' : '0.45'} />
               </linearGradient>
 
@@ -284,8 +284,8 @@ export const AppLoadingScreen: React.FC = () => {
               <radialGradient id={cometBloomId} cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
                 <stop offset="32%" stopColor="#08C99B" stopOpacity={isDark ? '0.92' : '0.85'} />
-                <stop offset="68%" stopColor="#1764FF" stopOpacity={isDark ? '0.42' : '0.28'} />
-                <stop offset="100%" stopColor="#1764FF" stopOpacity="0" />
+                <stop offset="68%" stopColor="#0E7C5B" stopOpacity={isDark ? '0.42' : '0.28'} />
+                <stop offset="100%" stopColor="#0E7C5B" stopOpacity="0" />
               </radialGradient>
 
               <filter id={cometFilterId} x="-50%" y="-50%" width="200%" height="200%">
@@ -310,14 +310,14 @@ export const AppLoadingScreen: React.FC = () => {
                 cx="130"
                 cy="10"
                 r="2.2"
-                fill={isDark ? '#08C99B' : '#1764FF'}
+                fill={isDark ? '#08C99B' : '#0E7C5B'}
                 fillOpacity={isDark ? '0.75' : '0.55'}
               />
               <circle
                 cx="130"
                 cy="250"
                 r="2"
-                fill={isDark ? '#1764FF' : '#08C99B'}
+                fill={isDark ? '#0E7C5B' : '#08C99B'}
                 fillOpacity={isDark ? '0.75' : '0.55'}
               />
             </g>
@@ -384,8 +384,8 @@ export const AppLoadingScreen: React.FC = () => {
             aria-hidden="true"
             className={`absolute w-[124px] h-[124px] sm:w-[152px] sm:h-[152px] rounded-full backdrop-blur-md al-loader-glass-pulse transition-colors duration-300 ${
               isDark
-                ? 'bg-[radial-gradient(circle_at_35%_30%,rgba(28,58,104,0.68)_0%,rgba(14,32,58,0.56)_65%,rgba(11,27,50,0.72)_100%)] border border-[#6CA2FF]/25 shadow-[0_0_40px_rgba(23,100,255,0.22),inset_0_1px_1px_rgba(255,255,255,0.14)]'
-                : 'bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,0.92)_0%,rgba(245,248,255,0.76)_70%,rgba(232,240,255,0.68)_100%)] border border-[#1764FF]/15 shadow-[0_14px_40px_rgba(11,27,50,0.08),0_0_28px_rgba(23,100,255,0.10),inset_0_1px_2px_rgba(255,255,255,0.95)]'
+                ? 'bg-[radial-gradient(circle_at_35%_30%,rgba(28,58,104,0.68)_0%,rgba(14,32,58,0.56)_65%,rgba(11,27,50,0.72)_100%)] border border-[#6FD3AE]/25 shadow-[0_0_40px_rgba(14,124,91,0.22),inset_0_1px_1px_rgba(255,255,255,0.14)]'
+                : 'bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,0.92)_0%,rgba(245,248,255,0.76)_70%,rgba(232,240,255,0.68)_100%)] border border-[#0E7C5B]/15 shadow-[0_14px_40px_rgba(11,27,50,0.08),0_0_28px_rgba(14,124,91,0.10),inset_0_1px_2px_rgba(255,255,255,0.95)]'
             }`}
           />
 
@@ -399,14 +399,14 @@ export const AppLoadingScreen: React.FC = () => {
         <div className="mt-7 sm:mt-8 flex flex-col items-center gap-2 text-center">
           <div
             className={`inline-flex items-baseline gap-0.5 text-base sm:text-lg font-bold tracking-tight ${
-              isDark ? 'text-white' : 'text-[#0B1B32]'
+              isDark ? 'text-white' : 'text-[#0B1F18]'
             }`}
           >
             <span>{loadingLabel}</span>
             <span
               aria-hidden="true"
               className={`inline-flex items-baseline font-extrabold ${
-                isDark ? 'text-[#08C99B]' : 'text-[#1764FF]'
+                isDark ? 'text-[#08C99B]' : 'text-[#0E7C5B]'
               }`}
             >
               <span className="al-loader-dot">.</span>
@@ -417,7 +417,7 @@ export const AppLoadingScreen: React.FC = () => {
 
           <div
             aria-hidden="true"
-            className={`h-0.5 w-14 rounded-full bg-gradient-to-r from-transparent via-[#1764FF] to-transparent ${
+            className={`h-0.5 w-14 rounded-full bg-gradient-to-r from-transparent via-[#0E7C5B] to-transparent ${
               isDark ? 'opacity-75' : 'opacity-55'
             }`}
           />

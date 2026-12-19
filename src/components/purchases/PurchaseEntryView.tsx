@@ -673,11 +673,11 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
 
   if (!canEnterPurchases) {
     return (
-      <div className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-6 sm:p-10 text-center max-w-2xl mx-auto space-y-3">
+      <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-6 sm:p-10 text-center max-w-2xl mx-auto space-y-3">
         <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
           <Lock className="w-6 h-6" />
         </div>
-        <h2 className="text-lg font-bold text-[#0B1B32] dark:text-white">
+        <h2 className="text-lg font-bold text-[#0B1F18] dark:text-white">
           {tr(
             'غير مصرح بإدخال فواتير المشتريات',
             'Not Authorized to Enter Purchase Invoices',
@@ -700,7 +700,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
       {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B1B32] dark:text-white">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B1F18] dark:text-white">
             {tr('إدخال فاتورة مشتريات', 'Enter Purchase Invoice', 'خریداری انوائس درج کریں')}
           </h2>
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -723,7 +723,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
             type="button"
             onClick={() => void loadSuppliersAndRecent()}
             disabled={suppliersLoading || isSubmitting}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#0B1B32] dark:text-slate-200 bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] hover:border-[#1764FF]/50 transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#0B1F18] dark:text-slate-200 bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] hover:border-[#0E7C5B]/50 transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${suppliersLoading ? 'animate-spin' : ''}`} />
             <span>{tr('تحديث الموردين', 'Refresh Suppliers', 'سپلائرز تازہ کریں')}</span>
@@ -733,7 +733,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
             type="button"
             onClick={() => resetForm(false)}
             disabled={isSubmitting}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#0B1B32] dark:text-slate-200 bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] hover:border-rose-500/40 hover:text-rose-600 dark:hover:text-rose-400 transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-[#0B1F18] dark:text-slate-200 bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] hover:border-rose-500/40 hover:text-rose-600 dark:hover:text-rose-400 transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{tr('مسح النموذج', 'Reset Form', 'فارم صاف کریں')}</span>
@@ -745,7 +745,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
       {savedBanner && (
         <div
           role="status"
-          className="p-4 rounded-2xl bg-[#08C99B]/10 border border-[#08C99B]/30 text-[#048264] dark:text-[#08C99B] text-xs sm:text-sm flex items-start gap-3"
+          className="p-4 rounded-2xl bg-[#08C99B]/10 border border-[#08C99B]/30 text-[#0A6649] dark:text-[#08C99B] text-xs sm:text-sm flex items-start gap-3"
         >
           <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
           <div className="space-y-1 flex-1 min-w-0">
@@ -801,14 +801,14 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
 
       <form onSubmit={handleSubmitInvoice} noValidate className="space-y-6">
         {/* Section 1: Invoice Header Metadata */}
-        <section className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-5 sm:p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E6EEFC] dark:border-[#1F3B66]">
+        <section className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E4EFE6] dark:border-[#234534]">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-[#1764FF]/12 text-[#1764FF] dark:text-[#6CA2FF] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#0E7C5B]/12 text-[#0E7C5B] dark:text-[#6FD3AE] flex items-center justify-center shrink-0">
                 <Receipt className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm sm:text-base font-bold text-[#0B1B32] dark:text-white">
+                <h3 className="text-sm sm:text-base font-bold text-[#0B1F18] dark:text-white">
                   {tr('بيانات الفاتورة الأساسية', 'Primary Invoice Details', 'انوائس کی بنیادی تفصیلات')}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -828,7 +828,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="purchase-supplier"
-                  className="text-xs font-semibold text-[#0B1B32] dark:text-slate-200"
+                  className="text-xs font-semibold text-[#0B1F18] dark:text-slate-200"
                 >
                   {tr('المورد', 'Supplier', 'سپلائر')} <span className="text-rose-500">*</span>
                 </label>
@@ -841,7 +841,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                       onChange={(e) => setSupplierSearch(e.target.value)}
                       placeholder={tr('تصفية الموردين...', 'Filter suppliers...', 'سپلائرز فلٹر کریں...')}
                       aria-label={tr('تصفية قائمة الموردين', 'Filter suppliers list', 'سپلائرز فہرست فلٹر')}
-                      className="w-full ps-8 pe-2.5 py-1 rounded-lg text-[11px] bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:outline-none focus:border-[#1764FF]"
+                      className="w-full ps-8 pe-2.5 py-1 rounded-lg text-[11px] bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:outline-none focus:border-[#0E7C5B]"
                     />
                   </div>
                 )}
@@ -853,10 +853,10 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                 onChange={(e) => handleSelectSupplier(e.target.value)}
                 disabled={suppliersLoading || isSubmitting || suppliers.length === 0}
                 required
-                className={`w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F8FF] dark:bg-[#0E203A] border text-[#0B1B32] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF] disabled:opacity-60 ${
+                className={`w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F7F1] dark:bg-[#0F261E] border text-[#0B1F18] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B] disabled:opacity-60 ${
                   showValidationErrors && !selectedSupplierId
                     ? 'border-rose-500'
-                    : 'border-[#DCE6FA] dark:border-[#1F3B66]'
+                    : 'border-[#D9E8DD] dark:border-[#234534]'
                 }`}
               >
                 <option value="">
@@ -894,7 +894,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                     <button
                       type="button"
                       onClick={onOpenSuppliers}
-                      className="text-[11px] font-bold text-[#1764FF] dark:text-[#6CA2FF] hover:underline whitespace-nowrap shrink-0"
+                      className="text-[11px] font-bold text-[#0E7C5B] dark:text-[#6FD3AE] hover:underline whitespace-nowrap shrink-0"
                     >
                       {tr('+ إضافة مورد جديد', '+ Add New Supplier', '+ نیا سپلائر شامل کریں')}
                     </button>
@@ -922,7 +922,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                     <button
                       type="button"
                       onClick={onOpenSuppliers}
-                      className="text-[11px] font-bold text-[#1764FF] dark:text-[#6CA2FF] hover:underline whitespace-nowrap shrink-0"
+                      className="text-[11px] font-bold text-[#0E7C5B] dark:text-[#6FD3AE] hover:underline whitespace-nowrap shrink-0"
                     >
                       {tr('+ إضافة مورد جديد', '+ Add New Supplier', '+ نیا سپلائر شامل کریں')}
                     </button>
@@ -935,7 +935,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="purchase-date"
-                className="text-xs font-semibold text-[#0B1B32] dark:text-slate-200 flex items-center gap-1.5"
+                className="text-xs font-semibold text-[#0B1F18] dark:text-slate-200 flex items-center gap-1.5"
               >
                 <Calendar className="w-3.5 h-3.5 text-slate-400" />
                 <span>
@@ -954,10 +954,10 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                 disabled={isSubmitting}
                 required
                 dir="ltr"
-                className={`w-full px-3.5 py-2.5 rounded-xl text-sm font-mono tabular-nums bg-[#F5F8FF] dark:bg-[#0E203A] border text-[#0B1B32] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF] ${
+                className={`w-full px-3.5 py-2.5 rounded-xl text-sm font-mono tabular-nums bg-[#F3F7F1] dark:bg-[#0F261E] border text-[#0B1F18] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B] ${
                   showValidationErrors && !date
                     ? 'border-rose-500'
-                    : 'border-[#DCE6FA] dark:border-[#1F3B66]'
+                    : 'border-[#D9E8DD] dark:border-[#234534]'
                 }`}
               />
             </div>
@@ -966,7 +966,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="purchase-tax-number"
-                className="text-xs font-semibold text-[#0B1B32] dark:text-slate-200"
+                className="text-xs font-semibold text-[#0B1F18] dark:text-slate-200"
               >
                 {tr('الرقم الضريبي للمورد', 'Supplier VAT Number', 'سپلائر کا ٹیکس نمبر')}
               </label>
@@ -979,7 +979,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                 maxLength={40}
                 placeholder="300000000000003"
                 dir="ltr"
-                className="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono tabular-nums bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF]"
+                className="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono tabular-nums bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
               />
             </div>
 
@@ -987,7 +987,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="purchase-invoice-number"
-                className="text-xs font-semibold text-[#0B1B32] dark:text-slate-200 flex items-center gap-1.5"
+                className="text-xs font-semibold text-[#0B1F18] dark:text-slate-200 flex items-center gap-1.5"
               >
                 <Hash className="w-3.5 h-3.5 text-slate-400" />
                 <span>{tr('رقم الفاتورة', 'Invoice Number', 'انوائس نمبر')}</span>
@@ -1001,7 +1001,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                 maxLength={80}
                 placeholder={tr('مثال: INV-2026-0045', 'e.g. INV-2026-0045', 'مثال: INV-2026-0045')}
                 dir="ltr"
-                className="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF]"
+                className="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
               />
             </div>
 
@@ -1009,7 +1009,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
             <div className="space-y-1.5">
               <label
                 htmlFor="purchase-branch"
-                className="text-xs font-semibold text-[#0B1B32] dark:text-slate-200 flex items-center gap-1.5"
+                className="text-xs font-semibold text-[#0B1F18] dark:text-slate-200 flex items-center gap-1.5"
               >
                 <Building2 className="w-3.5 h-3.5 text-slate-400" />
                 <span>
@@ -1027,7 +1027,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                   }}
                   disabled={isSubmitting || selectableBranches.length === 0}
                   required
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF]"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
                 >
                   {selectableBranches.length === 0 ? (
                     <option value="">{tr('لا توجد فروع نشطة', 'No active branches', 'کوئی فعال برانچ نہیں')}</option>
@@ -1042,7 +1042,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
               ) : (
                 <div
                   id="purchase-branch"
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-slate-200 flex items-center justify-between gap-2"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-slate-200 flex items-center justify-between gap-2"
                 >
                   <span className="truncate font-semibold">
                     {effectiveBranch
@@ -1050,7 +1050,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                       : tr('فرع غير معيّن', 'Unassigned Branch', 'غیر مقرر برانچ')}
                   </span>
                   <Lock
-                    className="w-3.5 h-3.5 text-[#1764FF] dark:text-[#6CA2FF] shrink-0"
+                    className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE] shrink-0"
                     aria-label={tr('فرع مقيد', 'Locked branch', 'محدود برانچ')}
                   />
                 </div>
@@ -1059,14 +1059,14 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
 
             {/* 6. Payment Method */}
             <div className="md:col-span-2 space-y-1.5">
-              <span className="text-xs font-semibold text-[#0B1B32] dark:text-slate-200 block">
+              <span className="text-xs font-semibold text-[#0B1F18] dark:text-slate-200 block">
                 {tr('طريقة الدفع', 'Payment Method', 'ادائیگی کا طریقہ')}{' '}
                 <span className="text-rose-500">*</span>
               </span>
               <div
                 role="radiogroup"
                 aria-label={tr('طريقة الدفع', 'Payment Method', 'ادائیگی کا طریقہ')}
-                className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66]"
+                className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534]"
               >
                 {PAYMENT_METHOD_OPTIONS.map((opt) => {
                   const active = paymentMethod === opt.value;
@@ -1080,8 +1080,8 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                       onClick={() => setPaymentMethod(opt.value)}
                       className={`px-3 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
                         active
-                          ? 'bg-white dark:bg-[#122543] text-[#1764FF] dark:text-[#6CA2FF] shadow-sm border border-[#1764FF]/30'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-[#0B1B32] dark:hover:text-white'
+                          ? 'bg-white dark:bg-[#12291F] text-[#0E7C5B] dark:text-[#6FD3AE] shadow-sm border border-[#0E7C5B]/30'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-[#0B1F18] dark:hover:text-white'
                       }`}
                     >
                       {tr(opt.ar, opt.en, opt.ur)}
@@ -1094,11 +1094,11 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
         </section>
 
         {/* Section 2: Invoice Line Items Table */}
-        <section className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] overflow-hidden">
-          <div className="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#E6EEFC] dark:border-[#1F3B66]">
+        <section className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] overflow-hidden">
+          <div className="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#E4EFE6] dark:border-[#234534]">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2.5">
-                <h3 className="text-sm sm:text-base font-bold text-[#0B1B32] dark:text-white">
+                <h3 className="text-sm sm:text-base font-bold text-[#0B1F18] dark:text-white">
                   {tr('أصناف الفاتورة', 'Invoice Line Items', 'انوائس کی اشیاء')}
                 </h3>
                 <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
@@ -1118,7 +1118,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
               type="button"
               onClick={handleAddLineItem}
               disabled={isSubmitting || lineItems.length >= MAX_PURCHASE_INVOICE_ITEMS}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#1764FF] hover:bg-[#1052D8] transition-colors whitespace-nowrap shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0E7C5B] hover:bg-[#0A6649] transition-colors whitespace-nowrap shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Plus className="w-4 h-4" />
               <span>{tr('إضافة صنف', 'Add Item', 'شے شامل کریں')}</span>
@@ -1129,7 +1129,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-start border-collapse">
               <thead>
-                <tr className="bg-[#F5F8FF] dark:bg-[#0E203A] border-b border-[#DCE6FA] dark:border-[#1F3B66] text-xs font-bold text-slate-600 dark:text-slate-400">
+                <tr className="bg-[#F3F7F1] dark:bg-[#0F261E] border-b border-[#D9E8DD] dark:border-[#234534] text-xs font-bold text-slate-600 dark:text-slate-400">
                   <th className="py-3 px-4 text-center w-12">#</th>
                   <th className="py-3 px-4 text-start min-w-[240px]">{tr('اسم الصنف *', 'Item Name *', 'شے کا نام *')}</th>
                   <th className="py-3 px-4 text-start w-32">{tr('الكمية *', 'Quantity *', 'مقدار *')}</th>
@@ -1140,7 +1140,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                   <th className="py-3 px-4 text-center w-16">{tr('حذف', 'Remove', 'حذف')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E6EEFC] dark:divide-[#1F3B66]/70">
+              <tbody className="divide-y divide-[#E4EFE6] dark:divide-[#234534]/70">
                 {lineItems.map((row, idx) => {
                   const qtyNum = Number(row.quantity);
                   const priceNum = Number(row.unitPrice);
@@ -1156,7 +1156,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
 
                   return (
                     <React.Fragment key={row.rowKey}>
-                      <tr className="hover:bg-[#F5F8FF]/70 dark:hover:bg-[#173056]/40 transition-colors">
+                      <tr className="hover:bg-[#F3F7F1]/70 dark:hover:bg-[#1D3A2C]/40 transition-colors">
                         <td className="py-2.5 px-4 text-center text-xs font-mono tabular-nums text-slate-400">
                           {idx + 1}
                         </td>
@@ -1171,10 +1171,10 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                             maxLength={200}
                             placeholder={tr(`اسم الصنف رقم ${idx + 1}`, `Item #${idx + 1} name`, `شے #${idx + 1} کا نام`)}
                             aria-label={tr(`اسم الصنف رقم ${idx + 1}`, `Item #${idx + 1} name`, `شے #${idx + 1} کا نام`)}
-                            className={`w-full px-3 py-2 rounded-lg text-sm bg-[#F5F8FF] dark:bg-[#0E203A] border text-[#0B1B32] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF] ${
+                            className={`w-full px-3 py-2 rounded-lg text-sm bg-[#F3F7F1] dark:bg-[#0F261E] border text-[#0B1F18] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B] ${
                               showValidationErrors && row.name.trim() === ''
                                 ? 'border-rose-500'
-                                : 'border-[#DCE6FA] dark:border-[#1F3B66]'
+                                : 'border-[#D9E8DD] dark:border-[#234534]'
                             }`}
                           />
                         </td>
@@ -1192,11 +1192,11 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                             placeholder="1"
                             dir="ltr"
                             aria-label={tr(`الكمية للصنف رقم ${idx + 1}`, `Quantity for item #${idx + 1}`, `شے #${idx + 1} کی مقدار`)}
-                            className={`w-full px-3 py-2 rounded-lg text-sm font-mono tabular-nums bg-[#F5F8FF] dark:bg-[#0E203A] border text-[#0B1B32] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF] ${
+                            className={`w-full px-3 py-2 rounded-lg text-sm font-mono tabular-nums bg-[#F3F7F1] dark:bg-[#0F261E] border text-[#0B1F18] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B] ${
                               showValidationErrors &&
                               calc.errors.some((err) => err.startsWith(`item_${idx}_`) && err.includes('quantity'))
                                 ? 'border-rose-500'
-                                : 'border-[#DCE6FA] dark:border-[#1F3B66]'
+                                : 'border-[#D9E8DD] dark:border-[#234534]'
                             }`}
                           />
                         </td>
@@ -1214,15 +1214,15 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                             placeholder="0.00"
                             dir="ltr"
                             aria-label={tr(`سعر الوحدة للصنف رقم ${idx + 1}`, `Unit price for item #${idx + 1}`, `شے #${idx + 1} کی یونٹ قیمت`)}
-                            className={`w-full px-3 py-2 rounded-lg text-sm font-mono tabular-nums bg-[#F5F8FF] dark:bg-[#0E203A] border text-[#0B1B32] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF] ${
+                            className={`w-full px-3 py-2 rounded-lg text-sm font-mono tabular-nums bg-[#F3F7F1] dark:bg-[#0F261E] border text-[#0B1F18] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B] ${
                               showValidationErrors &&
                               calc.errors.some((err) => err.startsWith(`item_${idx}_`) && err.includes('unit_price'))
                                 ? 'border-rose-500'
-                                : 'border-[#DCE6FA] dark:border-[#1F3B66]'
+                                : 'border-[#D9E8DD] dark:border-[#234534]'
                             }`}
                           />
                         </td>
-                        <td className="py-2.5 px-4 text-end text-sm font-bold font-mono tabular-nums text-[#0B1B32] dark:text-white whitespace-nowrap">
+                        <td className="py-2.5 px-4 text-end text-sm font-bold font-mono tabular-nums text-[#0B1F18] dark:text-white whitespace-nowrap">
                           {formatCurrency(lineTotal, currency, language)}
                         </td>
                         <td className="py-2.5 px-3 text-center">
@@ -1261,7 +1261,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
           </div>
 
           {/* Mobile Stacked Rows View */}
-          <div className="md:hidden divide-y divide-[#DCE6FA] dark:divide-[#1F3B66]">
+          <div className="md:hidden divide-y divide-[#D9E8DD] dark:divide-[#234534]">
             {lineItems.map((row, idx) => {
               const qtyNum = Number(row.quantity);
               const priceNum = Number(row.unitPrice);
@@ -1282,7 +1282,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                       {tr('صنف', 'Item', 'شے')} #{idx + 1}
                     </span>
                     <div className="flex items-center gap-3">
-                      <span className="text-sm font-bold font-mono tabular-nums text-[#1764FF] dark:text-[#6CA2FF]">
+                      <span className="text-sm font-bold font-mono tabular-nums text-[#0E7C5B] dark:text-[#6FD3AE]">
                         {formatCurrency(lineTotal, currency, language)}
                       </span>
                       <button
@@ -1308,10 +1308,10 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                       disabled={isSubmitting}
                       maxLength={200}
                       placeholder={tr(`أدخل اسم الصنف رقم ${idx + 1}`, `Enter item #${idx + 1} name`, `شے #${idx + 1} کا نام درج کریں`)}
-                      className={`w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F8FF] dark:bg-[#0E203A] border text-[#0B1B32] dark:text-white ${
+                      className={`w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F7F1] dark:bg-[#0F261E] border text-[#0B1F18] dark:text-white ${
                         showValidationErrors && row.name.trim() === ''
                           ? 'border-rose-500'
-                          : 'border-[#DCE6FA] dark:border-[#1F3B66]'
+                          : 'border-[#D9E8DD] dark:border-[#234534]'
                       }`}
                     />
                   </div>
@@ -1332,11 +1332,11 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                         }
                         disabled={isSubmitting}
                         dir="ltr"
-                        className={`w-full px-3 py-2.5 rounded-xl text-sm font-mono tabular-nums bg-[#F5F8FF] dark:bg-[#0E203A] border text-[#0B1B32] dark:text-white ${
+                        className={`w-full px-3 py-2.5 rounded-xl text-sm font-mono tabular-nums bg-[#F3F7F1] dark:bg-[#0F261E] border text-[#0B1F18] dark:text-white ${
                           showValidationErrors &&
                           calc.errors.some((err) => err.startsWith(`item_${idx}_`) && err.includes('quantity'))
                             ? 'border-rose-500'
-                            : 'border-[#DCE6FA] dark:border-[#1F3B66]'
+                            : 'border-[#D9E8DD] dark:border-[#234534]'
                         }`}
                       />
                     </div>
@@ -1356,11 +1356,11 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                         disabled={isSubmitting}
                         placeholder="0.00"
                         dir="ltr"
-                        className={`w-full px-3 py-2.5 rounded-xl text-sm font-mono tabular-nums bg-[#F5F8FF] dark:bg-[#0E203A] border text-[#0B1B32] dark:text-white ${
+                        className={`w-full px-3 py-2.5 rounded-xl text-sm font-mono tabular-nums bg-[#F3F7F1] dark:bg-[#0F261E] border text-[#0B1F18] dark:text-white ${
                           showValidationErrors &&
                           calc.errors.some((err) => err.startsWith(`item_${idx}_`) && err.includes('unit_price'))
                             ? 'border-rose-500'
-                            : 'border-[#DCE6FA] dark:border-[#1F3B66]'
+                            : 'border-[#D9E8DD] dark:border-[#234534]'
                         }`}
                       />
                     </div>
@@ -1375,12 +1375,12 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
           </div>
 
           {/* Table Footer Add Action */}
-          <div className="p-4 bg-[#F5F8FF]/70 dark:bg-[#0E203A]/70 border-t border-[#E6EEFC] dark:border-[#1F3B66] flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 bg-[#F3F7F1]/70 dark:bg-[#0F261E]/70 border-t border-[#E4EFE6] dark:border-[#234534] flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
               onClick={handleAddLineItem}
               disabled={isSubmitting || lineItems.length >= MAX_PURCHASE_INVOICE_ITEMS}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#1764FF] dark:text-[#6CA2FF] bg-[#1764FF]/10 hover:bg-[#1764FF]/20 border border-[#1764FF]/30 transition-colors whitespace-nowrap disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-[#0E7C5B] dark:text-[#6FD3AE] bg-[#0E7C5B]/10 hover:bg-[#0E7C5B]/20 border border-[#0E7C5B]/30 transition-colors whitespace-nowrap disabled:opacity-40"
             >
               <Plus className="w-4 h-4" />
               <span>{tr('إضافة صنف جديد', 'Add New Item', 'نئی شے شامل کریں')}</span>
@@ -1390,7 +1390,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
               <span>
                 {tr('مجموع الأصناف', 'Items Subtotal', 'اشیاء کا مجموعہ')} ({lineItems.length}):
               </span>
-              <span className="font-mono tabular-nums font-bold text-sm text-[#0B1B32] dark:text-white">
+              <span className="font-mono tabular-nums font-bold text-sm text-[#0B1F18] dark:text-white">
                 {formatCurrency(calc.subtotalAmount, currency, language)}
               </span>
             </div>
@@ -1400,11 +1400,11 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
         {/* Section 3: Attachments & Notes + Accounting Summary & Save */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Attachments & Notes */}
-          <section className="lg:col-span-7 bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-5 sm:p-6 space-y-5">
+          <section className="lg:col-span-7 bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 sm:p-6 space-y-5">
             <div className="space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-sm sm:text-base font-bold text-[#0B1B32] dark:text-white flex items-center gap-2">
-                  <Paperclip className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF]" />
+                <h3 className="text-sm sm:text-base font-bold text-[#0B1F18] dark:text-white flex items-center gap-2">
+                  <Paperclip className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                   <span>
                     {tr('مرفقات الفاتورة (صور وملفات PDF)', 'Invoice Attachments (Images & PDFs)', 'انوائس منسلکات (تصاویر اور PDF)')}
                   </span>
@@ -1438,8 +1438,8 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
               }}
               className={`rounded-xl border-2 border-dashed p-5 text-center transition-colors ${
                 isDraggingFiles
-                  ? 'border-[#1764FF] bg-[#1764FF]/10'
-                  : 'border-[#DCE6FA] dark:border-[#1F3B66] bg-[#F5F8FF]/70 dark:bg-[#0E203A]/60'
+                  ? 'border-[#0E7C5B] bg-[#0E7C5B]/10'
+                  : 'border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1]/70 dark:bg-[#0F261E]/60'
               }`}
             >
               <input
@@ -1453,7 +1453,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                 aria-label={tr('اختيار مرفقات الفاتورة', 'Select invoice attachments', 'انوائس منسلکات منتخب کریں')}
               />
               <div className="space-y-2">
-                <div className="w-10 h-10 rounded-xl bg-[#1764FF]/12 text-[#1764FF] dark:text-[#6CA2FF] flex items-center justify-center mx-auto">
+                <div className="w-10 h-10 rounded-xl bg-[#0E7C5B]/12 text-[#0E7C5B] dark:text-[#6FD3AE] flex items-center justify-center mx-auto">
                   <Upload className="w-5 h-5" />
                 </div>
                 <div className="text-xs text-slate-600 dark:text-slate-300">
@@ -1469,9 +1469,9 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                   disabled={
                     isSubmitting || attachments.length >= MAX_PURCHASE_INVOICE_ATTACHMENTS
                   }
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#0B1B32] dark:text-white bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] hover:border-[#1764FF] transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold text-[#0B1F18] dark:text-white bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] hover:border-[#0E7C5B] transition-colors disabled:opacity-50"
                 >
-                  <Paperclip className="w-3.5 h-3.5 text-[#1764FF] dark:text-[#6CA2FF]" />
+                  <Paperclip className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                   <span>{tr('اختيار صور أو ملفات PDF', 'Choose Images or PDFs', 'تصاویر یا PDF منتخب کریں')}</span>
                 </button>
               </div>
@@ -1485,11 +1485,11 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
             )}
 
             {attachments.length > 0 && (
-              <ul className="divide-y divide-[#E6EEFC] dark:divide-[#1F3B66] border border-[#DCE6FA] dark:border-[#1F3B66] rounded-xl overflow-hidden">
+              <ul className="divide-y divide-[#E4EFE6] dark:divide-[#234534] border border-[#D9E8DD] dark:border-[#234534] rounded-xl overflow-hidden">
                 {attachments.map((att) => (
                   <li
                     key={att.localId}
-                    className="p-3 flex items-center justify-between gap-3 bg-[#F5F8FF]/60 dark:bg-[#0E203A]/60"
+                    className="p-3 flex items-center justify-between gap-3 bg-[#F3F7F1]/60 dark:bg-[#0F261E]/60"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       {att.previewUrl ? (
@@ -1497,7 +1497,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                           src={att.previewUrl}
                           alt={att.fileName}
                           referrerPolicy="no-referrer"
-                          className="w-10 h-10 rounded-lg object-cover border border-[#DCE6FA] dark:border-[#1F3B66] shrink-0"
+                          className="w-10 h-10 rounded-lg object-cover border border-[#D9E8DD] dark:border-[#234534] shrink-0"
                         />
                       ) : (
                         <div className="w-10 h-10 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
@@ -1509,7 +1509,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                         </div>
                       )}
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#0B1B32] dark:text-white truncate">
+                        <p className="text-xs font-semibold text-[#0B1F18] dark:text-white truncate">
                           {att.fileName}
                         </p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums">
@@ -1544,10 +1544,10 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
             </p>
 
             {/* Optional Notes */}
-            <div className="space-y-1.5 pt-2 border-t border-[#E6EEFC] dark:border-[#1F3B66]">
+            <div className="space-y-1.5 pt-2 border-t border-[#E4EFE6] dark:border-[#234534]">
               <label
                 htmlFor="purchase-notes"
-                className="text-xs font-semibold text-[#0B1B32] dark:text-slate-200 block"
+                className="text-xs font-semibold text-[#0B1F18] dark:text-slate-200 block"
               >
                 {tr('ملاحظات الفاتورة (اختياري)', 'Invoice Notes (Optional)', 'انوائس نوٹس (اختیاری)')}
               </label>
@@ -1563,14 +1563,14 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                   'Any accounting notes, delivery details, or PO reference...',
                   'کوئی اکاؤنٹنگ نوٹس، ڈیلیوری تفصیلات یا خریداری آرڈر نمبر...'
                 )}
-                className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF] resize-y"
+                className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B] resize-y"
               />
             </div>
           </section>
 
           {/* Accounting Totals & Submit */}
-          <section className="lg:col-span-5 bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-5 sm:p-6 space-y-5">
-            <h3 className="text-sm sm:text-base font-bold text-[#0B1B32] dark:text-white pb-3 border-b border-[#E6EEFC] dark:border-[#1F3B66]">
+          <section className="lg:col-span-5 bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 sm:p-6 space-y-5">
+            <h3 className="text-sm sm:text-base font-bold text-[#0B1F18] dark:text-white pb-3 border-b border-[#E4EFE6] dark:border-[#234534]">
               {tr('ملخص الحسابات والإجمالي النهائي', 'Accounting Summary & Final Total', 'اکاؤنٹنگ خلاصہ اور حتمی کل')}
             </h3>
 
@@ -1579,7 +1579,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                 <span className="text-slate-600 dark:text-slate-400">
                   {tr('المجموع الفرعي (قبل الخصم)', 'Subtotal (Before Discount)', 'ذیلی کل (رعایت سے پہلے)')}
                 </span>
-                <span className="font-mono tabular-nums font-bold text-[#0B1B32] dark:text-white">
+                <span className="font-mono tabular-nums font-bold text-[#0B1F18] dark:text-white">
                   {formatCurrency(calc.subtotalAmount, currency, language)}
                 </span>
               </div>
@@ -1606,12 +1606,12 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                     disabled={isSubmitting}
                     placeholder="0.00"
                     dir="ltr"
-                    className={`w-36 px-3 py-2 rounded-xl text-sm font-mono tabular-nums text-end bg-[#F5F8FF] dark:bg-[#0E203A] border text-[#0B1B32] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#1764FF]/30 focus:border-[#1764FF] ${
+                    className={`w-36 px-3 py-2 rounded-xl text-sm font-mono tabular-nums text-end bg-[#F3F7F1] dark:bg-[#0F261E] border text-[#0B1F18] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B] ${
                       calc.errors.includes('discount_exceeds_subtotal') ||
                       calc.errors.includes('discount_must_be_non_negative') ||
                       calc.errors.includes('discount_precision_exceeded')
                         ? 'border-rose-500'
-                        : 'border-[#DCE6FA] dark:border-[#1F3B66]'
+                        : 'border-[#D9E8DD] dark:border-[#234534]'
                     }`}
                   />
                 </div>
@@ -1635,7 +1635,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                 )}
               </div>
 
-              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-[#E6EEFC] dark:border-[#1F3B66]">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-[#E4EFE6] dark:border-[#234534]">
                 <span>{tr('الصافي الخاضع للضريبة', 'Taxable Net Amount', 'ٹیکس کے قابل خالص رقم')}</span>
                 <span className="font-mono tabular-nums font-semibold text-slate-700 dark:text-slate-300">
                   {formatCurrency(calc.taxableAmount, currency, language)}
@@ -1647,12 +1647,12 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                   <span className="text-sm text-slate-600 dark:text-slate-400">
                     {tr('ضريبة القيمة المضافة', 'Value Added Tax (VAT)', 'ویلیو ایڈڈ ٹیکس (VAT)')}
                   </span>
-                  <span className="font-mono tabular-nums text-sm font-semibold text-[#0B1B32] dark:text-white">
+                  <span className="font-mono tabular-nums text-sm font-semibold text-[#0B1F18] dark:text-white">
                     {formatCurrency(calc.vatAmount, currency, language)}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66]">
+                <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534]">
                   {(
                     [
                       { id: '15', label: tr('15% قياسي', '15% Standard', '15% معیاری') },
@@ -1670,8 +1670,8 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                       }}
                       className={`px-2 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
                         vatMode === opt.id
-                          ? 'bg-white dark:bg-[#122543] text-[#1764FF] dark:text-[#6CA2FF] shadow-sm border border-[#1764FF]/30'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-[#0B1B32] dark:hover:text-white'
+                          ? 'bg-white dark:bg-[#12291F] text-[#0E7C5B] dark:text-[#6FD3AE] shadow-sm border border-[#0E7C5B]/30'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-[#0B1F18] dark:hover:text-white'
                       }`}
                     >
                       {opt.label}
@@ -1701,22 +1701,22 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                       }}
                       disabled={isSubmitting}
                       dir="ltr"
-                      className="w-28 px-3 py-2 rounded-xl text-sm font-mono tabular-nums text-end bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] text-[#0B1B32] dark:text-white"
+                      className="w-28 px-3 py-2 rounded-xl text-sm font-mono tabular-nums text-end bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white"
                     />
                   </div>
                 )}
               </div>
 
-              <div className="pt-4 border-t border-[#DCE6FA] dark:border-[#1F3B66] flex items-center justify-between gap-3">
+              <div className="pt-4 border-t border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between gap-3">
                 <div>
-                  <span className="text-sm font-bold text-[#0B1B32] dark:text-white block">
+                  <span className="text-sm font-bold text-[#0B1F18] dark:text-white block">
                     {tr('الإجمالي النهائي للفاتورة', 'Final Invoice Total', 'انوائس کا حتمی کل')}
                   </span>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     {tr('محسوب بدقة الهللات الصحيحة', 'Computed with integer halala precision', 'درست ہلالہ حساب سے شمار شدہ')}
                   </span>
                 </div>
-                <span className="text-xl sm:text-2xl font-black font-mono tabular-nums text-[#1764FF] dark:text-[#6CA2FF]">
+                <span className="text-xl sm:text-2xl font-black font-mono tabular-nums text-[#0E7C5B] dark:text-[#6FD3AE]">
                   {formatCurrency(calc.totalAmount, currency, language)}
                 </span>
               </div>
@@ -1725,7 +1725,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
             <button
               type="submit"
               disabled={isSubmitting || suppliers.length === 0 || !effectiveBranch}
-              className="w-full py-3.5 px-5 rounded-xl text-sm font-extrabold text-white bg-[#1764FF] hover:bg-[#1052D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1764FF] transition-colors flex items-center justify-center gap-2 shadow-sm shadow-[#1764FF]/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full py-3.5 px-5 rounded-xl text-sm font-extrabold text-white bg-[#0E7C5B] hover:bg-[#0A6649] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E7C5B] transition-colors flex items-center justify-center gap-2 shadow-sm shadow-[#0E7C5B]/20 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <>
@@ -1744,10 +1744,10 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
       </form>
 
       {/* Compact Recent Saved Invoices Confirmation Strip */}
-      <section className="bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E6EEFC] dark:border-[#1F3B66] flex items-center justify-between gap-2">
+      <section className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E4EFE6] dark:border-[#234534] flex items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-bold text-[#0B1B32] dark:text-white">
+            <h3 className="text-sm font-bold text-[#0B1F18] dark:text-white">
               {tr('آخر فواتير المشتريات المسجلة', 'Recently Recorded Purchase Invoices', 'حالیہ درج خریداری انوائسز')}
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -1773,7 +1773,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
           <div className="overflow-x-auto">
             <table className="w-full text-start border-collapse text-xs">
               <thead>
-                <tr className="bg-[#F5F8FF] dark:bg-[#0E203A] border-b border-[#DCE6FA] dark:border-[#1F3B66] text-slate-500 dark:text-slate-400">
+                <tr className="bg-[#F3F7F1] dark:bg-[#0F261E] border-b border-[#D9E8DD] dark:border-[#234534] text-slate-500 dark:text-slate-400">
                   <th className="py-2.5 px-4 text-start font-semibold">{tr('التاريخ', 'Date', 'تاریخ')}</th>
                   <th className="py-2.5 px-4 text-start font-semibold">{tr('المورد', 'Supplier', 'سپلائر')}</th>
                   <th className="py-2.5 px-4 text-start font-semibold">{tr('رقم الفاتورة', 'Invoice #', 'انوائس نمبر')}</th>
@@ -1781,16 +1781,16 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                   <th className="py-2.5 px-4 text-end font-semibold">{tr('الإجمالي النهائي', 'Final Total', 'حتمی کل')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E6EEFC] dark:divide-[#1F3B66]/70">
+              <tbody className="divide-y divide-[#E4EFE6] dark:divide-[#234534]/70">
                 {recentPurchases.map((pur) => (
                   <tr
                     key={pur.id}
-                    className="hover:bg-[#F5F8FF]/70 dark:hover:bg-[#173056]/40 transition-colors"
+                    className="hover:bg-[#F3F7F1]/70 dark:hover:bg-[#1D3A2C]/40 transition-colors"
                   >
                     <td className="py-2.5 px-4 font-mono tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">
                       {pur.date}
                     </td>
-                    <td className="py-2.5 px-4 font-semibold text-[#0B1B32] dark:text-white">
+                    <td className="py-2.5 px-4 font-semibold text-[#0B1F18] dark:text-white">
                       {pur.supplierName || pur.supplierId}
                     </td>
                     <td className="py-2.5 px-4 font-mono text-slate-600 dark:text-slate-400 whitespace-nowrap">
@@ -1799,7 +1799,7 @@ export const PurchaseEntryView: React.FC<PurchaseEntryViewProps> = ({
                     <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400 whitespace-nowrap">
                       {pur.branchName || pur.branchId}
                     </td>
-                    <td className="py-2.5 px-4 text-end font-mono tabular-nums font-bold text-[#0B1B32] dark:text-white whitespace-nowrap">
+                    <td className="py-2.5 px-4 text-end font-mono tabular-nums font-bold text-[#0B1F18] dark:text-white whitespace-nowrap">
                       {formatCurrency(pur.totalAmount, currency, language)}
                     </td>
                   </tr>

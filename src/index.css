@@ -3,23 +3,23 @@
 
 @layer base {
   :root {
-    --font-arabic: 'IBM Plex Sans Arabic', 'Cairo', system-ui, -apple-system, sans-serif;
+    --font-arabic: 'Cairo', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
     --font-english: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
     --font-urdu: 'Noto Naskh Arabic', 'IBM Plex Sans Arabic', 'Cairo', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
     /* Official AL EQFAL Brand Palette */
-    --brand-primary: #1764FF;
-    --brand-primary-hover: #1052D8;
-    --brand-navy: #0B1B32;
-    --brand-navy-card: #122543;
-    --brand-navy-elevated: #162D50;
-    --brand-navy-border: #1F3B66;
+    --brand-primary: #0E7C5B;
+    --brand-primary-hover: #0A6649;
+    --brand-navy: #0B1F18;
+    --brand-navy-card: #12291F;
+    --brand-navy-elevated: #1A3529;
+    --brand-navy-border: #234534;
     --brand-teal: #08C99B;
     --brand-teal-dark: #059676;
     --brand-white: #FFFFFF;
-    --brand-canvas-light: #F5F8FF;
-    --brand-border-light: #DDE6F7;
+    --brand-canvas-light: #F3F7F1;
+    --brand-border-light: #DCE9DE;
   }
 
   html, body {
@@ -74,26 +74,26 @@
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: #23416E;
+  background: #2A5240;
   border-radius: 9999px;
 }
 .dark ::-webkit-scrollbar-thumb:hover {
-  background: #1764FF;
+  background: #0E7C5B;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C6D6F2;
+  background: #BFD8C4;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #1764FF;
+  background: #0E7C5B;
 }
 
 /* Print styling for accounting closings and reports */
 @media print {
   body {
     background: #FFFFFF !important;
-    color: #0B1B32 !important;
+    color: #0B1F18 !important;
   }
   .no-print {
     display: none !important;
@@ -244,3 +244,35 @@
   }
 }
 
+
+/* ============================================================
+   AL EQFAL — 2026 Visual Refresh (emerald / warm canvas)
+   ============================================================ */
+@layer base {
+  body {
+    background-color: #F3F7F1;
+    color: #0B1F18;
+  }
+  .dark body {
+    background-color: #0B1F18;
+  }
+  h1, h2, h3 {
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: rgba(14, 124, 91, 0.25);
+  }
+  :focus-visible {
+    outline: 2px solid rgba(14, 124, 91, 0.55);
+    outline-offset: 2px;
+  }
+  input, select, textarea {
+    border-radius: 0.9rem;
+  }
+}
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}

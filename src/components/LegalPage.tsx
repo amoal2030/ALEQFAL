@@ -62,11 +62,11 @@ export const LegalPage: React.FC<LegalPageProps> = ({
 
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#F5F8FF] dark:bg-[#0B1B32] text-[#0B1B32] dark:text-white transition-colors"
+      className="min-h-screen flex flex-col bg-[#F3F7F1] dark:bg-[#0B1F18] text-[#0B1F18] dark:text-white transition-colors"
       dir={legalDir}
     >
       {/* Clean Top Bar for Legal Document Reading */}
-      <header className="sticky top-0 z-40 backdrop-blur-md bg-white/95 dark:bg-[#0B1B32]/95 border-b border-[#DCE6FA] dark:border-[#1F3B66]">
+      <header className="sticky top-0 z-40 backdrop-blur-md bg-white/95 dark:bg-[#0B1F18]/95 border-b border-[#D9E8DD] dark:border-[#234534]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <a
             href={buildLegalPath('home')}
@@ -74,18 +74,18 @@ export const LegalPage: React.FC<LegalPageProps> = ({
               e.preventDefault();
               onNavigatePage('home');
             }}
-            className="flex items-center gap-2.5 text-[#0B1B32] dark:text-white font-bold tracking-tight whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
+            className="flex items-center gap-2.5 text-[#0B1F18] dark:text-white font-bold tracking-tight whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
           >
             <BrandLogo size="sm" />
             <span className="text-base sm:text-lg font-extrabold hidden sm:inline">
-              {t('brandName')} <span className="text-[#1764FF] dark:text-[#6CA2FF]">| {t('brandSub')}</span>
+              {t('brandName')} <span className="text-[#0E7C5B] dark:text-[#6FD3AE]">| {t('brandSub')}</span>
             </span>
           </a>
 
           {/* Page Switcher (Desktop) */}
           <nav
             aria-label={tr('الوثائق القانونية', 'Legal Documents', 'قانونی دستاویزات')}
-            className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-[#F5F8FF] dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66]"
+            className="hidden md:flex items-center gap-1 p-1 rounded-xl bg-[#F3F7F1] dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534]"
           >
             <a
               href={buildLegalPath('privacy')}
@@ -95,8 +95,8 @@ export const LegalPage: React.FC<LegalPageProps> = ({
               }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
                 page === 'privacy'
-                  ? 'bg-[#1764FF] text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1B32] dark:hover:text-white'
+                  ? 'bg-[#0E7C5B] text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1F18] dark:hover:text-white'
               }`}
             >
               {uiLabels.privacyTab}
@@ -109,8 +109,8 @@ export const LegalPage: React.FC<LegalPageProps> = ({
               }}
               className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
                 page === 'terms'
-                  ? 'bg-[#1764FF] text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1B32] dark:hover:text-white'
+                  ? 'bg-[#0E7C5B] text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1F18] dark:hover:text-white'
               }`}
             >
               {uiLabels.termsTab}
@@ -120,7 +120,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
           {/* Controls: AR/EN/UR Switcher, Theme, Back */}
           <div className="flex items-center gap-2 shrink-0">
             <div
-              className="flex items-center p-0.5 rounded-lg bg-[#F5F8FF] dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66]"
+              className="flex items-center p-0.5 rounded-lg bg-[#F3F7F1] dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534]"
               role="group"
               aria-label={tr('لغة الوثيقة', 'Document Language', 'دستاویز کی زبان')}
             >
@@ -129,8 +129,8 @@ export const LegalPage: React.FC<LegalPageProps> = ({
                 onClick={() => setLanguage('ar')}
                 className={`px-2 py-1 rounded-md text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
                   language === 'ar'
-                    ? 'bg-[#1764FF] text-white'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1B32] dark:hover:text-white'
+                    ? 'bg-[#0E7C5B] text-white'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1F18] dark:hover:text-white'
                 }`}
               >
                 العربية
@@ -140,8 +140,8 @@ export const LegalPage: React.FC<LegalPageProps> = ({
                 onClick={() => setLanguage('en')}
                 className={`px-2 py-1 rounded-md text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
                   language === 'en'
-                    ? 'bg-[#1764FF] text-white'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1B32] dark:hover:text-white'
+                    ? 'bg-[#0E7C5B] text-white'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1F18] dark:hover:text-white'
                 }`}
               >
                 English
@@ -151,8 +151,8 @@ export const LegalPage: React.FC<LegalPageProps> = ({
                 onClick={() => setLanguage('ur')}
                 className={`px-2 py-1 rounded-md text-xs font-bold transition-colors whitespace-nowrap shrink-0 ${
                   language === 'ur'
-                    ? 'bg-[#1764FF] text-white'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1B32] dark:hover:text-white'
+                    ? 'bg-[#0E7C5B] text-white'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-[#0B1F18] dark:hover:text-white'
                 }`}
               >
                 اردو
@@ -164,19 +164,19 @@ export const LegalPage: React.FC<LegalPageProps> = ({
               onClick={toggleTheme}
               aria-label={theme === 'dark' ? t('lightMode') : t('darkMode')}
               title={theme === 'dark' ? t('lightMode') : t('darkMode')}
-              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-[#1764FF]/10 border border-[#DCE6FA] dark:border-[#1F3B66] bg-[#F5F8FF] dark:bg-[#122543] transition-colors min-w-[38px] min-h-[38px] flex items-center justify-center"
+              className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-[#0E7C5B]/10 border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#12291F] transition-colors min-w-[38px] min-h-[38px] flex items-center justify-center"
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-[#08C99B]" />
               ) : (
-                <Moon className="w-4 h-4 text-[#0B1B32]" />
+                <Moon className="w-4 h-4 text-[#0B1F18]" />
               )}
             </button>
 
             <button
               type="button"
               onClick={() => onNavigatePage('home')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#1764FF] hover:bg-[#1052D8] transition-colors whitespace-nowrap shrink-0 min-h-[38px]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-[#0E7C5B] hover:bg-[#0A6649] transition-colors whitespace-nowrap shrink-0 min-h-[38px]"
             >
               <BackIcon className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">{uiLabels.backHome}</span>
@@ -190,14 +190,14 @@ export const LegalPage: React.FC<LegalPageProps> = ({
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {/* Urdu Language Note when official AR/EN text is displayed */}
         {language === 'ur' && (
-          <div className="mb-6 p-3.5 rounded-xl bg-[#1764FF]/8 dark:bg-[#1764FF]/15 border border-[#1764FF]/25 text-xs text-[#0B1B32] dark:text-blue-100 flex flex-wrap items-center justify-between gap-2">
+          <div className="mb-6 p-3.5 rounded-xl bg-[#0E7C5B]/8 dark:bg-[#0E7C5B]/15 border border-[#0E7C5B]/25 text-xs text-[#0B1F18] dark:text-blue-100 flex flex-wrap items-center justify-between gap-2">
             <span>
               سرکاری قانونی متن عربی اور انگریزی میں دستیاب ہے۔ آپ اوپر سے کسی بھی وقت زبان تبدیل کر سکتے ہیں۔
             </span>
             <button
               type="button"
               onClick={() => setLanguage('en')}
-              className="text-[#1764FF] dark:text-[#6CA2FF] font-bold underline"
+              className="text-[#0E7C5B] dark:text-[#6FD3AE] font-bold underline"
             >
               View in English
             </button>
@@ -205,7 +205,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
         )}
 
         {/* Mobile Document Switcher */}
-        <div className="flex md:hidden items-center gap-1 p-1 mb-6 rounded-xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66]">
+        <div className="flex md:hidden items-center gap-1 p-1 mb-6 rounded-xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534]">
           <a
             href={buildLegalPath('privacy')}
             onClick={(e) => {
@@ -214,7 +214,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             }}
             className={`flex-1 text-center px-3 py-2.5 rounded-lg text-xs font-bold transition-colors ${
               page === 'privacy'
-                ? 'bg-[#1764FF] text-white'
+                ? 'bg-[#0E7C5B] text-white'
                 : 'text-slate-600 dark:text-slate-300'
             }`}
           >
@@ -228,7 +228,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             }}
             className={`flex-1 text-center px-3 py-2.5 rounded-lg text-xs font-bold transition-colors ${
               page === 'terms'
-                ? 'bg-[#1764FF] text-white'
+                ? 'bg-[#0E7C5B] text-white'
                 : 'text-slate-600 dark:text-slate-300'
             }`}
           >
@@ -237,9 +237,9 @@ export const LegalPage: React.FC<LegalPageProps> = ({
         </div>
 
         {/* Hero / Header Block */}
-        <section className="pb-8 mb-8 border-b border-[#DCE6FA] dark:border-[#1F3B66] space-y-5">
+        <section className="pb-8 mb-8 border-b border-[#D9E8DD] dark:border-[#234534] space-y-5">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span className="font-bold text-[#1764FF] dark:text-[#6CA2FF]">
+            <span className="font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">
               {docData.eyebrow}
             </span>
             <span aria-hidden="true">·</span>
@@ -253,7 +253,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
           </div>
 
           <div className="space-y-3 max-w-3xl">
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1B32] dark:text-white text-balance">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0B1F18] dark:text-white text-balance">
               {docData.title}
             </h1>
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -266,9 +266,9 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             {docData.summaryPoints.map((item) => (
               <div
                 key={item.label}
-                className="p-4 rounded-2xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] shadow-xs space-y-1.5"
+                className="p-4 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] shadow-xs space-y-1.5"
               >
-                <div className="text-xs font-extrabold text-[#1764FF] dark:text-[#6CA2FF]">
+                <div className="text-xs font-extrabold text-[#0E7C5B] dark:text-[#6FD3AE]">
                   {item.label}
                 </div>
                 <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
@@ -283,12 +283,12 @@ export const LegalPage: React.FC<LegalPageProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Table of Contents */}
           <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
-            <div className="p-5 rounded-2xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] shadow-xs space-y-3">
-              <div className="flex items-center gap-2 text-xs font-extrabold text-[#0B1B32] dark:text-white">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] shadow-xs space-y-3">
+              <div className="flex items-center gap-2 text-xs font-extrabold text-[#0B1F18] dark:text-white">
                 {page === 'privacy' ? (
                   <ShieldCheck className="w-4 h-4 text-[#08C99B] shrink-0" />
                 ) : (
-                  <FileText className="w-4 h-4 text-[#1764FF] dark:text-[#6CA2FF] shrink-0" />
+                  <FileText className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE] shrink-0" />
                 )}
                 <span>{uiLabels.tocTitle}</span>
               </div>
@@ -297,9 +297,9 @@ export const LegalPage: React.FC<LegalPageProps> = ({
                   <a
                     key={section.id}
                     href={`#${section.id}`}
-                    className="flex items-baseline gap-2.5 px-2.5 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-300 hover:bg-[#F5F8FF] dark:hover:bg-[#173056] hover:text-[#1764FF] dark:hover:text-[#6CA2FF] transition-colors"
+                    className="flex items-baseline gap-2.5 px-2.5 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-300 hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C] hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] transition-colors"
                   >
-                    <span className="font-mono-num text-[11px] font-bold text-[#1764FF] dark:text-[#6CA2FF] shrink-0">
+                    <span className="font-mono-num text-[11px] font-bold text-[#0E7C5B] dark:text-[#6FD3AE] shrink-0">
                       {section.number}.
                     </span>
                     <span className="leading-snug">{section.title}</span>
@@ -309,7 +309,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             </div>
 
             {/* Cross-link Card */}
-            <div className="p-5 rounded-2xl bg-white dark:bg-[#122543] border border-[#DCE6FA] dark:border-[#1F3B66] shadow-xs space-y-3">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] shadow-xs space-y-3">
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 {uiLabels.otherDocPrompt}
               </p>
@@ -319,7 +319,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
                   e.preventDefault();
                   onNavigatePage(otherPage);
                 }}
-                className="inline-flex items-center gap-2 text-xs font-bold text-[#1764FF] dark:text-[#6CA2FF] hover:underline"
+                className="inline-flex items-center gap-2 text-xs font-bold text-[#0E7C5B] dark:text-[#6FD3AE] hover:underline"
               >
                 <Globe className="w-3.5 h-3.5 shrink-0" />
                 <span>{otherPage === 'privacy' ? uiLabels.privacyTab : uiLabels.termsTab}</span>
@@ -328,17 +328,17 @@ export const LegalPage: React.FC<LegalPageProps> = ({
           </aside>
 
           {/* Main Document Article */}
-          <article className="lg:col-span-8 bg-white dark:bg-[#122543] rounded-2xl border border-[#DCE6FA] dark:border-[#1F3B66] p-6 sm:p-8 shadow-xs space-y-8">
+          <article className="lg:col-span-8 bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-6 sm:p-8 shadow-xs space-y-8">
             {docData.sections.map((section, idx) => (
               <section
                 key={section.id}
                 id={section.id}
                 className={`scroll-mt-24 ${
-                  idx > 0 ? 'pt-8 border-t border-[#E6EEFC] dark:border-[#1F3B66]' : ''
+                  idx > 0 ? 'pt-8 border-t border-[#E4EFE6] dark:border-[#234534]' : ''
                 } space-y-4`}
               >
-                <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B1B32] dark:text-white flex items-baseline gap-2.5">
-                  <span className="font-mono-num text-base sm:text-lg text-[#1764FF] dark:text-[#6CA2FF] shrink-0">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-[#0B1F18] dark:text-white flex items-baseline gap-2.5">
+                  <span className="font-mono-num text-base sm:text-lg text-[#0E7C5B] dark:text-[#6FD3AE] shrink-0">
                     {section.number}.
                   </span>
                   <span>{section.title}</span>
@@ -364,7 +364,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
                       >
                         <span
                           aria-hidden="true"
-                          className="mt-2 w-1.5 h-1.5 rounded-full bg-[#1764FF] shrink-0"
+                          className="mt-2 w-1.5 h-1.5 rounded-full bg-[#0E7C5B] shrink-0"
                         />
                         <span>{bullet}</span>
                       </li>
@@ -375,11 +375,11 @@ export const LegalPage: React.FC<LegalPageProps> = ({
             ))}
 
             {/* Bottom Action Bar */}
-            <div className="pt-8 border-t border-[#E6EEFC] dark:border-[#1F3B66] flex flex-wrap items-center justify-between gap-4">
+            <div className="pt-8 border-t border-[#E4EFE6] dark:border-[#234534] flex flex-wrap items-center justify-between gap-4">
               <button
                 type="button"
                 onClick={() => onNavigatePage('home')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#1764FF] hover:bg-[#1052D8] transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#0E7C5B] hover:bg-[#0A6649] transition-colors"
               >
                 <BackIcon className="w-4 h-4 shrink-0" />
                 <span>{uiLabels.backHome}</span>
@@ -392,7 +392,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
                     e.preventDefault();
                     onNavigatePage('home', 'contact');
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-[#0B1B32] dark:text-slate-200 bg-[#F5F8FF] dark:bg-[#0E203A] border border-[#DCE6FA] dark:border-[#1F3B66] hover:border-[#1764FF]/50 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-[#0B1F18] dark:text-slate-200 bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] hover:border-[#0E7C5B]/50 transition-colors"
                 >
                   <span>{uiLabels.contactLink}</span>
                 </a>
@@ -404,7 +404,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({
 
       {/* Quiet Legal Footer */}
       <footer
-        className="border-t border-[#DCE6FA] dark:border-[#1F3B66] bg-white dark:bg-[#0B1B32] py-6 text-xs text-slate-500 dark:text-slate-400"
+        className="border-t border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#0B1F18] py-6 text-xs text-slate-500 dark:text-slate-400"
         dir={direction}
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -416,8 +416,8 @@ export const LegalPage: React.FC<LegalPageProps> = ({
                 e.preventDefault();
                 onNavigatePage('privacy');
               }}
-              className={`hover:text-[#1764FF] transition-colors ${
-                page === 'privacy' ? 'text-[#1764FF] dark:text-[#6CA2FF] font-bold' : ''
+              className={`hover:text-[#0E7C5B] transition-colors ${
+                page === 'privacy' ? 'text-[#0E7C5B] dark:text-[#6FD3AE] font-bold' : ''
               }`}
             >
               {t('privacyPolicy')}
@@ -429,8 +429,8 @@ export const LegalPage: React.FC<LegalPageProps> = ({
                 e.preventDefault();
                 onNavigatePage('terms');
               }}
-              className={`hover:text-[#1764FF] transition-colors ${
-                page === 'terms' ? 'text-[#1764FF] dark:text-[#6CA2FF] font-bold' : ''
+              className={`hover:text-[#0E7C5B] transition-colors ${
+                page === 'terms' ? 'text-[#0E7C5B] dark:text-[#6FD3AE] font-bold' : ''
               }`}
             >
               {t('termsOfService')}

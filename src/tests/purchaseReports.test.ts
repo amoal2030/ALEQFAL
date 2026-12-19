@@ -304,14 +304,15 @@ async function main() {
     // Unified «تقارير المشتريات» label across Desktop tab, Mobile option, and Page heading
     // Navigation is data-driven: the purchase_reports item carries the
     // «تقارير المشتريات» label (tabPurchaseReports) and 🧾 emoji, rendered
-    // identically in the desktop tabs and the mobile selector optgroups.
+    // identically in the desktop sidebar and the mobile chip navigation.
     assert.ok(
       /id: 'purchase_reports',\s*label: t\('tabPurchaseReports'\),\s*emoji: '🧾'/.test(src),
       'Manager navigation must define purchase_reports with «تقارير المشتريات» label and 🧾 emoji'
     );
     assert.ok(
-      src.includes('<optgroup') && src.includes('renderNavGroups(managerNavGroups'),
-      'Desktop tabs and mobile selector must render the same grouped manager navigation'
+      src.includes('renderNavGroups(managerNavGroups') &&
+        src.includes('renderMobileNav(managerNavGroups'),
+      'Desktop sidebar and mobile chips must render the same grouped manager navigation'
     );
     assert.ok(
       src.includes("managerTab === 'purchase_reports'") &&
