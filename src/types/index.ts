@@ -254,6 +254,9 @@ export interface Organization {
   driveLinkedAt?: string;
   driveMonthFolderIds?: Record<string, DriveMonthFolderRef>;
   driveConnected: boolean;
+  /** Organization's own logo as a compressed data URL (PNG/JPEG/WebP), null when removed. */
+  logoDataUrl?: string | null;
+  logoUpdatedAt?: string | null;
   driveWriteVerified?: boolean;
   driveWriteVerifiedAt?: string;
   driveLastHealthStatus?: DriveHealthStatus;

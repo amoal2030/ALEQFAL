@@ -23,6 +23,8 @@ import {
   Link2,
   Unlink,
   FolderTree,
+  ImagePlus,
+  Trash2,
 } from 'lucide-react';
 import {
   requestDriveAuthorization,
@@ -58,6 +60,7 @@ export const SettingsView: React.FC = () => {
     setCurrentBranch,
     currentUser,
     saveDriveConnection,
+    updateOrganizationLogo,
     recordDriveHealthFailure,
     disconnectDriveConnection,
     driveReadiness,
@@ -98,6 +101,80 @@ export const SettingsView: React.FC = () => {
       userProfile?.isActive &&
       currentUser.uid === currentOrg.ownerId
   );
+
+
+  // Organization logo (per-organization, owner-controlled)
+  const [logoBusy, setLogoBusy] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const [logoSuccess, setLogoSuccess] = useState<string | null>(null);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
+
+  const compressLogoFile = async (file: File): Promise<string> => {
+    const bitmap = await createImageBitmap(file);
+    const maxDim = 512;
+    const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('canvas-unavailable');
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    // Prefer WebP (keeps transparency); fall back to PNG, shrinking until small enough.
+    for (const type of ['image/webp', 'image/png']) {
+      for (const quality of [0.9, 0.8, 0.7, 0.6]) {
+        const url = canvas.toDataURL(type, quality);
+        if (url.startsWith(`data:${type}`) && url.length <= 180000) return url;
+      }
+    }
+    throw new Error('logo-too-large');
+  };
+
+  const handleLogoFile = async (file: File | undefined) => {
+    if (!file) return;
+    setLogoError(null);
+    setLogoSuccess(null);
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setLogoError(tr('اختر صورة بصيغة PNG أو JPG أو WebP', 'Choose a PNG, JPG, or WebP image', 'PNG، JPG یا WebP تصویر منتخب کریں'));
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setLogoError(tr('حجم الصورة أكبر من 5 ميغابايت', 'Image is larger than 5 MB', 'تصویر 5 MB سے بڑی ہے'));
+      return;
+    }
+    setLogoBusy(true);
+    try {
+      const dataUrl = await compressLogoFile(file);
+      await updateOrganizationLogo(dataUrl);
+      setLogoSuccess(tr('تم حفظ شعار المؤسسة', 'Organization logo saved', 'ادارے کا لوگو محفوظ ہو گیا'));
+    } catch (err) {
+      console.error('Organization logo save failed:', err);
+      setLogoError(
+        tr(
+          'تعذّر حفظ الشعار. تأكد من الصورة وحاول مرة أخرى',
+          'Could not save the logo. Check the image and try again',
+          'لوگو محفوظ نہیں ہو سکا۔ تصویر چیک کر کے دوبارہ کوشش کریں'
+        )
+      );
+    } finally {
+      setLogoBusy(false);
+      if (logoInputRef.current) logoInputRef.current.value = '';
+    }
+  };
+
+  const handleRemoveLogo = async () => {
+    setLogoError(null);
+    setLogoSuccess(null);
+    setLogoBusy(true);
+    try {
+      await updateOrganizationLogo(null);
+      setLogoSuccess(tr('تم حذف شعار المؤسسة', 'Organization logo removed', 'ادارے کا لوگو حذف ہو گیا'));
+    } catch (err) {
+      console.error('Organization logo removal failed:', err);
+      setLogoError(tr('تعذّر حذف الشعار، حاول مرة أخرى', 'Could not remove the logo, try again', 'لوگو حذف نہیں ہو سکا، دوبارہ کوشش کریں'));
+    } finally {
+      setLogoBusy(false);
+    }
+  };
 
   // Extract the Google provider specifically (never assume providerData[0])
   const googleProvider = currentUser?.providerData?.find((p) => p.providerId === 'google.com') || null;
@@ -742,6 +819,102 @@ export const SettingsView: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Column (2 Cols): Core Settings */}
         <div className="lg:col-span-2 space-y-6">
+          {/* Card: Organization Logo */}
+          <section className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 sm:p-6 shadow-sm space-y-4">
+            <div className="flex items-center gap-3 pb-4 border-b border-[#E4EFE6] dark:border-[#234534]">
+              <div className="w-10 h-10 rounded-xl bg-[#0E7C5B]/10 border border-[#0E7C5B]/20 text-[#0E7C5B] dark:text-[#6FD3AE] flex items-center justify-center">
+                <ImagePlus className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[#0B1F18] dark:text-white">
+                  {tr('شعار المؤسسة', 'Organization Logo', 'ادارے کا لوگو')}
+                </h3>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  {tr(
+                    'شعار خاص بمؤسستك يظهر في واجهة المنصة بدل الشعار الافتراضي',
+                    "Your organization's own logo, shown in the platform instead of the default logo",
+                    'آپ کے ادارے کا اپنا لوگو، جو پلیٹ فارم میں ڈیفالٹ لوگو کی جگہ دکھائی دیتا ہے'
+                  )}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="w-20 h-20 rounded-2xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] flex items-center justify-center overflow-hidden shrink-0">
+                {currentOrg?.logoDataUrl ? (
+                  <img
+                    src={currentOrg.logoDataUrl}
+                    alt={tr('شعار المؤسسة', 'Organization logo', 'ادارے کا لوگو')}
+                    className="w-full h-full object-contain"
+                  />
+                ) : (
+                  <Building2 className="w-8 h-8 text-slate-400" />
+                )}
+              </div>
+              <div className="space-y-2">
+                {isOrgOwner ? (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      ref={logoInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="hidden"
+                      onChange={(e) => void handleLogoFile(e.target.files?.[0])}
+                    />
+                    <button
+                      type="button"
+                      disabled={logoBusy}
+                      onClick={() => logoInputRef.current?.click()}
+                      className="px-4 py-2 rounded-xl bg-[#0E7C5B] text-white text-xs font-bold hover:bg-[#0A6649] disabled:opacity-50 transition-colors"
+                    >
+                      {logoBusy
+                        ? tr('جارٍ الحفظ...', 'Saving...', 'محفوظ ہو رہا ہے...')
+                        : currentOrg?.logoDataUrl
+                          ? tr('تغيير الشعار', 'Change logo', 'لوگو تبدیل کریں')
+                          : tr('رفع شعار', 'Upload logo', 'لوگو اپ لوڈ کریں')}
+                    </button>
+                    {currentOrg?.logoDataUrl && (
+                      <button
+                        type="button"
+                        disabled={logoBusy}
+                        onClick={() => void handleRemoveLogo()}
+                        className="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/35 text-rose-600 dark:text-rose-300 text-xs font-bold hover:bg-rose-100 disabled:opacity-50 transition-colors flex items-center gap-1.5"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        {tr('حذف الشعار', 'Remove logo', 'لوگو حذف کریں')}
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {tr(
+                      'مالك المؤسسة فقط يقدر يغيّر الشعار',
+                      'Only the organization owner can change the logo',
+                      'صرف ادارے کا مالک لوگو تبدیل کر سکتا ہے'
+                    )}
+                  </p>
+                )}
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  {tr(
+                    'PNG أو JPG أو WebP، حتى 5 ميغابايت، وتُضغط الصورة تلقائيًا قبل الحفظ',
+                    'PNG, JPG, or WebP up to 5 MB; the image is compressed automatically before saving',
+                    'PNG، JPG یا WebP، 5 MB تک؛ تصویر محفوظ کرنے سے پہلے خودکار طور پر کمپریس ہوتی ہے'
+                  )}
+                </p>
+                {logoSuccess && (
+                  <p className="text-xs font-semibold text-[#0A6649] dark:text-[#08C99B] flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4" /> {logoSuccess}
+                  </p>
+                )}
+                {logoError && (
+                  <p className="text-xs font-semibold text-rose-600 dark:text-rose-300 flex items-center gap-1.5">
+                    <AlertCircle className="w-4 h-4" /> {logoError}
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
+
           {/* Card 1: Organization Details */}
           <section className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 sm:p-6 shadow-sm space-y-5">
             <div className="flex items-center gap-3 pb-4 border-b border-[#E4EFE6] dark:border-[#234534]">

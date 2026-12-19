@@ -431,7 +431,15 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
           <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
             {/* Official Brand Logo + Org Info */}
             <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-              <BrandLogo size="sm" />
+              {currentOrg?.logoDataUrl ? (
+                <img
+                  src={currentOrg.logoDataUrl}
+                  alt={currentOrg.name || t('dashMyOrgDefault')}
+                  className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl object-contain bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] shrink-0"
+                />
+              ) : (
+                <BrandLogo size="sm" />
+              )}
               <div className="h-7 w-px bg-[#D9E8DD] dark:bg-[#234534] hidden sm:block shrink-0" />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 sm:gap-2">
@@ -592,6 +600,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                 className="pointer-events-none absolute -top-16 -end-16 w-44 h-44 rounded-full bg-[#08C99B]/20 blur-2xl"
               />
               <div className="relative">
+                {currentOrg?.logoDataUrl && (
+                  <img
+                    src={currentOrg.logoDataUrl}
+                    alt={currentOrg.name || t('dashMyOrgDefault')}
+                    className="mx-3 mb-3 h-14 w-14 rounded-2xl object-contain bg-white/95 p-1"
+                  />
+                )}
                 <p className="px-3 pb-1 text-sm font-extrabold text-white truncate">
                   {currentOrg?.name || t('dashMyOrgDefault')}
                 </p>

@@ -319,6 +319,7 @@ interface AuthContextType {
     monthFolderMap?: Record<string, DriveMonthFolderRef>;
   }) => Promise<void>;
   recordDriveHealthFailure: (errorMessage: string) => Promise<void>;
+  updateOrganizationLogo: (logoDataUrl: string | null) => Promise<void>;
   disconnectDriveConnection: () => Promise<void>;
   archiveClosingToDrive: (
     closingId: string,
@@ -3181,6 +3182,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
    * Strictly enforces organization owner identity (currentUser.uid === currentOrg.ownerId).
    * Never stores any OAuth access token or secret.
    */
+  const updateOrganizationLogo = async (logoDataUrl: string | null) => {
+    if (!currentUser || !currentOrg) throw new Error('No active organization');
+    if (currentUser.uid !== currentOrg.ownerId) {
+      throw new Error('Only the organization owner can change the organization logo');
+    }
+    if (
+      logoDataUrl !== null &&
+      (!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(logoDataUrl) ||
+        logoDataUrl.length > 200000)
+    ) {
+      throw new Error('Invalid logo image');
+    }
+    const nowIso = new Date().toISOString();
+    await updateDoc(doc(db, 'organizations', currentOrg.id), {
+      logoDataUrl,
+      logoUpdatedAt: nowIso,
+      updatedAt: nowIso,
+    });
+    setCurrentOrg((prev) =>
+      prev && prev.id === currentOrg.id
+        ? { ...prev, logoDataUrl, logoUpdatedAt: nowIso, updatedAt: nowIso }
+        : prev
+    );
+  };
+
   const saveDriveConnection = async (data: {
     driveAccountEmail: string;
     driveAccountName: string;
@@ -6893,6 +6919,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         reviewShiftClosing,
         adminCorrectClosing,
         saveDriveConnection,
+        updateOrganizationLogo,
         recordDriveHealthFailure,
         disconnectDriveConnection,
         archiveClosingToDrive,
