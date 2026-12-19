@@ -8,6 +8,7 @@ import {
   collection,
   deleteField,
   doc,
+  getDoc,
   getDocs,
   limit,
   orderBy,
@@ -1049,6 +1050,10 @@ export interface PurchaseInvoiceDeleteInput {
   purchase: Purchase;
   /** True when a purchaseArchives/{id} record is known to exist. */
   hasArchiveRecord?: boolean;
+  /** Item doc ids already loaded on screen; skips the items list query. */
+  knownItemIds?: string[];
+  /** Attachment doc ids from the invoice; skips the attachments list query. */
+  knownAttachmentIds?: string[];
   currency?: string;
   nowIso?: string;
 }
@@ -1104,24 +1109,41 @@ export async function deletePurchaseInvoice(
   const prepared = preparePurchaseInvoiceDeleteAuditLog(input);
   if (!prepared.ok) throw new Error(prepared.error);
   const { purchase } = input;
+  // Name the failing stage in the error so a rules denial can be traced to
+  // the exact read/write instead of guessing from a generic message.
+  let stage = 'قراءة أصناف الفاتورة';
   try {
-    const [itemsSnap, attachmentsSnap] = await Promise.all([
-      getDocs(collection(db, 'purchases', purchase.id, 'items')),
-      // The attachments list rule requires resource.data.orgId == the
-      // caller's orgId; Firestore rules are not filters, so the query must
-      // constrain orgId explicitly or it is denied outright.
-      getDocs(
-        query(
-          collection(db, 'attachments'),
-          where('orgId', '==', purchase.orgId),
-          where('purchaseId', '==', purchase.id)
+    const itemIds =
+      input.knownItemIds ??
+      (await getDocs(collection(db, 'purchases', purchase.id, 'items'))).docs.map((d) => d.id);
+    stage = 'قراءة مرفقات الفاتورة';
+    const attachmentIds =
+      input.knownAttachmentIds ??
+      (
+        await getDocs(
+          query(
+            collection(db, 'attachments'),
+            where('orgId', '==', purchase.orgId),
+            where('purchaseId', '==', purchase.id)
+          )
         )
-      ),
-    ]);
+      ).docs.map((d) => d.id);
+    stage = 'التحقق من سجل الأرشيف';
+    // Never delete a purchaseArchives doc that may not exist: the delete
+    // rule reads existing().orgId, which errors on a missing doc and
+    // denies the whole batch. Verify existence with one read; fall back to
+    // the screen's known state only if that read itself is denied.
+    let archiveExists = !!input.hasArchiveRecord;
+    try {
+      archiveExists = (await getDoc(doc(db, 'purchaseArchives', purchase.id))).exists();
+    } catch {
+      /* keep screen-known state */
+    }
+    stage = 'تنفيذ الحذف';
     const batch = writeBatch(db);
-    itemsSnap.docs.forEach((d) => batch.delete(d.ref));
-    attachmentsSnap.docs.forEach((d) => batch.delete(d.ref));
-    if (input.hasArchiveRecord) {
+    itemIds.forEach((id) => batch.delete(doc(db, 'purchases', purchase.id, 'items', id)));
+    attachmentIds.forEach((id) => batch.delete(doc(db, 'attachments', id)));
+    if (archiveExists) {
       batch.delete(doc(db, 'purchaseArchives', purchase.id));
     }
     batch.delete(doc(db, 'purchases', purchase.id));
@@ -1129,10 +1151,15 @@ export async function deletePurchaseInvoice(
     await batch.commit();
     invalidateSessionCache('purchases:');
     return {
-      deletedItems: itemsSnap.docs.length,
-      deletedAttachments: attachmentsSnap.docs.length,
+      deletedItems: itemIds.length,
+      deletedAttachments: attachmentIds.length,
     };
   } catch (err) {
-    throw mapPurchaseFirestoreError(err, OperationType.DELETE, `purchases/${purchase.id}`);
+    const mapped = mapPurchaseFirestoreError(
+      err,
+      OperationType.DELETE,
+      `purchases/${purchase.id}`
+    );
+    throw new Error(`${mapped.message} (المرحلة: ${stage})`);
   }
 }

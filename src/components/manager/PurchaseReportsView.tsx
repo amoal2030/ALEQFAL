@@ -476,6 +476,8 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
         userProfile,
         purchase: deletingPurchase,
         hasArchiveRecord: purchaseArchiveMap.has(deletingPurchase.id),
+        knownItemIds: itemsCache[deletingPurchase.id]?.map((i) => i.id),
+        knownAttachmentIds: deletingPurchase.attachmentIds,
         currency,
       });
       setPurchases((prev) => prev.filter((p) => p.id !== deletingPurchase.id));
