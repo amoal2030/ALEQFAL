@@ -148,6 +148,7 @@ export const FinancialReports: React.FC = () => {
   const [unifiedPurchases, setUnifiedPurchases] = useState<Purchase[] | null>(null);
   const [unifiedLoading, setUnifiedLoading] = useState(false);
   const [unifiedError, setUnifiedError] = useState<string | null>(null);
+  const [pendingUnifiedExport, setPendingUnifiedExport] = useState(false);
 
   React.useEffect(() => {
     if (reportMode !== 'unified' || !isManager || !currentOrg?.id || unifiedPurchases) return;
@@ -248,6 +249,35 @@ export const FinancialReports: React.FC = () => {
     }
   };
 
+  // The unified Excel button also lives in the page header (visible on
+  // mobile without scrolling to the unified section). Pressing it from
+  // the closings view switches to the unified report, loads the purchase
+  // invoices if needed, then exports once the data is ready.
+  const handleRequestUnifiedExport = () => {
+    if (exportingXlsx || pendingUnifiedExport) return;
+    setReportMode('unified');
+    if (unifiedReport && unifiedReport.rows.length > 0) {
+      void handleExportUnifiedXlsx();
+    } else {
+      setPendingUnifiedExport(true);
+    }
+  };
+
+  React.useEffect(() => {
+    if (!pendingUnifiedExport) return;
+    if (unifiedError) {
+      setPendingUnifiedExport(false);
+      return;
+    }
+    if (unifiedReport && !unifiedLoading) {
+      setPendingUnifiedExport(false);
+      if (unifiedReport.rows.length > 0) {
+        void handleExportUnifiedXlsx();
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingUnifiedExport, unifiedReport, unifiedLoading, unifiedError]);
+
   const currency = currentOrg?.currency || 'SAR';
   const locale = language === 'en' ? 'en-US' : language === 'ur' ? 'ur-PK' : 'ar-SA';
 
@@ -304,6 +334,22 @@ export const FinancialReports: React.FC = () => {
           actions={
             canExport ? (
               <>
+                {isManager && (
+                  <button
+                    type="button"
+                    onClick={handleRequestUnifiedExport}
+                    disabled={exportingXlsx || pendingUnifiedExport}
+                    className={`${BTN_SUCCESS} w-full sm:w-auto`}
+                  >
+                    <FileSpreadsheet className="w-4 h-4" />
+                    <span>
+                      {exportingXlsx || pendingUnifiedExport
+                        ? tr('جاري توليد Excel الموحد...', 'Generating unified Excel...', 'مشترکہ Excel تیار ہو رہا ہے...')
+                        : tr('تصدير Excel: المبيعات والمشتريات والصافي', 'Export Excel: Sales, Purchases & Net', 'Excel: فروخت، خریداری اور خالص')}
+                    </span>
+                  </button>
+                )}
+
                 <button type="button" onClick={handleExportCSV} className={BTN_SECONDARY}>
                   <Download className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                   <span>{tr('تصدير (CSV)', 'Export CSV', 'CSV ایکسپورٹ')}</span>
@@ -313,13 +359,13 @@ export const FinancialReports: React.FC = () => {
                   type="button"
                   onClick={handleExportXlsx}
                   disabled={exportingXlsx}
-                  className={BTN_SUCCESS}
+                  className={BTN_SECONDARY}
                 >
                   <FileSpreadsheet className="w-4 h-4" />
                   <span>
                     {exportingXlsx
                       ? tr('جاري التوليد...', 'Generating...', 'تیار ہو رہا ہے...')
-                      : tr('تصدير Excel: المبيعات والمشتريات والصافي', 'Export Excel: Sales, Purchases & Net', 'Excel: فروخت، خریداری اور خالص')}
+                      : tr('تصدير Excel الإقفالات', 'Export Closings Excel', 'کلوزنگز Excel ایکسپورٹ')}
                   </span>
                 </button>
 
@@ -573,18 +619,26 @@ export const FinancialReports: React.FC = () => {
                   'ہر قطار میں برانچ کی دن کی شفٹس اور اسی دن کی خریداری شامل ہے؛ خالص = کل فروخت \u2212 خریداری۔'
                 )}
               </p>
-              {canExport && unifiedReport && unifiedReport.rows.length > 0 && (
+              {canExport && (
                 <button
                   type="button"
-                  onClick={handleExportUnifiedXlsx}
-                  disabled={exportingXlsx}
-                  className={BTN_SUCCESS}
+                  onClick={handleRequestUnifiedExport}
+                  disabled={
+                    exportingXlsx ||
+                    pendingUnifiedExport ||
+                    unifiedLoading ||
+                    !unifiedReport ||
+                    unifiedReport.rows.length === 0
+                  }
+                  className={`${BTN_SUCCESS} w-full sm:w-auto`}
                 >
                   <FileSpreadsheet className="w-4 h-4" />
                   <span>
-                    {exportingXlsx
-                      ? tr('جاري التوليد...', 'Generating...', 'تیار ہو رہا ہے...')
-                      : tr('تصدير Excel: المبيعات والمشتريات والصافي', 'Export Excel: Sales, Purchases & Net', 'Excel: فروخت، خریداری اور خالص')}
+                    {exportingXlsx || pendingUnifiedExport
+                      ? tr('جاري توليد Excel الموحد...', 'Generating unified Excel...', 'مشترکہ Excel تیار ہو رہا ہے...')
+                      : unifiedLoading
+                        ? tr('جاري تحميل المشتريات...', 'Loading purchases...', 'خریداری لوڈ ہو رہی ہے...')
+                        : tr('تصدير Excel: المبيعات والمشتريات والصافي', 'Export Excel: Sales, Purchases & Net', 'Excel: فروخت، خریداری اور خالص')}
                   </span>
                 </button>
               )}
