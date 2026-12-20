@@ -654,10 +654,16 @@ async function main() {
     assert.equal(kpiRow.getCell(5).value, report.summary.totalVat);
 
     // Sheet 2: Invoices checks (row 1: banner, row 2: headers, rows 3..6: 4 invoices, row 7: totals)
+    // Excel rows are sorted by date ascending: oldest at the top of the sheet.
     const ws2 = wb.getWorksheet('تفاصيل الفواتير')!;
     assert.equal(ws2.rowCount, 7);
-    assert.equal(ws2.getRow(3).getCell(2).value, 'INV-2026-101');
-    assert.equal(ws2.getRow(3).getCell(12).value, 1092.5);
+    assert.deepEqual(
+      [3, 4, 5, 6].map((r) => ws2.getRow(r).getCell(1).value),
+      ['2026-04-20', '2026-11-03', '2026-11-14', '2026-11-18']
+    );
+    assert.equal(ws2.getRow(3).getCell(2).value, 'LEG-2026-011');
+    assert.equal(ws2.getRow(6).getCell(2).value, 'INV-2026-101');
+    assert.equal(ws2.getRow(6).getCell(12).value, 1092.5);
     assert.equal(ws2.getRow(7).getCell(8).value, report.summary.subtotalAmount);
     assert.equal(ws2.getRow(7).getCell(9).value, report.summary.totalDiscount);
     assert.equal(ws2.getRow(7).getCell(11).value, report.summary.totalVat);
@@ -667,8 +673,13 @@ async function main() {
     // row 1: banner, row 2: headers, rows 3..8: 6 item rows, row 9: total row
     const ws3 = wb.getWorksheet('أصناف الفواتير')!;
     assert.equal(ws3.rowCount, 9);
-    assert.equal(ws3.getRow(3).getCell(5).value, 'بن عربي محمص فاخر');
-    assert.equal(ws3.getRow(8).getCell(5).value, 'فاتورة إجمالية بدون تفصيل أصناف');
+    // Item rows follow the same ascending date order, oldest invoice first.
+    assert.deepEqual(
+      [3, 4, 5, 6, 7, 8].map((r) => ws3.getRow(r).getCell(1).value),
+      ['2026-04-20', '2026-11-03', '2026-11-14', '2026-11-14', '2026-11-18', '2026-11-18']
+    );
+    assert.equal(ws3.getRow(3).getCell(5).value, 'فاتورة إجمالية بدون تفصيل أصناف');
+    assert.equal(ws3.getRow(8).getCell(5).value, 'حليب طازج كامل الدسم');
     // Sum of all item rows + legacy subtotal equals exact report subtotalAmount (1961.50)
     assert.equal(ws3.getRow(9).getCell(8).value, report.summary.subtotalAmount);
   });

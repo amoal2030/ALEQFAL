@@ -717,6 +717,21 @@ export async function generatePurchaseReportExcel(params: {
   const orgName = org?.name || 'الإقفال | AL EQFAL';
   const dateTag = formatDateIsoLocal(generatedAt);
 
+  // Excel sheets read top-to-bottom by date: oldest invoice first, newest
+  // last. Within the same day keep a stable order (createdAt, then invoice
+  // number and branch) so one invoice's items stay together. The on-screen
+  // report order (newest first) is unchanged.
+  const sortedInvoices = [...report.invoices].sort((a, b) => {
+    if (a.date !== b.date) return a.date.localeCompare(b.date);
+    const byCreatedAt = (a.purchase.createdAt || '').localeCompare(
+      b.purchase.createdAt || ''
+    );
+    if (byCreatedAt !== 0) return byCreatedAt;
+    const byInvoiceNumber = a.invoiceNumber.localeCompare(b.invoiceNumber);
+    if (byInvoiceNumber !== 0) return byInvoiceNumber;
+    return a.branchName.localeCompare(b.branchName, 'ar');
+  });
+
   const workbook = new ExcelJS.Workbook();
   workbook.creator = 'AL EQFAL';
   workbook.created = generatedAt;
@@ -984,7 +999,7 @@ export async function generatePurchaseReportExcel(params: {
     ])
   );
 
-  report.invoices.forEach((inv, idx) => {
+  sortedInvoices.forEach((inv, idx) => {
     const r = wsInvoices.addRow([
       inv.date,
       inv.invoiceNumber,
@@ -1077,7 +1092,7 @@ export async function generatePurchaseReportExcel(params: {
   let itemsTotalHalalas = 0;
   let itemRowCount = 0;
 
-  for (const inv of report.invoices) {
+  for (const inv of sortedInvoices) {
     if (inv.items.length > 0) {
       for (const item of inv.items) {
         const lineHalalas = toHalalas(item.total);
