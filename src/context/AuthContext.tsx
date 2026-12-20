@@ -324,9 +324,15 @@ interface AuthContextType {
   disconnectDriveConnection: () => Promise<void>;
   archiveClosingToDrive: (
     closingId: string,
-    options?: { interactiveAuthIfNeeded?: boolean }
+    options?: { interactiveAuthIfNeeded?: boolean } & ClosingArchiveKnownData
   ) => Promise<ClosingArchiveRecord>;
-  archivePendingClosingsToDrive: (closingIds: string[]) => Promise<{
+  archivePendingClosingsToDrive: (
+    closingIds: string[],
+    options?: {
+      onProgress?: (done: number, total: number) => void;
+      knownByClosingId?: Record<string, ClosingArchiveKnownData>;
+    }
+  ) => Promise<{
     succeeded: string[];
     failed: Array<{ closingId: string; error: string }>;
   }>;
@@ -550,6 +556,12 @@ interface AuthContextType {
  * by per-invoice getDocFromServer calls in a large archive batch.
  * `knownArchive: null` means "known to have no archive record yet";
  * leaving it undefined means unknown, so the record is read (cache-first). */
+export interface ClosingArchiveKnownData {
+  knownClosing?: ShiftClosing;
+  knownArchive?: ClosingArchiveRecord | null;
+  knownBranch?: Branch;
+}
+
 export interface PurchaseArchiveKnownData {
   knownPurchase?: Purchase;
   knownArchive?: PurchaseArchiveRecord | null;
@@ -3598,7 +3610,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
    */
   const archiveClosingToDrive = async (
     closingId: string,
-    options?: { interactiveAuthIfNeeded?: boolean }
+    options?: { interactiveAuthIfNeeded?: boolean } & ClosingArchiveKnownData
   ): Promise<ClosingArchiveRecord> => {
     const interactiveAuthIfNeeded = options?.interactiveAuthIfNeeded ?? true;
 
@@ -3620,12 +3632,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     const closingDocRef = doc(db, 'closings', closingId);
-    const closingSnap = await getDocFromServer(closingDocRef).catch(() => getDoc(closingDocRef));
-    if (!closingSnap.exists()) {
-      throw new Error('سجل الإقفال غير موجود.');
+    // Read-quota saving: prefer data already loaded on screen, then the
+    // persistent local cache; only a cache miss costs a billed server read.
+    let closing: ShiftClosing;
+    if (options?.knownClosing && options.knownClosing.id === closingId) {
+      closing = options.knownClosing;
+    } else {
+      const inMemory = closings.find((c) => c.id === closingId);
+      if (inMemory) {
+        closing = inMemory;
+      } else {
+        const cachedSnap = await getDocFromCache(closingDocRef).catch(() => null);
+        const closingSnap =
+          cachedSnap && cachedSnap.exists() ? cachedSnap : await getDoc(closingDocRef);
+        if (!closingSnap.exists()) {
+          throw new Error('سجل الإقفال غير موجود.');
+        }
+        closing = { ...(closingSnap.data() as ShiftClosing), id: closingSnap.id };
+      }
     }
-
-    const closing = closingSnap.data() as ShiftClosing;
     if (closing.orgId !== targetOrgId) {
       throw new Error('لا يمكن أرشفة إقفال تابع لمؤسسة أخرى.');
     }
@@ -3635,11 +3660,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const { yearMonth } = assertValidIsoCalendarDate(closing.date);
 
-    let branch = branches.find((b) => b.id === closing.branchId && b.orgId === targetOrgId) || null;
+    let branch =
+      (options?.knownBranch &&
+      options.knownBranch.id === closing.branchId &&
+      options.knownBranch.orgId === targetOrgId
+        ? options.knownBranch
+        : null) ||
+      branches.find((b) => b.id === closing.branchId && b.orgId === targetOrgId) ||
+      null;
     if (!branch) {
-      const brSnap = await getDoc(doc(db, 'branches', closing.branchId));
+      const branchRef = doc(db, 'branches', closing.branchId);
+      const cachedBranchSnap = await getDocFromCache(branchRef).catch(() => null);
+      const brSnap =
+        cachedBranchSnap && cachedBranchSnap.exists()
+          ? cachedBranchSnap
+          : await getDoc(branchRef);
       if (brSnap.exists()) {
-        branch = brSnap.data() as Branch;
+        branch = { ...(brSnap.data() as Branch), id: brSnap.id };
       }
     }
     if (!branch || branch.orgId !== targetOrgId) {
@@ -3653,13 +3690,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const archiveDocRef = doc(db, 'closingArchives', closingId);
     let prevArchive: ClosingArchiveRecord | null = null;
-    try {
-      const archSnap = await getDocFromServer(archiveDocRef).catch(() => getDoc(archiveDocRef));
-      if (archSnap.exists()) {
-        prevArchive = archSnap.data() as ClosingArchiveRecord;
+    if (options && 'knownArchive' in options) {
+      prevArchive =
+        options.knownArchive &&
+        options.knownArchive.closingId === closingId &&
+        options.knownArchive.orgId === targetOrgId
+          ? options.knownArchive
+          : null;
+    } else {
+      prevArchive =
+        closingArchives.find((a) => a.closingId === closingId && a.orgId === targetOrgId) ||
+        null;
+      if (!prevArchive) {
+        const cachedArchSnap = await getDocFromCache(archiveDocRef).catch(() => null);
+        if (cachedArchSnap) {
+          prevArchive = cachedArchSnap.exists()
+            ? (cachedArchSnap.data() as ClosingArchiveRecord)
+            : null;
+        } else {
+          try {
+            const archSnap = await getDoc(archiveDocRef);
+            prevArchive = archSnap.exists()
+              ? (archSnap.data() as ClosingArchiveRecord)
+              : null;
+          } catch {
+            prevArchive = null;
+          }
+        }
       }
-    } catch {
-      prevArchive = closingArchives.find((a) => a.closingId === closingId && a.orgId === targetOrgId) || null;
     }
 
     // Already archived cleanly on current version -> safe idempotent return
@@ -3915,24 +3973,47 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   /**
-   * Batch archives multiple pending/stale/failed approved closings sequentially
+   * Batch archives multiple pending/stale/failed approved closings with 3 parallel workers
    * using the owner's single RAM Drive session.
    */
-  const archivePendingClosingsToDrive = async (closingIds: string[]) => {
+  const archivePendingClosingsToDrive = async (
+    closingIds: string[],
+    options?: {
+      onProgress?: (done: number, total: number) => void;
+      knownByClosingId?: Record<string, ClosingArchiveKnownData>;
+    }
+  ) => {
     const succeeded: string[] = [];
     const failed: Array<{ closingId: string; error: string }> = [];
+    const total = closingIds.length;
+    let done = 0;
+    let nextIndex = 0;
+    options?.onProgress?.(0, total);
 
-    for (const id of closingIds) {
-      try {
-        await archiveClosingToDrive(id, { interactiveAuthIfNeeded: true });
-        succeeded.push(id);
-      } catch (err: any) {
-        failed.push({
-          closingId: id,
-          error: err?.message || 'فشل رفع ملف Excel للإقفال',
-        });
+    const worker = async () => {
+      while (nextIndex < total) {
+        const id = closingIds[nextIndex];
+        nextIndex += 1;
+        try {
+          await archiveClosingToDrive(id, {
+            interactiveAuthIfNeeded: true,
+            ...(options?.knownByClosingId?.[id] || {}),
+          });
+          succeeded.push(id);
+        } catch (err: any) {
+          failed.push({
+            closingId: id,
+            error: err?.message || 'فشل رفع ملف Excel للإقفال',
+          });
+        } finally {
+          done += 1;
+          options?.onProgress?.(done, total);
+        }
       }
-    }
+    };
+
+    const concurrency = Math.min(3, total);
+    await Promise.all(Array.from({ length: concurrency }, () => worker()));
 
     return { succeeded, failed };
   };

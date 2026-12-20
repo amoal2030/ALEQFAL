@@ -67,6 +67,7 @@ export const ClosingsReview: React.FC = () => {
   const [archiveBusyId, setArchiveBusyId] = useState<string | null>(null);
   const [downloadBusyId, setDownloadBusyId] = useState<string | null>(null);
   const [batchArchiveLoading, setBatchArchiveLoading] = useState(false);
+  const [batchArchiveProgress, setBatchArchiveProgress] = useState<{ done: number; total: number } | null>(null);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [archiveFeedback, setArchiveFeedback] = useState<{
     type: 'success' | 'warning' | 'error';
@@ -131,7 +132,13 @@ export const ClosingsReview: React.FC = () => {
     setActionError(null);
     setArchiveFeedback(null);
     try {
-      const saved = await archiveClosingToDrive(closingId, { interactiveAuthIfNeeded: true });
+      const knownClosing = closings.find((c) => c.id === closingId);
+      const saved = await archiveClosingToDrive(closingId, {
+        interactiveAuthIfNeeded: true,
+        knownClosing,
+        knownArchive: archiveMap.get(closingId) || null,
+        knownBranch: knownClosing ? branches.find((b) => b.id === knownClosing.branchId) : undefined,
+      });
       setArchiveFeedback({
         type: 'success',
         message: tr(
@@ -158,9 +165,25 @@ export const ClosingsReview: React.FC = () => {
   const handleBatchArchive = async () => {
     if (pendingSyncClosings.length === 0) return;
     setBatchArchiveLoading(true);
+    setBatchArchiveProgress({ done: 0, total: pendingSyncClosings.length });
     setArchiveFeedback(null);
     try {
-      const result = await archivePendingClosingsToDrive(pendingSyncClosings.map((c) => c.id));
+      const result = await archivePendingClosingsToDrive(
+        pendingSyncClosings.map((c) => c.id),
+        {
+          onProgress: (done, total) => setBatchArchiveProgress({ done, total }),
+          knownByClosingId: Object.fromEntries(
+            pendingSyncClosings.map((c) => [
+              c.id,
+              {
+                knownClosing: c,
+                knownArchive: archiveMap.get(c.id) || null,
+                knownBranch: branches.find((b) => b.id === c.branchId),
+              },
+            ])
+          ),
+        }
+      );
       if (result.failed.length === 0) {
         setArchiveFeedback({
           type: 'success',
@@ -193,6 +216,7 @@ export const ClosingsReview: React.FC = () => {
       });
     } finally {
       setBatchArchiveLoading(false);
+      setBatchArchiveProgress(null);
     }
   };
 
@@ -430,7 +454,11 @@ export const ClosingsReview: React.FC = () => {
             <RefreshCw className={`w-3.5 h-3.5 ${batchArchiveLoading ? 'animate-spin' : ''}`} />
             <span>
               {batchArchiveLoading
-                ? tr('جاري رفع والتحقق من الملفات...', 'Uploading & verifying files...', 'فائلیں اپ لوڈ اور تصدیق ہو رہی ہیں...')
+                ? tr(
+                    `جارٍ الأرشفة ${batchArchiveProgress?.done ?? 0} من ${batchArchiveProgress?.total ?? pendingSyncClosings.length}...`,
+                    `Archiving ${batchArchiveProgress?.done ?? 0} of ${batchArchiveProgress?.total ?? pendingSyncClosings.length}...`,
+                    `آرکائیو ہو رہا ہے ${batchArchiveProgress?.done ?? 0} از ${batchArchiveProgress?.total ?? pendingSyncClosings.length}...`
+                  )
                 : tr('أرشفة الكل في Google Drive', 'Archive All to Google Drive', 'سب کو Google Drive میں آرکائیو کریں')}
             </span>
           </button>
