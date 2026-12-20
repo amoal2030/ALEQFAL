@@ -3,22 +3,22 @@ import { X } from 'lucide-react';
 
 // Shared Button & Input Class Tokens — Official AL EQFAL Palette (#0E7C5B / #0B1F18 / #08C99B / #FFFFFF / #F3F7F1)
 export const BTN_PRIMARY =
-  'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0E7C5B] hover:bg-[#0A6649] active:bg-[#0D43B5] text-white text-xs sm:text-sm font-bold shadow-xs transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none';
+  'inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[50px] rounded-2xl bg-gradient-to-b from-[#0E7C5B] to-[#0B6B4F] hover:from-[#0A6649] hover:to-[#073F30] text-white text-sm font-extrabold shadow-md shadow-[#0B6B4F]/25 transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none';
 
 export const BTN_SECONDARY =
-  'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[#D5E5D8] dark:border-[#2A5240] bg-white dark:bg-[#1A3529] hover:bg-[#F3F7F1] dark:hover:bg-[#1B365E] text-[#0B1F18] dark:text-white text-xs sm:text-sm font-bold transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none';
+  'inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[50px] rounded-2xl border border-[#E3DCC8] dark:border-[#2A5240] bg-white dark:bg-[#1A3529] hover:bg-[#FAF6EC] dark:hover:bg-[#1B365E] text-[#0B1F18] dark:text-white text-sm font-extrabold shadow-xs transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none';
 
 export const BTN_SUCCESS =
-  'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#08C99B] hover:bg-[#06B289] active:bg-[#059676] text-[#0B1F18] text-xs sm:text-sm font-bold shadow-xs transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none';
+  'inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[50px] rounded-2xl bg-gradient-to-b from-[#E9C46A] to-[#C9A227] hover:from-[#DDB84F] hover:to-[#B08E1E] text-[#0B1F18] text-sm font-extrabold shadow-md shadow-[#C9A227]/30 transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none';
 
 export const INPUT_CLASS =
-  'w-full px-3.5 py-2.5 rounded-xl border border-[#D5E5D8] dark:border-[#2A5240] bg-white dark:bg-[#0F261E] text-sm text-[#0B1F18] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400/80 focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20 transition-colors';
+  'w-full px-4 py-3 min-h-[50px] rounded-2xl border border-[#E3DCC8] dark:border-[#2A5240] bg-white dark:bg-[#0F261E] text-sm text-[#0B1F18] dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-400/80 focus:outline-none focus:border-[#0B6B4F] focus:ring-2 focus:ring-[#C9A227]/30 transition-colors';
 
 export const SELECT_CLASS =
-  'w-full px-3.5 py-2.5 rounded-xl border border-[#D5E5D8] dark:border-[#2A5240] bg-white dark:bg-[#0F261E] text-sm text-[#0B1F18] dark:text-white focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20 transition-colors';
+  'w-full px-4 py-3 min-h-[50px] rounded-2xl border border-[#E3DCC8] dark:border-[#2A5240] bg-white dark:bg-[#0F261E] text-sm text-[#0B1F18] dark:text-white focus:outline-none focus:border-[#0B6B4F] focus:ring-2 focus:ring-[#C9A227]/30 transition-colors';
 
 export const TABLE_WRAPPER =
-  'bg-white dark:bg-[#12291F] rounded-2xl border border-[#DFEBE0] dark:border-[#234534] shadow-xs overflow-hidden';
+  'bg-white dark:bg-[#12291F] rounded-3xl border border-[#EFE8D4] dark:border-[#234534] shadow-sm overflow-hidden';
 
 export const TABLE_HEAD =
   'bg-[#F3F7F1] dark:bg-[#0F213C] border-b border-[#DFEBE0] dark:border-[#234534] text-[11px] font-bold tracking-wide text-[#4C6656] dark:text-slate-300';
@@ -63,8 +63,9 @@ export const PageHeader: React.FC<{
 }> = ({ title, subtitle, icon, actions }) => (
   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
     <div className="flex items-start gap-3 min-w-0">
+      <span aria-hidden="true" className="w-1.5 self-stretch min-h-[44px] rounded-full bg-gradient-to-b from-[#E9C46A] to-[#C9A227] shrink-0" />
       {icon && (
-        <div className="w-10 h-10 rounded-xl bg-[#0E7C5B]/10 dark:bg-[#0E7C5B]/20 border border-[#0E7C5B]/20 dark:border-[#0E7C5B]/35 text-[#0E7C5B] dark:text-[#8FE0BE] flex items-center justify-center shrink-0">
+        <div className="w-11 h-11 rounded-full bg-[#0B6B4F]/10 dark:bg-[#0E7C5B]/20 border border-[#C9A227]/40 text-[#0B6B4F] dark:text-[#8FE0BE] flex items-center justify-center shrink-0">
           {icon}
         </div>
       )}
@@ -92,13 +93,14 @@ export const SurfaceCard: React.FC<{
   noPadding?: boolean;
 }> = ({ children, className = '', title, subtitle, headerAction, noPadding = false }) => (
   <div
-    className={`bg-white dark:bg-[#12291F] rounded-2xl border border-[#DFEBE0] dark:border-[#234534] shadow-xs ${className}`}
+    className={`bg-white dark:bg-[#12291F] rounded-3xl border border-[#EFE8D4] dark:border-[#234534] shadow-sm ${className}`}
   >
     {(title || headerAction) && (
       <div className="px-5 py-4 border-b border-[#EAF2EA] dark:border-[#1B3459] flex flex-wrap items-center justify-between gap-3">
         <div>
           {title && (
-            <h3 className="text-sm sm:text-base font-extrabold text-[#0B1F18] dark:text-white">
+            <h3 className="flex items-center gap-2 text-sm sm:text-base font-extrabold text-[#0B1F18] dark:text-white">
+              <span aria-hidden="true" className="w-1 h-5 rounded-full bg-gradient-to-b from-[#E9C46A] to-[#C9A227] shrink-0" />
               {title}
             </h3>
           )}
@@ -133,12 +135,13 @@ export const KpiStatCard: React.FC<{
   className?: string;
 }> = ({ label, value, sublabel, icon, tone = 'blue', className = '' }) => (
   <div
-    className={`bg-white dark:bg-[#12291F] rounded-2xl border border-[#DFEBE0] dark:border-[#234534] p-4 sm:p-5 shadow-xs transition-colors ${className}`}
+    className={`relative overflow-hidden bg-white dark:bg-[#12291F] rounded-3xl border border-[#EFE8D4] dark:border-[#234534] p-4 sm:p-5 shadow-sm transition-all hover:shadow-md ${className}`}
   >
+    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-l from-[#0B6B4F] via-[#08C99B] to-[#C9A227]" />
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
         <p className="text-xs font-bold text-[#55705F] dark:text-slate-300 truncate">{label}</p>
-        <div className="text-xl sm:text-2xl font-extrabold text-[#0B1F18] dark:text-white mt-1.5 tabular-nums tracking-tight">
+        <div className="text-2xl sm:text-[28px] leading-tight font-extrabold text-[#0B6B4F] dark:text-white mt-1.5 tabular-nums tracking-tight">
           {value}
         </div>
         {sublabel && (
@@ -149,7 +152,7 @@ export const KpiStatCard: React.FC<{
       </div>
       {icon && (
         <div
-          className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${KPI_ICON_TONES[tone]}`}
+          className={`w-11 h-11 rounded-full border flex items-center justify-center shrink-0 ${KPI_ICON_TONES[tone]}`}
         >
           {icon}
         </div>

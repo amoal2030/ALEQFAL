@@ -18,7 +18,8 @@
     --brand-teal: #08C99B;
     --brand-teal-dark: #059676;
     --brand-white: #FFFFFF;
-    --brand-canvas-light: #F3F7F1;
+    --brand-canvas-light: #FAF6EC;
+    --brand-gold: #C9A227;
     --brand-border-light: #DCE9DE;
   }
 
@@ -275,4 +276,46 @@
 }
 .scrollbar-none::-webkit-scrollbar {
   display: none;
+}
+
+/* ============================================================
+   HR-app style refresh (2026-12-20): emerald + gold, white
+   rounded cards, soft shadows, comfortable controls.
+   Visual only — no logic, permissions or tab ids changed.
+   ============================================================ */
+body { background: #FAF6EC; }
+.dark body { background: #0B1F18; }
+
+/* Rounder cards everywhere (unlayered rules win over utilities) */
+.rounded-lg { border-radius: 14px; }
+.rounded-xl { border-radius: 18px; }
+.rounded-2xl { border-radius: 22px; }
+.rounded-3xl { border-radius: 28px; }
+
+/* Soft, warm card shadows instead of flat borders */
+.shadow-xs { box-shadow: 0 2px 10px rgba(11, 107, 79, 0.07), 0 1px 3px rgba(11, 31, 24, 0.05); }
+.shadow-sm { box-shadow: 0 4px 16px rgba(11, 107, 79, 0.09), 0 1px 4px rgba(11, 31, 24, 0.05); }
+.shadow-md { box-shadow: 0 8px 24px rgba(11, 107, 79, 0.12), 0 2px 6px rgba(11, 31, 24, 0.06); }
+.shadow-lg { box-shadow: 0 14px 34px rgba(11, 107, 79, 0.16), 0 4px 10px rgba(11, 31, 24, 0.07); }
+
+/* Comfortable rounded fields with a gold-tinted focus ring */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select, textarea {
+  border-radius: 16px;
+  min-height: 48px;
+}
+textarea { min-height: 72px; }
+input:focus, select:focus, textarea:focus {
+  border-color: #0B6B4F !important;
+  box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.28);
+  outline: none;
+}
+
+/* Gentle press feedback on interactive elements */
+button { transition: transform .12s ease, background-color .15s ease, border-color .15s ease, box-shadow .15s ease; }
+button:not(:disabled):active { transform: scale(0.98); }
+
+@media print {
+  .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl { border-radius: 8px; }
+  .shadow-xs, .shadow-sm, .shadow-md, .shadow-lg { box-shadow: none; }
 }

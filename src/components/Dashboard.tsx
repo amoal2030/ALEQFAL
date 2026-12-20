@@ -159,16 +159,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
   };
 
   const tabClass = (active: boolean) =>
-    `w-full px-3 py-2.5 rounded-2xl transition-all flex items-center gap-2.5 text-[13px] ${
+    `w-full px-3 py-3 min-h-[50px] rounded-2xl transition-all flex items-center gap-3 text-sm ${
       active
-        ? 'bg-white text-[#0B1F18] shadow-lg shadow-black/20 font-extrabold'
+        ? 'bg-white text-[#0B1F18] shadow-lg shadow-black/20 ring-2 ring-[#C9A227]/70 font-extrabold'
         : 'text-emerald-50/75 hover:text-white hover:bg-white/10 font-semibold'
     }`;
 
   const mobileTabClass = (active: boolean) =>
-    `px-3.5 py-2 rounded-full transition-all whitespace-nowrap flex items-center gap-1.5 text-xs shrink-0 ${
+    `px-4 py-2.5 min-h-[44px] rounded-full transition-all whitespace-nowrap flex items-center gap-2 text-[13px] shrink-0 ${
       active
-        ? 'bg-[#0E7C5B] text-white shadow-md shadow-[#0E7C5B]/30 font-extrabold'
+        ? 'bg-gradient-to-b from-[#0E7C5B] to-[#0B6B4F] text-white shadow-md shadow-[#0B6B4F]/35 ring-2 ring-[#C9A227]/60 font-extrabold'
         : 'bg-white dark:bg-[#12291F] text-slate-600 dark:text-slate-300 border border-[#D9E8DD] dark:border-[#234534] font-semibold'
     }`;
 
@@ -194,7 +194,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
           id: 'overview',
           label: t('tabOverview'),
           emoji: '📊',
-          icon: <TrendingUp className="w-3.5 h-3.5" />,
+          mobileLabel: tr('الرئيسية', 'Home', 'ہوم'),
+          icon: <TrendingUp className="w-[18px] h-[18px]" />,
         },
       ],
     },
@@ -205,20 +206,23 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
           id: 'closings',
           label: t('tabClosings'),
           emoji: '📑',
-          icon: <FileSpreadsheet className="w-3.5 h-3.5" />,
+          mobileLabel: tr('الإقفالات', 'Closings', 'بندش'),
+          icon: <FileSpreadsheet className="w-[18px] h-[18px]" />,
           badge: pendingCount,
         },
         {
           id: 'purchase_reports',
           label: t('tabPurchaseReports'),
           emoji: '🧾',
-          icon: <BarChart3 className="w-3.5 h-3.5" />,
+          mobileLabel: tr('المشتريات', 'Purchases', 'خریداری'),
+          icon: <BarChart3 className="w-[18px] h-[18px]" />,
         },
         {
           id: 'suppliers',
           label: t('tabSuppliers'),
           emoji: '🚚',
-          icon: <Truck className="w-3.5 h-3.5" />,
+          mobileLabel: tr('الموردون', 'Suppliers', 'سپلائرز'),
+          icon: <Truck className="w-[18px] h-[18px]" />,
         },
       ],
     },
@@ -229,7 +233,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
           id: 'reports',
           label: t('tabReports'),
           emoji: '📈',
-          icon: <FileText className="w-3.5 h-3.5" />,
+          mobileLabel: tr('التقارير', 'Reports', 'رپورٹس'),
+          icon: <FileText className="w-[18px] h-[18px]" />,
         },
       ],
     },
@@ -240,15 +245,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
           id: 'branches',
           label: t('tabBranches'),
           emoji: '🏢',
-          icon: <GitBranch className="w-3.5 h-3.5" />,
+          mobileLabel: tr('الفروع', 'Branches', 'برانچیں'),
+          icon: <GitBranch className="w-[18px] h-[18px]" />,
           suffix: `(${branches.length})`,
         },
         {
           id: 'employees',
           label: t('tabEmployees'),
-          mobileLabel: t('tabEmployeesFull'),
           emoji: '👥',
-          icon: <Users className="w-3.5 h-3.5" />,
+          mobileLabel: tr('الموظفون', 'Staff', 'ملازمین'),
+          icon: <Users className="w-[18px] h-[18px]" />,
         },
       ],
     },
@@ -258,16 +264,16 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
         {
           id: 'audit',
           label: t('tabAudit'),
-          mobileLabel: t('tabAuditFull'),
           emoji: '🛡️',
-          icon: <History className="w-3.5 h-3.5" />,
+          mobileLabel: tr('الرقابة', 'Audit', 'نگرانی'),
+          icon: <History className="w-[18px] h-[18px]" />,
         },
         {
           id: 'settings',
           label: t('tabSettings'),
-          mobileLabel: t('tabSettingsFull'),
           emoji: '⚙️',
-          icon: <Settings className="w-3.5 h-3.5" />,
+          mobileLabel: tr('الإعدادات', 'Settings', 'ترتیبات'),
+          icon: <Settings className="w-[18px] h-[18px]" />,
         },
       ],
     },
@@ -281,7 +287,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
           id: 'workspace' as StaffDashboardTab,
           label: t('tabShiftsEntry'),
           emoji: '🕐',
-          icon: <Clock className="w-3.5 h-3.5" />,
+          icon: <Clock className="w-[18px] h-[18px]" />,
         },
         ...(canSupervisorReviewClosings
           ? [
@@ -289,7 +295,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                 id: 'closings' as StaffDashboardTab,
                 label: t('tabClosings'),
                 emoji: '📑',
-                icon: <FileSpreadsheet className="w-3.5 h-3.5" />,
+                icon: <FileSpreadsheet className="w-[18px] h-[18px]" />,
                 badge: pendingCount,
               },
             ]
@@ -305,7 +311,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                 id: 'purchases' as StaffDashboardTab,
                 label: t('tabPurchasesEntry'),
                 emoji: '🛍️',
-                icon: <ShoppingBag className="w-3.5 h-3.5" />,
+                icon: <ShoppingBag className="w-[18px] h-[18px]" />,
               },
             ]
           : []),
@@ -315,7 +321,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                 id: 'suppliers' as StaffDashboardTab,
                 label: t('tabSuppliersShort'),
                 emoji: '🚚',
-                icon: <Truck className="w-3.5 h-3.5" />,
+                icon: <Truck className="w-[18px] h-[18px]" />,
               },
             ]
           : []),
@@ -329,7 +335,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
               id: 'reports' as StaffDashboardTab,
               label: t('tabReportsShort'),
               emoji: '📈',
-              icon: <FileText className="w-3.5 h-3.5" />,
+              icon: <FileText className="w-[18px] h-[18px]" />,
             },
           ]
         : [],
@@ -357,7 +363,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                 aria-current={activeTab === item.id ? 'page' : undefined}
               >
                 <span
-                  className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
+                  className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
                     activeTab === item.id
                       ? 'bg-[#0E7C5B]/12 text-[#0E7C5B]'
                       : 'bg-white/10 text-emerald-100'
@@ -389,7 +395,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
   ) => (
     <nav
       aria-label={t('dashChooseScreen')}
-      className="lg:hidden sticky top-16 sm:top-20 z-30 -mx-4 px-4 py-2.5 bg-[#F3F7F1]/90 dark:bg-[#0B1F18]/90 backdrop-blur-md flex items-center gap-2 overflow-x-auto scrollbar-none no-print"
+      className="lg:hidden sticky top-16 sm:top-20 z-30 -mx-4 px-4 py-2.5 bg-[#FAF6EC]/90 dark:bg-[#0B1F18]/90 backdrop-blur-md flex items-center gap-2 overflow-x-auto scrollbar-none no-print"
     >
       {groups.flatMap((group) =>
         group.items.map((item) => (
@@ -402,7 +408,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
           >
             {item.icon}
             <span>
-              {item.label}
+              {item.mobileLabel ?? item.label}
               {item.suffix ? ` ${item.suffix}` : ''}
             </span>
             {item.badge !== undefined && item.badge > 0 && (
@@ -422,7 +428,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
 
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#F3F7F1] dark:bg-[#0B1F18] text-[#0B1F18] dark:text-white transition-colors"
+      className="min-h-screen flex flex-col bg-[#FAF6EC] dark:bg-[#0B1F18] text-[#0B1F18] dark:text-white transition-colors"
       dir={direction}
     >
       {/* Top Organization Header */}
