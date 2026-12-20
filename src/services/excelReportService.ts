@@ -964,6 +964,120 @@ export async function generateClosingsSummaryExcel(params: {
 }
 
 /**
+ * Generates an RTL Excel (.xlsx) unified branch report linking shift
+ * closings with purchase invoices per day and branch.
+ */
+export async function generateUnifiedBranchReportExcel(params: {
+  rows: import('../utils/unifiedBranchReport').UnifiedBranchReportRow[];
+  totals: import('../utils/unifiedBranchReport').UnifiedBranchReport['totals'];
+  org?: Organization | null;
+}): Promise<{ bytes: Uint8Array; fileName: string }> {
+  const { rows, totals, org } = params;
+  const currency = org?.currency || 'SAR';
+
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = 'AL EQFAL';
+  workbook.created = new Date();
+  workbook.modified = new Date();
+
+  const ws = workbook.addWorksheet('الورديات والمشتريات', {
+    views: [{ rightToLeft: true }],
+    pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1 },
+  });
+
+  ws.columns = [
+    { key: 'date', width: 14 },
+    { key: 'branch', width: 22 },
+    { key: 'periods', width: 18 },
+    { key: 'cash', width: 16 },
+    { key: 'card', width: 16 },
+    { key: 'total', width: 18 },
+    { key: 'purchases', width: 20 },
+    { key: 'net', width: 18 },
+  ];
+
+  ws.mergeCells('A1:H1');
+  const titleCell = ws.getCell('A1');
+  titleCell.value = `تقرير الفروع الموحد — الورديات والمشتريات — ${org?.name || 'AL EQFAL'}`;
+  titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF073F30' } };
+  titleCell.font = { name: 'Arial', size: 13, bold: true, color: { argb: 'FFFFFFFF' } };
+  titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
+  ws.getRow(1).height = 30;
+
+  const headerRow = ws.addRow([
+    'التاريخ',
+    'الفرع',
+    'الورديات',
+    `الكاش (${currency})`,
+    `الشبكة (${currency})`,
+    `إجمالي المبيعات (${currency})`,
+    `المشتريات (${currency})`,
+    `الصافي (${currency})`,
+  ]);
+  headerRow.height = 24;
+  headerRow.eachCell((cell) => {
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0B6B4F' } };
+    cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.alignment = { horizontal: 'center', vertical: 'middle' };
+    cell.border = CELL_BORDER;
+  });
+
+  const periodLabelAr = (periods: string[]) =>
+    periods.length === 0
+      ? '—'
+      : periods.map((p) => (p === 'morning' ? 'صباحية' : 'مسائية')).join(' + ');
+
+  for (const r of rows) {
+    const row = ws.addRow([
+      r.date,
+      r.branchName,
+      periodLabelAr(r.periods),
+      r.cashSales,
+      r.cardSales,
+      r.totalSales,
+      r.purchasesTotal,
+      r.net,
+    ]);
+    row.height = 20;
+    row.eachCell((cell, colNumber) => {
+      cell.border = CELL_BORDER;
+      cell.font = { name: 'Arial', size: 10, color: { argb: 'FF0F172A' } };
+      if (colNumber >= 4) {
+        cell.numFmt = '#,##0.00';
+        cell.alignment = { horizontal: 'center', vertical: 'middle' };
+      } else {
+        cell.alignment = { horizontal: 'right', vertical: 'middle' };
+      }
+    });
+  }
+
+  const totalRow = ws.addRow([
+    `إجمالي الفترة (${totals.closingsCount} وردية، ${totals.purchasesCount} فاتورة مشتريات)`,
+    '',
+    '',
+    totals.cashSales,
+    totals.cardSales,
+    totals.totalSales,
+    totals.purchasesTotal,
+    totals.net,
+  ]);
+  ws.mergeCells(`A${totalRow.number}:C${totalRow.number}`);
+  totalRow.height = 24;
+  totalRow.eachCell((cell, colNumber) => {
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+    cell.font = { name: 'Arial', size: 10, bold: true, color: { argb: 'FF0B192C' } };
+    cell.border = CELL_BORDER;
+    if (colNumber >= 4) cell.numFmt = '#,##0.00';
+    cell.alignment = { horizontal: 'center', vertical: 'middle' };
+  });
+
+  const rawBuffer = await workbook.xlsx.writeBuffer();
+  const bytes = rawBuffer instanceof Uint8Array ? rawBuffer : new Uint8Array(rawBuffer);
+  const dateTag = new Date().toISOString().split('T')[0];
+  return { bytes, fileName: `AL_EQFAL_Unified_Report_${dateTag}.xlsx` };
+}
+
+/**
  * Triggers a clean browser download for generated .xlsx bytes without any popup blockers.
  */
 export function downloadXlsxBytes(bytes: Uint8Array, fileName: string): void {

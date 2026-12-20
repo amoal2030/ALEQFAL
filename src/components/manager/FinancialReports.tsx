@@ -9,8 +9,12 @@ import {
 } from '../../utils/accounting';
 import {
   generateClosingsSummaryExcel,
+  generateUnifiedBranchReportExcel,
   downloadXlsxBytes,
 } from '../../services/excelReportService';
+import { fetchOrganizationPurchasesForReport } from '../../services/purchaseReportService';
+import { buildUnifiedBranchReport } from '../../utils/unifiedBranchReport';
+import type { Purchase } from '../../types';
 import {
   BadgeVariant,
   BTN_PRIMARY,
@@ -134,6 +138,98 @@ export const FinancialReports: React.FC = () => {
 
   const [exportingXlsx, setExportingXlsx] = useState(false);
 
+  // Unified branch report (shifts + purchase invoices). Manager-only,
+  // because purchase invoices are manager-scoped; purchases come from the
+  // same session-cached fetch the purchase reports screen uses, so opening
+  // this view after that screen costs no extra Firestore reads.
+  const isManager = userProfile?.role === 'manager' && userProfile?.isActive === true;
+  const [reportMode, setReportMode] = useState<'closings' | 'unified'>('closings');
+  const [unifiedPurchases, setUnifiedPurchases] = useState<Purchase[] | null>(null);
+  const [unifiedLoading, setUnifiedLoading] = useState(false);
+  const [unifiedError, setUnifiedError] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (reportMode !== 'unified' || !isManager || !currentOrg?.id || unifiedPurchases) return;
+    let cancelled = false;
+    setUnifiedLoading(true);
+    setUnifiedError(null);
+    fetchOrganizationPurchasesForReport(userProfile, currentOrg.id)
+      .then((list) => {
+        if (!cancelled) setUnifiedPurchases(list);
+      })
+      .catch((err: any) => {
+        if (!cancelled) {
+          setUnifiedError(
+            err?.message ||
+              tr(
+                'تعذر تحميل فواتير المشتريات.',
+                'Failed to load purchase invoices.',
+                'خریداری کے انوائس لوڈ نہیں ہو سکے۔'
+              )
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setUnifiedLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reportMode, isManager, currentOrg?.id]);
+
+  const unifiedReport = React.useMemo(() => {
+    if (!unifiedPurchases) return null;
+    const inRange = (date: string) => {
+      if (dateFilterType === 'today') return date === todayStr;
+      if (dateFilterType === 'week') return date >= oneWeekAgo && date <= todayStr;
+      if (dateFilterType === 'month') return date >= firstOfMonth;
+      if (dateFilterType === 'year') return date >= firstOfYear;
+      if (dateFilterType === 'custom') {
+        if (fromDate && date < fromDate) return false;
+        if (toDate && date > toDate) return false;
+      }
+      return true;
+    };
+    const branchNameById = new Map(branches.map((b) => [b.id, b.name]));
+    const purchasesInScope = unifiedPurchases
+      .filter((p) => inRange(p.date))
+      .filter((p) => selectedBranchId === 'all' || p.branchId === selectedBranchId)
+      .map((p) => ({ ...p, branchName: p.branchName || branchNameById.get(p.branchId) || '' }));
+    // Closings keep the approval scope; employee/period filters do not
+    // apply to the day-level unified view.
+    const closingsInScope = closings
+      .filter((c) => statusScope === 'all' || c.status === statusScope)
+      .filter((c) => inRange(c.date))
+      .filter((c) => selectedBranchId === 'all' || c.branchId === selectedBranchId);
+    return buildUnifiedBranchReport(closingsInScope, purchasesInScope);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    unifiedPurchases,
+    closings,
+    branches,
+    statusScope,
+    dateFilterType,
+    fromDate,
+    toDate,
+    selectedBranchId,
+  ]);
+
+  const handleExportUnifiedXlsx = async () => {
+    if (exportingXlsx || !unifiedReport) return;
+    setExportingXlsx(true);
+    try {
+      const { bytes, fileName } = await generateUnifiedBranchReportExcel({
+        rows: unifiedReport.rows,
+        totals: unifiedReport.totals,
+        org: currentOrg,
+      });
+      downloadXlsxBytes(bytes, fileName);
+    } finally {
+      setExportingXlsx(false);
+    }
+  };
+
   const currency = currentOrg?.currency || 'SAR';
   const locale = language === 'en' ? 'en-US' : language === 'ur' ? 'ur-PK' : 'ar-SA';
 
@@ -226,6 +322,38 @@ export const FinancialReports: React.FC = () => {
           }
         />
       </div>
+
+      {/* Report Mode Toggle (manager only for the unified view) */}
+      {isManager && (
+        <div className="no-print flex flex-wrap items-center gap-1.5 text-xs font-bold">
+          <button
+            type="button"
+            onClick={() => setReportMode('closings')}
+            className={`px-4 py-2 rounded-xl transition-colors ${
+              reportMode === 'closings'
+                ? 'bg-[#0B6B4F] text-white'
+                : 'bg-[#F3F7F1] dark:bg-[#0F261E] text-[#0B1F18] dark:text-slate-300 hover:bg-[#E7F2E9] dark:hover:bg-[#1D3A2C]'
+            }`}
+          >
+            {tr('تقرير الإقفالات', 'Closings Report', 'کلوزنگز رپورٹ')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setReportMode('unified')}
+            className={`px-4 py-2 rounded-xl transition-colors ${
+              reportMode === 'unified'
+                ? 'bg-[#0B6B4F] text-white'
+                : 'bg-[#F3F7F1] dark:bg-[#0F261E] text-[#0B1F18] dark:text-slate-300 hover:bg-[#E7F2E9] dark:hover:bg-[#1D3A2C]'
+            }`}
+          >
+            {tr(
+              'تقرير الفروع الموحد: الورديات والمشتريات',
+              'Unified Branch Report: Shifts & Purchases',
+              'برانچز کی مشترکہ رپورٹ: شفٹس اور خریداری'
+            )}
+          </button>
+        </div>
+      )}
 
       {/* Financial Scope Badge & Integrity Notice */}
       <SurfaceCard className="no-print">
@@ -358,6 +486,8 @@ export const FinancialReports: React.FC = () => {
               </select>
             </div>
 
+            {reportMode === 'closings' && (
+            <>
             <div>
               <label className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
                 {tr('الموظف', 'Staff Member', 'ملازم')}
@@ -392,6 +522,8 @@ export const FinancialReports: React.FC = () => {
                 <option value="evening">{tr('مسائية', 'Evening', 'شام')}</option>
               </select>
             </div>
+            </>
+            )}
           </div>
         </div>
       </SurfaceCard>
@@ -411,6 +543,188 @@ export const FinancialReports: React.FC = () => {
         </p>
       </div>
 
+      {/* Unified Branch Report: shifts + purchase invoices per day/branch */}
+      {reportMode === 'unified' && (
+        <div className="space-y-4">
+          <SurfaceCard>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-slate-600 dark:text-slate-300 font-semibold">
+                {tr(
+                  'كل صف يجمع ورديات اليوم في الفرع مع فواتير مشتريات اليوم نفسه، والصافي = إجمالي المبيعات − المشتريات.',
+                  'Each row combines the day\u2019s shifts at a branch with that day\u2019s purchase invoices; net = total sales \u2212 purchases.',
+                  'ہر قطار میں برانچ کی دن کی شفٹس اور اسی دن کی خریداری شامل ہے؛ خالص = کل فروخت \u2212 خریداری۔'
+                )}
+              </p>
+              {canExport && unifiedReport && unifiedReport.rows.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleExportUnifiedXlsx}
+                  disabled={exportingXlsx}
+                  className={BTN_SUCCESS}
+                >
+                  <FileSpreadsheet className="w-4 h-4" />
+                  <span>
+                    {exportingXlsx
+                      ? tr('جاري التوليد...', 'Generating...', 'تیار ہو رہا ہے...')
+                      : tr('تصدير Excel (.xlsx)', 'Export Excel (.xlsx)', 'Excel (.xlsx) ایکسپورٹ')}
+                  </span>
+                </button>
+              )}
+            </div>
+          </SurfaceCard>
+
+          {unifiedLoading && (
+            <div className="py-12 text-center text-xs text-slate-400">
+              {tr('جاري تحميل فواتير المشتريات...', 'Loading purchase invoices...', 'خریداری کے انوائس لوڈ ہو رہے ہیں...')}
+            </div>
+          )}
+          {unifiedError && (
+            <div className="py-8 text-center text-xs text-rose-600 dark:text-rose-400">
+              {unifiedError}
+            </div>
+          )}
+
+          {unifiedReport && !unifiedLoading && (
+            <>
+              {/* Mobile unified cards */}
+              <div className="block md:hidden space-y-3 no-print">
+                {unifiedReport.rows.map((row) => (
+                  <SurfaceCard key={row.key}>
+                    <div className="space-y-2.5 text-xs">
+                      <div className="border-b border-[#E4EFE6] dark:border-[#234534] pb-2">
+                        <h4 className="font-bold text-[#0B1F18] dark:text-white text-sm">{row.branchName}</h4>
+                        <span className="text-[11px] text-slate-500">
+                          {row.date}
+                          {row.periods.length > 0 &&
+                            ` • ${row.periods.map((p) => periodLabel(p)).join(' + ')}`}
+                          {` • ${row.purchasesCount} ${tr('فاتورة مشتريات', 'purchase invoices', 'خریداری انوائس')}`}
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div className="p-2 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534]">
+                          <span className="text-[10px] text-slate-500 block">{tr('إجمالي المبيعات', 'Total Sales', 'کل فروخت')}</span>
+                          <span className="font-mono-num font-bold">{row.totalSales.toFixed(2)}</span>
+                        </div>
+                        <div className="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900">
+                          <span className="text-[10px] text-slate-500 block">{tr('المشتريات', 'Purchases', 'خریداری')}</span>
+                          <span className="font-mono-num font-bold text-rose-600 dark:text-rose-400">{row.purchasesTotal.toFixed(2)}</span>
+                        </div>
+                        <div className="p-1.5 px-2 rounded-lg bg-[#F3F7F1] dark:bg-[#0F261E] flex justify-between">
+                          <span className="text-slate-500">{tr('الكاش:', 'Cash:', 'نقد:')}</span>
+                          <span className="font-mono-num font-bold">{row.cashSales.toFixed(2)}</span>
+                        </div>
+                        <div className="p-1.5 px-2 rounded-lg bg-[#F3F7F1] dark:bg-[#0F261E] flex justify-between">
+                          <span className="text-slate-500">{tr('الشبكة:', 'Card:', 'کارڈ:')}</span>
+                          <span className="font-mono-num font-bold">{row.cardSales.toFixed(2)}</span>
+                        </div>
+                      </div>
+                      <div className="flex justify-between font-bold">
+                        <span>{tr('الصافي', 'Net', 'خالص')}</span>
+                        <span className={`font-mono-num ${row.net < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-[#0A6649] dark:text-[#08C99B]'}`}>
+                          {row.net.toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+                  </SurfaceCard>
+                ))}
+              </div>
+
+              {/* Desktop unified table */}
+              <div className={`hidden md:block ${TABLE_WRAPPER}`}>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-start text-xs sm:text-sm">
+                    <thead className={TABLE_HEAD}>
+                      <tr>
+                        <th className="p-3.5 text-start">{tr('التاريخ', 'Date', 'تاریخ')}</th>
+                        <th className="p-3.5 text-start">{tr('الفرع', 'Branch', 'برانچ')}</th>
+                        <th className="p-3.5 text-start">{tr('الورديات', 'Shifts', 'شفٹس')}</th>
+                        <th className="p-3.5 text-start">{tr('الكاش', 'Cash', 'نقد')}</th>
+                        <th className="p-3.5 text-start">{tr('الشبكة', 'Card', 'کارڈ')}</th>
+                        <th className="p-3.5 text-start">{tr('إجمالي المبيعات', 'Total Sales', 'کل فروخت')}</th>
+                        <th className="p-3.5 text-start">{tr('المشتريات', 'Purchases', 'خریداری')}</th>
+                        <th className="p-3.5 text-start">{tr('الصافي', 'Net', 'خالص')}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {unifiedReport.rows.map((row) => (
+                        <tr key={row.key} className={TABLE_ROW}>
+                          <td className="p-3.5 font-mono-num font-bold text-[#0B1F18] dark:text-white">{row.date}</td>
+                          <td className="p-3.5 font-medium text-slate-700 dark:text-slate-300">{row.branchName}</td>
+                          <td className="p-3.5 text-slate-700 dark:text-slate-300">
+                            {row.periods.length > 0
+                              ? row.periods.map((p) => periodLabel(p)).join(' + ')
+                              : '—'}
+                          </td>
+                          <td className="p-3.5 font-mono-num font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">{row.cashSales.toFixed(2)}</td>
+                          <td className="p-3.5 font-mono-num font-bold text-[#0A6649] dark:text-[#08C99B]">{row.cardSales.toFixed(2)}</td>
+                          <td className="p-3.5 font-mono-num font-extrabold text-[#0B1F18] dark:text-white">{row.totalSales.toFixed(2)}</td>
+                          <td className="p-3.5 font-mono-num text-rose-600 dark:text-rose-400">
+                            {row.purchasesTotal.toFixed(2)}
+                            <span className="text-[10px] text-slate-400"> ({row.purchasesCount})</span>
+                          </td>
+                          <td className={`p-3.5 font-mono-num font-bold ${row.net < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-[#0A6649] dark:text-[#08C99B]'}`}>
+                            {row.net.toFixed(2)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot className="bg-[#E7F2E9] dark:bg-[#0F261E] border-t-2 border-[#D9E8DD] dark:border-[#234534] font-mono-num text-xs sm:text-sm font-bold">
+                      <tr>
+                        <td colSpan={3} className="p-4 font-sans font-extrabold text-[#0B1F18] dark:text-white">
+                          {tr(
+                            `إجمالي الفترة (${unifiedReport.totals.closingsCount} وردية، ${unifiedReport.totals.purchasesCount} فاتورة مشتريات):`,
+                            `Period Total (${unifiedReport.totals.closingsCount} shifts, ${unifiedReport.totals.purchasesCount} purchase invoices):`,
+                            `مدت کا کل (${unifiedReport.totals.closingsCount} شفٹس، ${unifiedReport.totals.purchasesCount} خریداری انوائس):`
+                          )}
+                        </td>
+                        <td className="p-4 text-[#0E7C5B] dark:text-[#6FD3AE]">{unifiedReport.totals.cashSales.toFixed(2)}</td>
+                        <td className="p-4 text-[#0A6649] dark:text-[#08C99B]">{unifiedReport.totals.cardSales.toFixed(2)}</td>
+                        <td className="p-4 text-[#0B1F18] dark:text-white">{unifiedReport.totals.totalSales.toFixed(2)}</td>
+                        <td className="p-4 text-rose-600 dark:text-rose-400">{unifiedReport.totals.purchasesTotal.toFixed(2)}</td>
+                        <td className="p-4 text-[#0A6649] dark:text-[#08C99B]">{unifiedReport.totals.net.toFixed(2)}</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+                {unifiedReport.rows.length === 0 && (
+                  <div className="py-12 text-center text-xs text-slate-400">
+                    {tr(
+                      'لا توجد ورديات أو مشتريات مطابقة للفلاتر.',
+                      'No shifts or purchases match the selected filters.',
+                      'منتخب فلٹرز کے مطابق کوئی شفٹ یا خریداری نہیں ملی۔'
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Unified totals cards */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 no-print">
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">{tr('إجمالي المبيعات', 'Total Sales', 'کل فروخت')}</span>
+                  <span className="font-mono-num font-extrabold text-[#0B1F18] dark:text-white">{formatCurrency(unifiedReport.totals.totalSales, currency, language)}</span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">{tr('إجمالي المشتريات', 'Total Purchases', 'کل خریداری')}</span>
+                  <span className="font-mono-num font-extrabold text-rose-600 dark:text-rose-400">{formatCurrency(unifiedReport.totals.purchasesTotal, currency, language)}</span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-[#08C99B]/10 border border-[#08C99B]/30 text-center">
+                  <span className="text-[11px] text-[#0A6649] dark:text-[#08C99B] font-bold block mb-1">{tr('صافي الفترة', 'Period Net', 'مدت کا خالص')}</span>
+                  <span className="font-mono-num font-extrabold text-[#0A6649] dark:text-[#08C99B]">{formatCurrency(unifiedReport.totals.net, currency, language)}</span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">{tr('الورديات / الفواتير', 'Shifts / Invoices', 'شفٹس / انوائس')}</span>
+                  <span className="font-mono-num font-extrabold text-[#0B1F18] dark:text-white">
+                    {unifiedReport.totals.closingsCount} / {unifiedReport.totals.purchasesCount}
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {reportMode === 'closings' && (
+      <>
       {/* Mobile Report Cards (< 768px) */}
       <div className="block md:hidden space-y-3 no-print">
         {filtered.map((closing) => {
@@ -670,6 +984,8 @@ export const FinancialReports: React.FC = () => {
           </span>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 };
