@@ -82,12 +82,13 @@ export const FinancialReports: React.FC = () => {
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>('all');
   const [selectedPeriod, setSelectedPeriod] = useState<string>('all');
 
-  const todayStr = new Date().toISOString().split('T')[0];
-
+  const localDateStr = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const now = new Date();
-  const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-  const firstOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-  const firstOfYear = new Date(now.getFullYear(), 0, 1).toISOString().split('T')[0];
+  const todayStr = localDateStr(now);
+  const oneWeekAgo = localDateStr(new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000));
+  const firstOfMonth = localDateStr(new Date(now.getFullYear(), now.getMonth(), 1));
+  const firstOfYear = localDateStr(new Date(now.getFullYear(), 0, 1));
 
   const filtered = closings.filter((c) => {
     if (statusScope !== 'all' && c.status !== statusScope) return false;
@@ -219,10 +220,27 @@ export const FinancialReports: React.FC = () => {
     if (exportingXlsx || !unifiedReport) return;
     setExportingXlsx(true);
     try {
+      const branchLabel =
+        selectedBranchId === 'all'
+          ? 'كل الفروع'
+          : branches.find((b) => b.id === selectedBranchId)?.name || 'فرع محدد';
+      const periodLabelAr =
+        dateFilterType === 'today'
+          ? `اليوم ${todayStr}`
+          : dateFilterType === 'week'
+            ? `آخر أسبوع (${oneWeekAgo} إلى ${todayStr})`
+            : dateFilterType === 'month'
+              ? `هذا الشهر (من ${firstOfMonth})`
+              : dateFilterType === 'year'
+                ? `هذا العام (من ${firstOfYear})`
+                : dateFilterType === 'custom'
+                  ? `من ${fromDate || 'البداية'} إلى ${toDate || 'اليوم'}`
+                  : 'كل الفترات';
       const { bytes, fileName } = await generateUnifiedBranchReportExcel({
         rows: unifiedReport.rows,
         totals: unifiedReport.totals,
         org: currentOrg,
+        scopeLabel: `الفرع: ${branchLabel} — الفترة: ${periodLabelAr}`,
       });
       downloadXlsxBytes(bytes, fileName);
     } finally {
@@ -301,7 +319,7 @@ export const FinancialReports: React.FC = () => {
                   <span>
                     {exportingXlsx
                       ? tr('جاري التوليد...', 'Generating...', 'تیار ہو رہا ہے...')
-                      : tr('تصدير Excel (.xlsx)', 'Export Excel (.xlsx)', 'Excel (.xlsx) ایکسپورٹ')}
+                      : tr('تصدير Excel: المبيعات والمشتريات والصافي', 'Export Excel: Sales, Purchases & Net', 'Excel: فروخت، خریداری اور خالص')}
                   </span>
                 </button>
 
@@ -566,7 +584,7 @@ export const FinancialReports: React.FC = () => {
                   <span>
                     {exportingXlsx
                       ? tr('جاري التوليد...', 'Generating...', 'تیار ہو رہا ہے...')
-                      : tr('تصدير Excel (.xlsx)', 'Export Excel (.xlsx)', 'Excel (.xlsx) ایکسپورٹ')}
+                      : tr('تصدير Excel: المبيعات والمشتريات والصافي', 'Export Excel: Sales, Purchases & Net', 'Excel: فروخت، خریداری اور خالص')}
                   </span>
                 </button>
               )}
@@ -586,6 +604,27 @@ export const FinancialReports: React.FC = () => {
 
           {unifiedReport && !unifiedLoading && (
             <>
+              {/* Unified totals cards */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 no-print">
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">{tr('إجمالي المبيعات', 'Total Sales', 'کل فروخت')}</span>
+                  <span className="font-mono-num font-extrabold text-[#0B1F18] dark:text-white">{formatCurrency(unifiedReport.totals.totalSales, currency, language)}</span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">{tr('إجمالي المشتريات', 'Total Purchases', 'کل خریداری')}</span>
+                  <span className="font-mono-num font-extrabold text-rose-600 dark:text-rose-400">{formatCurrency(unifiedReport.totals.purchasesTotal, currency, language)}</span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-[#08C99B]/10 border border-[#08C99B]/30 text-center">
+                  <span className="text-[11px] text-[#0A6649] dark:text-[#08C99B] font-bold block mb-1">{tr('صافي الفترة', 'Period Net', 'مدت کا خالص')}</span>
+                  <span className="font-mono-num font-extrabold text-[#0A6649] dark:text-[#08C99B]">{formatCurrency(unifiedReport.totals.net, currency, language)}</span>
+                </div>
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">{tr('الورديات / الفواتير', 'Shifts / Invoices', 'شفٹس / انوائس')}</span>
+                  <span className="font-mono-num font-extrabold text-[#0B1F18] dark:text-white">
+                    {unifiedReport.totals.closingsCount} / {unifiedReport.totals.purchasesCount}
+                  </span>
+                </div>
+              </div>
               {/* Mobile unified cards */}
               <div className="block md:hidden space-y-3 no-print">
                 {unifiedReport.rows.map((row) => (
@@ -697,27 +736,6 @@ export const FinancialReports: React.FC = () => {
                 )}
               </div>
 
-              {/* Unified totals cards */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 no-print">
-                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">{tr('إجمالي المبيعات', 'Total Sales', 'کل فروخت')}</span>
-                  <span className="font-mono-num font-extrabold text-[#0B1F18] dark:text-white">{formatCurrency(unifiedReport.totals.totalSales, currency, language)}</span>
-                </div>
-                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">{tr('إجمالي المشتريات', 'Total Purchases', 'کل خریداری')}</span>
-                  <span className="font-mono-num font-extrabold text-rose-600 dark:text-rose-400">{formatCurrency(unifiedReport.totals.purchasesTotal, currency, language)}</span>
-                </div>
-                <div className="p-3.5 rounded-2xl bg-[#08C99B]/10 border border-[#08C99B]/30 text-center">
-                  <span className="text-[11px] text-[#0A6649] dark:text-[#08C99B] font-bold block mb-1">{tr('صافي الفترة', 'Period Net', 'مدت کا خالص')}</span>
-                  <span className="font-mono-num font-extrabold text-[#0A6649] dark:text-[#08C99B]">{formatCurrency(unifiedReport.totals.net, currency, language)}</span>
-                </div>
-                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">{tr('الورديات / الفواتير', 'Shifts / Invoices', 'شفٹس / انوائس')}</span>
-                  <span className="font-mono-num font-extrabold text-[#0B1F18] dark:text-white">
-                    {unifiedReport.totals.closingsCount} / {unifiedReport.totals.purchasesCount}
-                  </span>
-                </div>
-              </div>
             </>
           )}
         </div>

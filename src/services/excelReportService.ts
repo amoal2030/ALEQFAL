@@ -870,7 +870,7 @@ export async function generateClosingsSummaryExcel(params: {
     'الموظف',
     'الفترة',
     `النقد (${currency})`,
-    `الشبكة (${currency})`,
+    `مبيعات الشبكة (${currency})`,
     `إجمالي المبيعات (${currency})`,
     `المشتريات (${currency})`,
     `الباقي بالصندوق (${currency})`,
@@ -971,8 +971,10 @@ export async function generateUnifiedBranchReportExcel(params: {
   rows: import('../utils/unifiedBranchReport').UnifiedBranchReportRow[];
   totals: import('../utils/unifiedBranchReport').UnifiedBranchReport['totals'];
   org?: Organization | null;
+  /** Arabic branch + period label shown under the title. */
+  scopeLabel?: string;
 }): Promise<{ bytes: Uint8Array; fileName: string }> {
-  const { rows, totals, org } = params;
+  const { rows, totals, org, scopeLabel } = params;
   const currency = org?.currency || 'SAR';
 
   const workbook = new ExcelJS.Workbook();
@@ -1004,12 +1006,21 @@ export async function generateUnifiedBranchReportExcel(params: {
   titleCell.alignment = { horizontal: 'center', vertical: 'middle' };
   ws.getRow(1).height = 30;
 
+  if (scopeLabel) {
+    ws.mergeCells('A2:H2');
+    const scopeCell = ws.getCell('A2');
+    scopeCell.value = scopeLabel;
+    scopeCell.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FF073F30' } };
+    scopeCell.alignment = { horizontal: 'center', vertical: 'middle' };
+    ws.getRow(2).height = 22;
+  }
+
   const headerRow = ws.addRow([
     'التاريخ',
     'الفرع',
     'الورديات',
-    `الكاش (${currency})`,
-    `الشبكة (${currency})`,
+    `مبيعات الكاش (${currency})`,
+    `مبيعات الشبكة (${currency})`,
     `إجمالي المبيعات (${currency})`,
     `المشتريات (${currency})`,
     `الصافي (${currency})`,
@@ -1027,6 +1038,7 @@ export async function generateUnifiedBranchReportExcel(params: {
       ? '—'
       : periods.map((p) => (p === 'morning' ? 'صباحية' : 'مسائية')).join(' + ');
 
+  const firstDataRow = headerRow.number + 1;
   for (const r of rows) {
     const row = ws.addRow([
       r.date,
@@ -1038,10 +1050,17 @@ export async function generateUnifiedBranchReportExcel(params: {
       r.purchasesTotal,
       r.net,
     ]);
+    // Live formulas (with cached results) so the sheet itself proves:
+    // إجمالي المبيعات = الكاش + الشبكة، والصافي = إجمالي المبيعات − المشتريات.
+    row.getCell(6).value = { formula: `D${row.number}+E${row.number}`, result: r.totalSales };
+    row.getCell(8).value = { formula: `F${row.number}-G${row.number}`, result: r.net };
     row.height = 20;
     row.eachCell((cell, colNumber) => {
       cell.border = CELL_BORDER;
-      cell.font = { name: 'Arial', size: 10, color: { argb: 'FF0F172A' } };
+      cell.font =
+        colNumber === 8 && r.net < 0
+          ? { name: 'Arial', size: 10, bold: true, color: { argb: 'FFDC2626' } }
+          : { name: 'Arial', size: 10, color: { argb: 'FF0F172A' } };
       if (colNumber >= 4) {
         cell.numFmt = '#,##0.00';
         cell.alignment = { horizontal: 'center', vertical: 'middle' };
@@ -1062,6 +1081,16 @@ export async function generateUnifiedBranchReportExcel(params: {
     totals.net,
   ]);
   ws.mergeCells(`A${totalRow.number}:C${totalRow.number}`);
+  const lastDataRow = totalRow.number - 1;
+  if (lastDataRow >= firstDataRow) {
+    for (const col of ['D', 'E', 'F', 'G', 'H']) {
+      const cached = { D: totals.cashSales, E: totals.cardSales, F: totals.totalSales, G: totals.purchasesTotal, H: totals.net }[col];
+      totalRow.getCell(col).value = { formula: `SUM(${col}${firstDataRow}:${col}${lastDataRow})`, result: cached };
+    }
+  }
+  ws.autoFilter = { from: { row: headerRow.number, column: 1 }, to: { row: lastDataRow, column: 8 } };
+  ws.views = [{ rightToLeft: true, state: 'frozen', ySplit: headerRow.number }];
+  ws.pageSetup.printTitlesRow = `${headerRow.number}:${headerRow.number}`;
   totalRow.height = 24;
   totalRow.eachCell((cell, colNumber) => {
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
