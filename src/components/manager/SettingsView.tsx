@@ -65,7 +65,7 @@ export const SettingsView: React.FC = () => {
     disconnectDriveConnection,
     driveReadiness,
     closings,
-    closingArchives,
+    loadAllArchives,
   } = useAuth();
   const { language, setLanguage, tr } = useLanguage();
   const { theme, setTheme } = useTheme();
@@ -566,7 +566,8 @@ export const SettingsView: React.FC = () => {
       }
 
       const platformRecords: LegacyPlatformRecordRef[] = [];
-      for (const arch of closingArchives) {
+      const { closing: allClosingArchives } = await loadAllArchives('closing');
+      for (const arch of allClosingArchives) {
         if (arch.orgId !== targetOrgId || !arch.driveExcelFileId) continue;
         const cInfo = closingDateById.get(arch.closingId);
         platformRecords.push({

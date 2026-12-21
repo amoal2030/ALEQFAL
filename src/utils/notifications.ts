@@ -20,7 +20,7 @@ import {
 } from './permissions';
 import { evaluateOrganizationSubscription, toValidDate } from './subscription';
 
-export const NOTIFICATION_FEED_PAGE_SIZE = 25;
+export const NOTIFICATION_FEED_PAGE_SIZE = 10;
 
 export const SUPERVISOR_NOTIFICATION_PERMISSIONS = [
   'canApproveClosings',

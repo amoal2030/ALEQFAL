@@ -30,6 +30,7 @@ export const ClosingsReview: React.FC = () => {
     closingArchives,
     closingsHistoryLoaded,
     loadOlderClosings,
+    loadArchiveWindow,
     branches,
     currentOrg,
     reviewShiftClosing,
@@ -73,6 +74,12 @@ export const ClosingsReview: React.FC = () => {
     type: 'success' | 'warning' | 'error';
     message: string;
   } | null>(null);
+
+  // Archive badges load on opening this screen, not at sign-in (quota).
+  useEffect(() => {
+    void loadArchiveWindow('closing').catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     setActiveClosing(null);
@@ -404,7 +411,7 @@ export const ClosingsReview: React.FC = () => {
           >
             {loadingOlder
               ? tr('جاري تحميل الإقفالات الأقدم...', 'Loading older closings...', 'پرانی کلوزنگز لوڈ ہو رہی ہیں...')
-              : tr('تحميل الإقفالات الأقدم من 45 يومًا', 'Load closings older than 45 days', '45 دن سے پرانی کلوزنگز لوڈ کریں')}
+              : tr('تحميل الإقفالات الأقدم من 30 يومًا', 'Load closings older than 30 days', '30 دن سے پرانی کلوزنگز لوڈ کریں')}
           </button>
         )}
 

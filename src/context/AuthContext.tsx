@@ -240,7 +240,11 @@ interface AuthContextType {
   /** True once full archive history (beyond the recent window) is loaded. */
   archivesHistoryLoaded: boolean;
   /** Fetch all closing/purchase archive records in scope (on demand). */
-  loadAllArchives: (kind?: 'closing' | 'purchase') => Promise<void>;
+  loadAllArchives: (
+    kind?: 'closing' | 'purchase'
+  ) => Promise<{ closing: ClosingArchiveRecord[]; purchase: PurchaseArchiveRecord[] }>;
+  /** Load recent (2-month) archive window on demand, e.g. closings screen. */
+  loadArchiveWindow: (kind: 'closing' | 'purchase') => Promise<void>;
   auditLogs: AuditLog[];
   loading: boolean;
   needsOnboarding: boolean;
@@ -587,6 +591,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const closingsScopeRef = useRef<ReturnType<typeof where>[] | null>(null);
   const closingArchivesScopeRef = useRef<ReturnType<typeof where>[] | null>(null);
   const purchaseArchivesScopeRef = useRef<ReturnType<typeof where>[] | null>(null);
+  const archiveWindowLoadedRef = useRef({ closing: false, purchase: false });
+  const archivesFullLoadedRef = useRef({ closing: false, purchase: false });
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
@@ -663,6 +669,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setPurchaseArchives([]);
     setClosingsHistoryLoaded(false);
     setArchivesHistoryLoaded(false);
+    archiveWindowLoadedRef.current = { closing: false, purchase: false };
+    archivesFullLoadedRef.current = { closing: false, purchase: false };
     setAuditLogs([]);
     setTenantNotifications([]);
     setTenantNotificationsHasMore(false);
@@ -986,12 +994,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     );
 
-    // Closings listener is windowed to the last 45 days to protect the
+    // Closings listener is windowed to the last 30 days to protect the
     // daily Firestore read quota; older history loads on demand via
     // loadOlderClosings(). The windowed query (equality + date range)
     // needs a composite index; if it is missing the listener errors and
-    // we fall back to the previous full-history listener, so nothing
-    // breaks before the index exists.
+    // we fall back to a bounded listener (never full history), so the
+    // daily quota cannot be spent by a missing index.
     const closingsRef = collection(db, 'closings');
     let closingsScope: ReturnType<typeof where>[] | null = null;
     if (userProfile.role === 'manager') {
@@ -1021,7 +1029,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let unsubClosings = () => {};
     if (closingsScope) {
       const scope = closingsScope;
-      const cutoff = new Date(Date.now() - 45 * 24 * 60 * 60 * 1000)
+      const cutoff = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
         .toISOString()
         .split('T')[0];
       const applyClosings = (loaded: ShiftClosing[], replaceAll: boolean) => {
@@ -1052,12 +1060,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           applyClosings(loaded, false);
         },
         (error) => {
-          console.warn('Windowed closings listener notice, falling back to full:', error?.message);
+          console.warn('Windowed closings listener notice, falling back to bounded:', error?.message);
           if (fellBack) return;
           fellBack = true;
-          setClosingsHistoryLoaded(true);
           unsubClosings = onSnapshot(
-            query(closingsRef, ...scope),
+            query(closingsRef, ...scope, limit(500)),
             (snapshot) => {
               const loaded: ShiftClosing[] = [];
               snapshot.forEach((d) => loaded.push(d.data() as ShiftClosing));
@@ -1104,7 +1111,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let unsubLogs = () => {};
     if (userProfile.role === 'manager') {
       const logsRef = collection(db, 'auditLogs');
-      const logsQuery = query(logsRef, where('orgId', '==', currentOrg.id), orderBy(documentId(), 'desc'), limit(50));
+      const logsQuery = query(logsRef, where('orgId', '==', currentOrg.id), orderBy(documentId(), 'desc'), limit(25));
       unsubLogs = onSnapshot(
         logsQuery,
         (snapshot) => {
@@ -1121,61 +1128,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       );
     }
 
-    // Archive listeners are windowed to the last 2 months (yearMonth) for
-    // the same quota reason; badges for recent closings/invoices stay
-    // live, and full archive history loads on demand via loadAllArchives()
-    // (purchase reports / settings migration). Same composite-index
-    // fallback as closings: on error, subscribe to the full scope.
-    const archiveCutoffMonth = (() => {
-      const d = new Date();
-      d.setMonth(d.getMonth() - 1);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    })();
-    const subscribeArchivesWindowed = <T extends { yearMonth: string }>(
-      collectionName: string,
-      scope: ReturnType<typeof where>[],
-      keyOf: (record: T) => string,
-      setter: React.Dispatch<React.SetStateAction<T[]>>
-    ): (() => void) => {
-      let unsub = () => {};
-      let fellBack = false;
-      unsub = onSnapshot(
-        query(collection(db, collectionName), ...scope, where('yearMonth', '>=', archiveCutoffMonth)),
-        (snapshot) => {
-          const loaded: T[] = [];
-          snapshot.forEach((d) => loaded.push(d.data() as T));
-          setter((prev) => {
-            const byKey = new Map(prev.map((r) => [keyOf(r), r]));
-            const windowKeys = new Set(loaded.map(keyOf));
-            for (const r of loaded) byKey.set(keyOf(r), r);
-            for (const r of prev) {
-              if (r.yearMonth >= archiveCutoffMonth && !windowKeys.has(keyOf(r))) {
-                byKey.delete(keyOf(r));
-              }
-            }
-            return Array.from(byKey.values());
-          });
-        },
-        (error) => {
-          console.warn(`Windowed ${collectionName} listener notice, falling back to full:`, error?.message);
-          if (fellBack) return;
-          fellBack = true;
-          setArchivesHistoryLoaded(true);
-          unsub = onSnapshot(
-            query(collection(db, collectionName), ...scope),
-            (snapshot) => {
-              const loaded: T[] = [];
-              snapshot.forEach((d) => loaded.push(d.data() as T));
-              setter(loaded);
-            },
-            (err) => console.warn(`${collectionName} listener notice:`, err?.message)
-          );
-        }
-      );
-      return () => unsub();
-    };
-
-    let unsubArchives = () => {};
+    // Archive records are NOT loaded at sign-in (quota): screens that
+    // need them call loadArchiveWindow()/loadAllArchives() on open.
+    // Only the authorized scopes are recorded here for those loads.
     let closingArchivesScope: ReturnType<typeof where>[] | null = null;
     if (
       userProfile.role === 'manager' ||
@@ -1193,21 +1148,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       ];
     }
     closingArchivesScopeRef.current = closingArchivesScope;
-    if (closingArchivesScope) {
-      unsubArchives = subscribeArchivesWindowed<ClosingArchiveRecord>(
-        'closingArchives',
-        closingArchivesScope,
-        (a) => a.closingId,
-        setClosingArchives
-      );
-    } else {
-      setClosingArchives([]);
-    }
+    if (!closingArchivesScope) setClosingArchives([]);
 
-    // Purchase Drive archives, scoped like closingArchives but with purchase
-    // read roles (manager / supervisor with purchase or finance permission /
-    // branch manager of the assigned branch). Employees have no purchase read.
-    let unsubPurchaseArchives = () => {};
     let purchaseArchivesScope: ReturnType<typeof where>[] | null = null;
     if (
       userProfile.role === 'manager' ||
@@ -1222,24 +1164,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       ];
     }
     purchaseArchivesScopeRef.current = purchaseArchivesScope;
-    if (purchaseArchivesScope) {
-      unsubPurchaseArchives = subscribeArchivesWindowed<PurchaseArchiveRecord>(
-        'purchaseArchives',
-        purchaseArchivesScope,
-        (a) => a.purchaseId,
-        setPurchaseArchives
-      );
-    } else {
-      setPurchaseArchives([]);
-    }
+    if (!purchaseArchivesScope) setPurchaseArchives([]);
 
     return () => {
       unsubBranches();
       unsubClosings();
       unsubUsers();
       unsubLogs();
-      unsubArchives();
-      unsubPurchaseArchives();
     };
   }, [
     tenantStatus,
@@ -1267,31 +1198,84 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setClosingsHistoryLoaded(true);
   };
 
-  const loadAllArchives = async (kind?: 'closing' | 'purchase'): Promise<void> => {
-    if (archivesHistoryLoaded) return;
+  const loadArchiveWindow = async (kind: 'closing' | 'purchase'): Promise<void> => {
+    if (archiveWindowLoadedRef.current[kind] || archivesFullLoadedRef.current[kind]) return;
+    const scope =
+      kind === 'closing' ? closingArchivesScopeRef.current : purchaseArchivesScopeRef.current;
+    if (!scope) return;
+    const collectionName = kind === 'closing' ? 'closingArchives' : 'purchaseArchives';
+    const cutoffMonth = (() => {
+      const d = new Date();
+      d.setMonth(d.getMonth() - 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    })();
+    let snap;
+    try {
+      snap = await getDocs(
+        query(collection(db, collectionName), ...scope, where('yearMonth', '>=', cutoffMonth))
+      );
+    } catch (error: any) {
+      // Missing composite index must never trigger a full-history read.
+      console.warn(`Windowed ${collectionName} load notice, bounded fallback:`, error?.message);
+      snap = await getDocs(query(collection(db, collectionName), ...scope, limit(500)));
+    }
+    const loaded: any[] = [];
+    snap.forEach((d) => loaded.push(d.data()));
+    if (kind === 'closing') {
+      setClosingArchives((prev) => {
+        const byKey = new Map(prev.map((r) => [r.closingId, r]));
+        for (const r of loaded) byKey.set(r.closingId, r);
+        return Array.from(byKey.values());
+      });
+    } else {
+      setPurchaseArchives((prev) => {
+        const byKey = new Map(prev.map((r) => [r.purchaseId, r]));
+        for (const r of loaded) byKey.set(r.purchaseId, r);
+        return Array.from(byKey.values());
+      });
+    }
+    archiveWindowLoadedRef.current[kind] = true;
+  };
+
+  const loadAllArchives = async (
+    kind?: 'closing' | 'purchase'
+  ): Promise<{ closing: ClosingArchiveRecord[]; purchase: PurchaseArchiveRecord[] }> => {
+    const result: { closing: ClosingArchiveRecord[]; purchase: PurchaseArchiveRecord[] } = {
+      closing: closingArchives,
+      purchase: purchaseArchives,
+    };
     const jobs: Promise<void>[] = [];
     const closingScope = closingArchivesScopeRef.current;
-    if (closingScope && kind !== 'purchase') {
+    if (closingScope && kind !== 'purchase' && !archivesFullLoadedRef.current.closing) {
       jobs.push(
         getDocs(query(collection(db, 'closingArchives'), ...closingScope)).then((snap) => {
           const loaded: ClosingArchiveRecord[] = [];
           snap.forEach((d) => loaded.push(d.data() as ClosingArchiveRecord));
           setClosingArchives(loaded);
+          result.closing = loaded;
+          archivesFullLoadedRef.current.closing = true;
+          archiveWindowLoadedRef.current.closing = true;
         })
       );
     }
     const purchaseScope = purchaseArchivesScopeRef.current;
-    if (purchaseScope && kind !== 'closing') {
+    if (purchaseScope && kind !== 'closing' && !archivesFullLoadedRef.current.purchase) {
       jobs.push(
         getDocs(query(collection(db, 'purchaseArchives'), ...purchaseScope)).then((snap) => {
           const loaded: PurchaseArchiveRecord[] = [];
           snap.forEach((d) => loaded.push(d.data() as PurchaseArchiveRecord));
           setPurchaseArchives(loaded);
+          result.purchase = loaded;
+          archivesFullLoadedRef.current.purchase = true;
+          archiveWindowLoadedRef.current.purchase = true;
         })
       );
     }
     await Promise.all(jobs);
-    setArchivesHistoryLoaded(true);
+    if (archivesFullLoadedRef.current.closing && archivesFullLoadedRef.current.purchase) {
+      setArchivesHistoryLoaded(true);
+    }
+    return result;
   };
 
   // Helper to safely persist notifications without blocking primary actions,
@@ -7023,6 +7007,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loadOlderClosings,
         archivesHistoryLoaded,
         loadAllArchives,
+        loadArchiveWindow,
         closingArchives,
         purchaseArchives,
         auditLogs,

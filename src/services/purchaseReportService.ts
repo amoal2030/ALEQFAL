@@ -545,18 +545,40 @@ function assertManagerOrgScope(
 
 export async function fetchOrganizationPurchasesForReport(
   userProfile: UserProfile | null | undefined,
-  orgId: string
+  orgId: string,
+  options?: { fromDate?: string }
 ): Promise<Purchase[]> {
   assertManagerOrgScope(userProfile, orgId);
-  const cacheKey = `purchases:report:${orgId}`;
+  const fromDate = options?.fromDate;
+  const cacheKey = `purchases:report:${orgId}:${fromDate || 'all'}`;
   const cached = getSessionCached<Purchase[]>(cacheKey, 300_000);
   if (cached) return cached;
   try {
-    const q = query(collection(db, 'purchases'), where('orgId', '==', orgId));
-    const snap = await getDocs(q);
+    // Optional date window (overview) protects the daily read quota;
+    // report screens omit it and keep full history.
+    const q = fromDate
+      ? query(
+          collection(db, 'purchases'),
+          where('orgId', '==', orgId),
+          where('date', '>=', fromDate)
+        )
+      : query(collection(db, 'purchases'), where('orgId', '==', orgId));
+    let snap;
+    try {
+      snap = await getDocs(q);
+    } catch (err: any) {
+      // Composite index (orgId+date) may not exist yet: fall back to the
+      // org query and filter client-side so the overview never shows
+      // silent zeros. Create the index to get the quota saving.
+      if (!fromDate || err?.code !== 'failed-precondition') throw err;
+      console.warn('Purchases date-window index missing, falling back:', err?.message);
+      snap = await getDocs(
+        query(collection(db, 'purchases'), where('orgId', '==', orgId))
+      );
+    }
     const list = snap.docs
       .map((d) => ({ ...(d.data() as Purchase), id: d.id }))
-      .filter((p) => p.orgId === orgId)
+      .filter((p) => p.orgId === orgId && (!fromDate || (p.date || '') >= fromDate))
       .sort((a, b) => {
         if (a.date !== b.date) return b.date.localeCompare(a.date);
         return (b.createdAt || '').localeCompare(a.createdAt || '');

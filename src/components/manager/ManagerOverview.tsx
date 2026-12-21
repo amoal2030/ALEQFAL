@@ -81,7 +81,14 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
 
     setPurchasesLoaded(false);
     Promise.all([
-      fetchOrganizationPurchasesForReport(userProfile, currentOrg.id).catch(() => [] as Purchase[]),
+      fetchOrganizationPurchasesForReport(userProfile, currentOrg.id, {
+        // Overview chart covers the last 4 months; do not read full history.
+        fromDate: (() => {
+          const d = new Date();
+          d.setMonth(d.getMonth() - 3, 1);
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+        })(),
+      }).catch(() => [] as Purchase[]),
       fetchOrganizationSuppliersForReport(userProfile, currentOrg.id).catch(() => [] as Supplier[]),
     ]).then(([purchasesList, suppliersList]) => {
       if (cancelled) return;
