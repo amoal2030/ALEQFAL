@@ -82,10 +82,10 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
     setPurchasesLoaded(false);
     Promise.all([
       fetchOrganizationPurchasesForReport(userProfile, currentOrg.id, {
-        // Overview chart covers the last 4 months; do not read full history.
+        // Overview chart covers the last 2 months; do not read full history.
         fromDate: (() => {
           const d = new Date();
-          d.setMonth(d.getMonth() - 3, 1);
+          d.setMonth(d.getMonth() - 1, 1);
           return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
         })(),
       }).catch(() => [] as Purchase[]),
@@ -157,14 +157,14 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
     return fromHalalas(totalHalalas);
   }, [filteredPurchases]);
 
-  // Last 4 months purchase chart series (real live org data)
+  // Last 2 months purchase chart series (real live org data)
   const monthlyPurchasesSeries = useMemo(() => {
     const locale = language === 'en' ? 'en-US' : language === 'ur' ? 'ur-PK' : 'ar-SA';
     const formatter = new Intl.DateTimeFormat(locale, { month: 'short' });
     const now = new Date();
     const buckets: Array<{ key: string; label: string; halalas: number }> = [];
 
-    for (let offset = 3; offset >= 0; offset -= 1) {
+    for (let offset = 1; offset >= 0; offset -= 1) {
       const d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       buckets.push({
