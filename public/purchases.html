@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المشتريات</title>
+<meta name="theme-color" content="#0b6b3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="المشتريات">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="purchases-manifest.json">
+<link rel="apple-touch-icon" href="purchases-icon.svg">
+<link rel="icon" type="image/svg+xml" href="purchases-icon.svg">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f3f7f4; color: #14231a;
+    font-family: -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    padding: env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom));
+  }
+  main { max-width: 640px; margin: 0 auto; }
+  header {
+    background: #0b6b3a; color: #fff; border-radius: 0 0 18px 18px;
+    padding: 22px 18px; margin: 0 -14px 16px; text-align: center;
+  }
+  header h1 { margin: 0 0 6px; font-size: 28px; }
+  header p { margin: 0; font-size: 16px; line-height: 1.7; opacity: .95; }
+  .card {
+    background: #fff; border: 1px solid #dce8df; border-radius: 16px;
+    padding: 16px; margin: 0 0 14px; box-shadow: 0 1px 4px rgba(11,107,58,.07);
+  }
+  .card h2 { margin: 0 0 12px; color: #08542d; font-size: 21px; }
+  label { display: block; font-weight: 700; color: #08542d; margin: 12px 0 6px; font-size: 17px; }
+  input, select, textarea {
+    width: 100%; font: inherit; font-size: 18px; padding: 12px;
+    border: 1.5px solid #b9d2c1; border-radius: 12px; background: #fbfdfb; color: #14231a;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid #0b6b3a; border-color: #0b6b3a; }
+  button {
+    font: inherit; font-size: 18px; font-weight: 700; cursor: pointer;
+    border-radius: 12px; padding: 13px 16px; border: 1.5px solid #0b6b3a;
+    background: #fff; color: #08542d; width: 100%; margin-top: 12px;
+  }
+  button.primary { background: #0b6b3a; color: #fff; }
+  button:disabled { opacity: .55; cursor: default; }
+  .row { display: flex; gap: 10px; }
+  .row button { flex: 1; }
+  .hint { color: #4c5b51; font-size: 15px; line-height: 1.8; }
+  .status { min-height: 26px; font-size: 16px; margin-top: 10px; line-height: 1.7; }
+  .status.error { color: #b02020; }
+  .status.ok { color: #08542d; }
+  .section-title { color: #08542d; font-size: 21px; margin: 20px 2px 10px; }
+  .req-item { font-size: 19px; font-weight: 700; line-height: 1.7; }
+  .req-meta { color: #4c5b51; font-size: 15px; line-height: 1.8; }
+  .invoice-line { padding: 10px 0; border-bottom: 1px dashed #cfe0d4; }
+  .invoice-line:last-of-type { border-bottom: none; }
+  .price { color: #08542d; font-weight: 700; font-size: 17px; }
+  .total { font-size: 22px; font-weight: 800; color: #08542d; margin-top: 14px; }
+  #installCard { border-color: #0b6b3a; background: #eef7f1; }
+  #toast {
+    position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px); background: #17301f; color: #fff;
+    padding: 12px 20px; border-radius: 999px; font-size: 16px; font-weight: 700;
+    opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+    max-width: 92vw; text-align: center; z-index: 50;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .modal-back {
+    position: fixed; inset: 0; background: rgba(10,30,18,.55); z-index: 60;
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-back.show { display: flex; }
+  .modal { background: #fff; border-radius: 18px; padding: 22px; max-width: 420px; width: 100%; }
+  .modal p { font-size: 19px; line-height: 1.8; margin: 0 0 8px; font-weight: 700; }
+  #printArea { display: none; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    main, #toast, .modal-back { display: none !important; }
+    #printArea { display: block; color: #111; padding: 24px; }
+    #printArea h1 { color: #0b5a30; text-align: center; margin: 0; font-size: 26px; }
+    #printArea .branch { text-align: center; color: #444; margin: 6px 0 18px; font-size: 16px; }
+    #printArea table { width: 100%; border-collapse: collapse; font-size: 16px; }
+    #printArea th, #printArea td { border: 1px solid #bbb; padding: 8px; text-align: right; }
+    #printArea th { background: #e7f3ec; color: #0b5a30; }
+    #printArea .ptotal { font-size: 20px; font-weight: bold; color: #0b5a30; text-align: left; margin-top: 16px; }
+    #printArea .note { color: #666; font-size: 13px; }
+    #printArea .small { color: #666; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="headTitle">متطلبات الخضروات والفواكه</h1>
+    <p id="headSub">كل فرع يسجّل متطلباته بنفسه قبل الشراء، برمزه الخاص.<br>خضروات وفواكه فقط، بدون مبلغ.</p>
+  </header>
+
+  <section class="card" id="installCard" hidden>
+    <h2>خلّيه مثل التطبيق على جوالك</h2>
+    <p class="hint">لإضافة أيقونة «المشتريات» إلى شاشة الآيفون: اضغط زر <b>المشاركة</b> في سفاري، ثم اختر <b>«إضافة إلى الشاشة الرئيسية»</b>، وبعدها افتحه من الأيقونة دائمًا.</p>
+  </section>
+
+  <section class="card" id="loginCard" hidden>
+    <h2>دخول الفرع</h2>
+    <label for="codeInput">رمز الفرع (8 أرقام)</label>
+    <input id="codeInput" type="password" inputmode="numeric" autocomplete="one-time-code"
+           maxlength="8" placeholder="مثال: 12345678" dir="ltr" style="text-align:center;letter-spacing:4px">
+    <div class="status" id="loginStatus" aria-live="polite"></div>
+    <button class="primary" id="enterBtn" type="button">دخول الفرع</button>
+    <p class="hint">الرمز يعطيك إياه صاحب المحلات، ولا يطّلع فرع على متطلبات فرع آخر.</p>
+  </section>
+
+  <section id="workerArea" hidden>
+    <form class="card" id="reqForm">
+      <h2 id="formTitle">طلب جديد</h2>
+      <label for="sectionSel">القسم</label>
+      <select id="sectionSel">
+        <option value="خضروات">خضروات</option>
+        <option value="فواكه">فواكه</option>
+      </select>
+      <label for="itemInput">اسم الصنف *</label>
+      <input id="itemInput" type="text" maxlength="120" placeholder="مثال: طماط">
+      <label for="qtyInput">الكمية</label>
+      <input id="qtyInput" type="text" maxlength="60" placeholder="مثال: 5 سلة">
+      <label for="needInput">تاريخ الحاجة (اختياري)</label>
+      <input id="needInput" type="text" maxlength="30" placeholder="مثال: 2026-12-25">
+      <label for="noteInput">ملاحظة (اختياري)</label>
+      <input id="noteInput" type="text" maxlength="200" placeholder="مثال: صغير الحجم">
+      <div class="status" id="formStatus" aria-live="polite"></div>
+      <button class="primary" id="saveBtn" type="submit">تسجيل الطلب</button>
+      <button id="cancelEditBtn" type="button" hidden>إلغاء التعديل</button>
+    </form>
+
+    <div id="listBox"></div>
+
+    <button id="refreshBtn" type="button">تحديث القائمة</button>
+    <button id="logoutBtn" type="button">خروج</button>
+  </section>
+</main>
+
+<div id="printArea" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-back" id="confirmBack">
+  <div class="modal" role="dialog" aria-modal="true">
+    <p id="confirmText"></p>
+    <div class="row">
+      <button class="primary" id="confirmYes" type="button">نعم</button>
+      <button id="confirmNo" type="button">لا</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+// تطبيق «المشتريات» للعامل: نفس بيانات تطبيق الجوال وقاعدة صاحب المحلات.
+// العامل يسجّل خضروات وفواكه فقط دون مبلغ؛ السعر يسجّله صاحب المحلات
+// ويظهر للعامل بعد الشراء في الفاتورة فقط.
+var API_KEY = "AIzaSyD6pCdhVnE1hZCT5AQY3TuM2uehiORM2Bw";
+var PROJECT = "idarat-alamileen";
+var FS = "https://firestore.googleapis.com/v1/projects/" + PROJECT +
+         "/databases/(default)/documents";
+
+var idToken = null;
+var branchKey = localStorage.getItem("purchases.branchKey") || "";
+var branchName = localStorage.getItem("purchases.branchName") || "";
+var editingId = null;
+var currentBought = [];
+var currentAmounts = {};
+var currentTotal = 0;
+var currentUnpriced = 0;
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+var toastTimer = null;
+function toast(msg) {
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+}
+function setStatus(id, msg, isError) {
+  var el = $(id);
+  el.textContent = msg || "";
+  el.className = "status " + (isError ? "error" : "ok");
+}
+function arabicError(e) {
+  var m = (e && e.message) || "";
+  if (m.indexOf("AR:") === 0) return m.substring(3);
+  if (m.indexOf("PERMISSION_DENIED") >= 0 || m.indexOf("403") === 0)
+    return "لا صلاحية لهذا الإجراء. تأكد من الرمز وحاول مرة ثانية.";
+  return "حدث خطأ، حاول مرة ثانية. إن تكرر أخبر صاحب المحلات.";
+}
+function confirmDialog(text, yesLabel, noLabel) {
+  return new Promise(function (resolve) {
+    $("confirmText").textContent = text;
+    $("confirmYes").textContent = yesLabel || "نعم";
+    $("confirmNo").textContent = noLabel || "لا";
+    $("confirmBack").classList.add("show");
+    function done(v) {
+      $("confirmBack").classList.remove("show");
+      $("confirmYes").onclick = null;
+      $("confirmNo").onclick = null;
+      resolve(v);
+    }
+    $("confirmYes").onclick = function () { done(true); };
+    $("confirmNo").onclick = function () { done(false); };
+  });
+}
+
+// ---------- بصمة رمز الفرع: SHA-256 لنفس صيغة تطبيق الجوال ----------
+/*SHA256_START*/
+function sha256Hex(ascii) {
+  function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+  var maxWord = Math.pow(2, 32), i, j, result = "";
+  var words = [], asciiBitLength = ascii.length * 8;
+  var hash = sha256Hex.h = sha256Hex.h || [], k = sha256Hex.k = sha256Hex.k || [];
+  var primeCounter = k.length, isComposite = {};
+  for (var candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (Math.pow(candidate, .5) * maxWord) | 0;
+      k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += "\x80";
+  while (ascii.length % 64 - 56) ascii += "\x00";
+  for (i = 0; i < ascii.length; i++) {
+    j = ascii.charCodeAt(i);
+    if (j >> 8) throw new Error("AR:حدث خطأ، حاول مرة ثانية.");
+    words[i >> 2] |= j << ((3 - i) % 4) * 8;
+  }
+  words[words.length] = ((asciiBitLength / maxWord) | 0);
+  words[words.length] = asciiBitLength;
+  for (j = 0; j < words.length;) {
+    var w = words.slice(j, j += 16), oldHash = hash;
+    hash = hash.slice(0, 8);
+    for (i = 0; i < 64; i++) {
+      var w15 = w[i - 15], w2 = w[i - 2];
+      var a = hash[0], e = hash[4];
+      var temp1 = hash[7]
+        + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25))
+        + ((e & hash[5]) ^ ((~e) & hash[6]))
+        + k[i]
+        + (w[i] = (i < 16) ? w[i] : (
+            w[i - 16]
+            + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3))
+            + w[i - 7]
+            + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))
+          ) | 0);
+      var temp2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22))
+        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(temp1 + temp2) | 0].concat(hash);
+      hash[4] = (hash[4] + temp1) | 0;
+    }
+    for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (i = 0; i < 8; i++) {
+    for (j = 3; j + 1; j--) {
+      var b = (hash[i] >> (j * 8)) & 255;
+      result += ((b < 16) ? "0" : "") + b.toString(16);
+    }
+  }
+  return result;
+}
+function codeHash(code) { return sha256Hex("purchases-branch:" + code.trim()); }
+/*SHA256_END*/
+
+// ---------- الشبكة والجلسة ----------
+function httpOnce(method, url, body, auth) {
+  var opts = { method: method, headers: { "Content-Type": "application/json; charset=utf-8" } };
+  if (auth && idToken) opts.headers["Authorization"] = "Bearer " + idToken;
+  if (body != null) opts.body = JSON.stringify(body);
+  return fetch(url, opts).then(function (res) {
+    return res.text().then(function (text) {
+      if (!res.ok) throw new Error(res.status + " " + text);
+      return text ? JSON.parse(text) : {};
+    });
+  });
+}
+function http(method, url, body, auth) {
+  return httpOnce(method, url, body, auth).catch(function (e) {
+    // انتهت جلسة الدخول (بعد ساعة تقريبًا): جدّدها وحاول مرة واحدة.
+    if (auth && e.message && e.message.indexOf("401") === 0) {
+      idToken = null;
+      return ensureToken().then(function () { return httpOnce(method, url, body, auth); });
+    }
+    throw e;
+  });
+}
+function ensureToken() {
+  if (idToken) return Promise.resolve();
+  var refresh = localStorage.getItem("purchases.refreshToken");
+  var tryRefresh = refresh
+    ? http("POST", "https://securetoken.googleapis.com/v1/token?key=" + API_KEY,
+           { grant_type: "refresh_token", refresh_token: refresh }, false)
+        .then(function (r) {
+          idToken = r.id_token;
+          localStorage.setItem("purchases.refreshToken", r.refresh_token);
+          localStorage.setItem("purchases.uid", r.user_id);
+          return true;
+        })
+        .catch(function () {
+          localStorage.removeItem("purchases.refreshToken");
+          return false;
+        })
+    : Promise.resolve(false);
+  return tryRefresh.then(function (ok) {
+    if (ok) return;
+    // دخول مجهول للعامل (يُربط بالفرع بعد إثبات الرمز)
+    return http("POST",
+      "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + API_KEY,
+      { returnSecureToken: true }, false).then(function (r) {
+        idToken = r.idToken;
+        localStorage.setItem("purchases.refreshToken", r.refreshToken);
+        localStorage.setItem("purchases.uid", r.localId);
+      });
+  });
+}
+function uid() { return localStorage.getItem("purchases.uid") || ""; }
+
+// ---------- Firestore REST ----------
+function fieldsOf(map) {
+  var f = {};
+  Object.keys(map).forEach(function (k) { f[k] = { stringValue: String(map[k]) }; });
+  return { fields: f };
+}
+function parseDoc(doc) {
+  var out = {};
+  var name = doc.name || "";
+  out._id = name.substring(name.lastIndexOf("/") + 1);
+  var f = doc.fields || {};
+  Object.keys(f).forEach(function (k) {
+    var v = f[k];
+    if (v.stringValue !== undefined) out[k] = v.stringValue;
+    else if (v.integerValue !== undefined) out[k] = String(v.integerValue);
+    else if (v.booleanValue !== undefined) out[k] = String(v.booleanValue);
+  });
+  return out;
+}
+function getDoc(path) {
+  return ensureToken().then(function () {
+    return http("GET", FS + "/" + path, null, true).then(parseDoc)
+      .catch(function (e) {
+        if (e.message && e.message.indexOf("404") === 0) return null;
+        throw e;
+      });
+  });
+}
+function setDoc(path, map) {
+  return ensureToken().then(function () {
+    return http("PATCH", FS + "/" + path, fieldsOf(map), true);
+  });
+}
+function createDoc(collection, id, map) {
+  return ensureToken().then(function () {
+    return http("POST", FS + "/" + collection + "?documentId=" +
+                encodeURIComponent(id), fieldsOf(map), true);
+  });
+}
+function deleteDoc(path) {
+  return ensureToken().then(function () {
+    return http("DELETE", FS + "/" + path, null, true);
+  });
+}
+function queryEq(collection, field, value) {
+  return ensureToken().then(function () {
+    var q = { structuredQuery: {
+      from: [{ collectionId: collection }],
+      where: { fieldFilter: {
+        field: { fieldPath: field }, op: "EQUAL",
+        value: { stringValue: value }
+      } }
+    } };
+    return http("POST", FS + ":runQuery", q, true).then(function (arr) {
+      var out = [];
+      (arr || []).forEach(function (row) {
+        if (row.document) out.push(parseDoc(row.document));
+      });
+      return out;
+    });
+  });
+}
+function newId() {
+  return Date.now() + "-" + String(10000000 + Math.floor(Math.random() * 90000000));
+}
+function nowStamp() {
+  var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+         "T" + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+}
+function formatSar(halalas) { return (halalas / 100).toFixed(2); }
+
+// ---------- الشاشات ----------
+function showLogin(msg) {
+  $("loginCard").hidden = false;
+  $("workerArea").hidden = true;
+  $("headTitle").textContent = "متطلبات الخضروات والفواكه";
+  $("headSub").innerHTML = "كل فرع يسجّل متطلباته بنفسه قبل الشراء، برمزه الخاص.<br>خضروات وفواكه فقط، بدون مبلغ.";
+  if (msg) setStatus("loginStatus", msg, true);
+}
+function showWorker() {
+  $("loginCard").hidden = true;
+  $("workerArea").hidden = false;
+  $("headTitle").textContent = branchName || "فرعي";
+  $("headSub").textContent = "سجّل الخضروات والفواكه بدون مبلغ، والسعر يسجّله صاحب المحلات ويظهر لك بعد الشراء";
+}
+function logout() {
+  localStorage.removeItem("purchases.branchKey");
+  localStorage.removeItem("purchases.branchName");
+  localStorage.removeItem("purchases.refreshToken");
+  localStorage.removeItem("purchases.uid");
+  idToken = null; branchKey = ""; branchName = ""; editingId = null;
+  showLogin("");
+}
+
+function normalizeCode(s) {
+  return String(s || "").replace(/[٠-٩]/g, function (c) {
+    return String("٠١٢٣٤٥٦٧٨٩".indexOf(c));
+  }).replace(/\s+/g, "");
+}
+$("enterBtn").addEventListener("click", function () {
+  var entered = normalizeCode($("codeInput").value);
+  if (!/^\d{8}$/.test(entered)) {
+    setStatus("loginStatus", "اكتب رمز الفرع من 8 أرقام.", true);
+    return;
+  }
+  setStatus("loginStatus", "جارٍ الدخول…", false);
+  $("enterBtn").disabled = true;
+  ensureToken().then(function () {
+    var hash = codeHash(entered);
+    return getDoc("purchasesBranches/" + hash).then(function (branch) {
+      if (!branch) throw new Error("AR:الرمز غير صحيح، تأكد منه وحاول مرة ثانية.");
+      return setDoc("purchasesMembers/" + uid(), {
+        branchKey: branch.branchKey, codeHash: hash, branchName: branch.name || ""
+      }).then(function () {
+        branchKey = branch.branchKey;
+        branchName = branch.name || "";
+        localStorage.setItem("purchases.branchKey", branchKey);
+        localStorage.setItem("purchases.branchName", branchName);
+        $("codeInput").value = "";
+        setStatus("loginStatus", "", false);
+        showWorker();
+        loadList(false);
+      });
+    });
+  }).catch(function (e) {
+    setStatus("loginStatus", arabicError(e), true);
+  }).then(function () { $("enterBtn").disabled = false; });
+});
+$("codeInput").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") $("enterBtn").click();
+});
+
+// ---------- قائمة العامل ----------
+function requestMeta(r) {
+  var parts = [];
+  if (r.needDate) parts.push("تاريخ الحاجة: " + esc(r.needDate));
+  if (r.note) parts.push("ملاحظة: " + esc(r.note));
+  return parts.length ? '<div class="req-meta">' + parts.join("<br>") + "</div>" : "";
+}
+function loadList(withToast) {
+  if (withToast) toast("جارٍ تحديث القائمة…");
+  var amountsP = queryEq("purchasesAmounts", "branchKey", branchKey)
+    .catch(function () { return []; });
+  return Promise.all([
+    queryEq("purchasesRequests", "branchKey", branchKey), amountsP
+  ]).then(function (res) {
+    var reqs = res[0], amountById = {};
+    res[1].forEach(function (a) { amountById[a._id] = a.amountHalalas || ""; });
+    reqs.sort(function (a, b) {
+      return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+    });
+    var pending = [], bought = [];
+    reqs.forEach(function (r) {
+      if (r.status === "bought") bought.push(r);
+      else if (r.status === "pending") pending.push(r);
+      // archived: فاتورة مطبوعة اختفت من عند العامل.
+    });
+    currentBought = bought;
+    currentAmounts = amountById;
+    renderList(pending, bought, amountById);
+    if (withToast) toast("تم تحديث القائمة ✓");
+  }).catch(function (e) {
+    var msg = arabicError(e);
+    if (e.message && (e.message.indexOf("403") === 0 ||
+        e.message.indexOf("PERMISSION_DENIED") >= 0)) {
+      // جلسة قديمة لم تعد مربوطة بالفرع: يرجع لدخول الرمز.
+      logout();
+      showLogin("انتهت الجلسة، ادخل رمز الفرع مرة ثانية.");
+    } else {
+      toast(msg);
+      setStatus("formStatus", msg, true);
+    }
+  });
+}
+function renderList(pending, bought, amountById) {
+  var h = "";
+  h += '<h2 class="section-title">بانتظار الشراء (' + pending.length + ")</h2>";
+  if (!pending.length) h += '<div class="card hint">لا متطلبات مسجلة بعد.</div>';
+  pending.forEach(function (r) {
+    h += '<div class="card"><div class="req-item">' + esc(r.item || "") +
+      (r.qty ? " — " + esc(r.qty) : "") + "</div>" + requestMeta(r) +
+      '<div class="row"><button type="button" data-edit="' + esc(r._id) + '">تعديل</button>' +
+      '<button type="button" data-del="' + esc(r._id) + '">حذف</button></div></div>';
+  });
+
+  h += '<h2 class="section-title">تم شراؤها (' + bought.length + ")</h2>";
+  if (!bought.length) {
+    h += '<div class="card hint">لا أصناف مشتراة بعد.</div>';
+    currentTotal = 0; currentUnpriced = 0;
+  } else {
+    var total = 0, unpriced = 0;
+    h += '<div class="card"><h2>فاتورة المشتريات</h2>' +
+         '<div class="hint">' + esc(branchName) + "</div>";
+    bought.forEach(function (r) {
+      h += '<div class="invoice-line"><div class="req-item">' + esc(r.item || "") +
+        (r.qty ? " — " + esc(r.qty) : "") + "</div>" + requestMeta(r);
+      var amount = amountById[r._id], priced = false;
+      if (amount !== undefined && amount !== "") {
+        var halalas = parseInt(amount, 10);
+        if (!isNaN(halalas)) {
+          total += halalas;
+          h += '<div class="price">السعر: ' + formatSar(halalas) + " ريال</div>";
+          priced = true;
+        }
+      }
+      if (!priced) {
+        unpriced++;
+        h += '<div class="hint">السعر غير مسجل بعد</div>';
+      }
+      h += "</div>";
+    });
+    h += '<div class="total">المجموع: ' + formatSar(total) + " ريال</div>";
+    if (unpriced > 0)
+      h += '<div class="hint">المجموع للأصناف المسجل سعرها فقط، وبقيت أصناف بلا سعر: ' +
+           unpriced + "</div>";
+    h += '<button class="primary" type="button" id="printBtn">طباعة الفاتورة</button></div>';
+    currentTotal = total; currentUnpriced = unpriced;
+  }
+  $("listBox").innerHTML = h;
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var r = pending.filter(function (x) { return x._id === btn.getAttribute("data-edit"); })[0];
+      if (!r) return;
+      editingId = r._id;
+      $("sectionSel").value = r.section === "فواكه" ? "فواكه" : "خضروات";
+      $("itemInput").value = r.item || "";
+      $("qtyInput").value = r.qty || "";
+      $("needInput").value = r.needDate || "";
+      $("noteInput").value = r.note || "";
+      $("saveBtn").textContent = "حفظ التعديل";
+      $("cancelEditBtn").hidden = false;
+      $("formTitle").textContent = "تعديل الطلب";
+      setStatus("formStatus", "عدّل ثم اضغط حفظ التعديل.", false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-del]"), function (btn) {
+    btn.addEventListener("click", function () {
+      confirmDialog("حذف هذا الطلب؟", "نعم، احذف", "لا").then(function (yes) {
+        if (!yes) return;
+        deleteDoc("purchasesRequests/" + btn.getAttribute("data-del"))
+          .then(function () { toast("تم حذف الطلب"); loadList(false); })
+          .catch(function (e) { toast(arabicError(e)); });
+      });
+    });
+  });
+  var printBtn = $("printBtn");
+  if (printBtn) printBtn.addEventListener("click", printInvoice);
+}
+
+// ---------- تسجيل / تعديل طلب ----------
+function resetForm() {
+  editingId = null;
+  $("itemInput").value = ""; $("qtyInput").value = "";
+  $("needInput").value = ""; $("noteInput").value = "";
+  $("saveBtn").textContent = "تسجيل الطلب";
+  $("cancelEditBtn").hidden = true;
+  $("formTitle").textContent = "طلب جديد";
+}
+$("cancelEditBtn").addEventListener("click", function () {
+  resetForm();
+  setStatus("formStatus", "", false);
+});
+$("reqForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var item = $("itemInput").value.trim();
+  if (!item) {
+    setStatus("formStatus", "اكتب اسم الصنف أولًا.", true);
+    return;
+  }
+  setStatus("formStatus", "جارٍ الحفظ…", false);
+  $("saveBtn").disabled = true;
+  var data = {
+    branchKey: branchKey,
+    branchName: branchName,
+    section: $("sectionSel").value,
+    item: item,
+    qty: $("qtyInput").value.trim(),
+    needDate: $("needInput").value.trim(),
+    note: $("noteInput").value.trim(),
+    status: "pending",
+    createdAt: nowStamp()
+  };
+  var op = editingId
+    ? setDoc("purchasesRequests/" + editingId, data)
+    : createDoc("purchasesRequests", newId(), data);
+  op.then(function () {
+    resetForm();
+    setStatus("formStatus", "تم تسجيل " + item + " ✓", false);
+    loadList(false);
+  }).catch(function (err) {
+    setStatus("formStatus", arabicError(err), true);
+  }).then(function () { $("saveBtn").disabled = false; });
+});
+$("refreshBtn").addEventListener("click", function () { loadList(true); });
+$("logoutBtn").addEventListener("click", logout);
+
+// ---------- طباعة الفاتورة ثم الأرشفة بعد تأكيد العامل ----------
+var printAskPending = false;
+function printInvoice() {
+  if (!currentBought.length) return;
+  var printed = currentBought.map(function (r) {
+    var c = {}; Object.keys(r).forEach(function (k) { c[k] = r[k]; }); return c;
+  });
+  var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+  var date = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  var h = "<h1>فاتورة المشتريات</h1>" +
+    '<div class="branch">' + esc(branchName) + " — " + date + "</div>" +
+    "<table><tr><th>الصنف</th><th>الكمية</th><th>السعر</th></tr>";
+  printed.forEach(function (r) {
+    var amount = currentAmounts[r._id], price = "غير مسجل بعد";
+    if (amount !== undefined && amount !== "") {
+      var halalas = parseInt(amount, 10);
+      if (!isNaN(halalas)) price = formatSar(halalas) + " ريال";
+    }
+    h += "<tr><td>" + esc(r.item || "");
+    if (r.needDate) h += '<div class="small">تاريخ الحاجة: ' + esc(r.needDate) + "</div>";
+    if (r.note) h += '<div class="small">ملاحظة: ' + esc(r.note) + "</div>";
+    h += "</td><td>" + esc(r.qty || "") + "</td><td>" + price + "</td></tr>";
+  });
+  h += "</table>" +
+    '<div class="ptotal">المجموع: ' + formatSar(currentTotal) + " ريال</div>";
+  if (currentUnpriced > 0)
+    h += '<div class="note">المجموع للأصناف المسجل سعرها فقط، وبقيت أصناف بلا سعر: ' +
+         currentUnpriced + "</div>";
+  $("printArea").innerHTML = h;
+
+  printAskPending = true;
+  function askOnce() {
+    if (!printAskPending) return;
+    printAskPending = false;
+    window.removeEventListener("afterprint", askOnce);
+    setTimeout(function () {
+      confirmDialog("هل اكتملت الطباعة؟ إذا نعم تختفي الفاتورة من عندك.",
+                    "نعم، اكتملت", "لا، لم تكتمل").then(function (yes) {
+        if (!yes) {
+          toast("بقيت الفاتورة كما هي");
+          return;
+        }
+        archivePrinted(printed);
+      });
+    }, 350);
+  }
+  window.addEventListener("afterprint", askOnce);
+  // احتياط لمتصفحات لا تطلق afterprint: عند رجوع التركيز للصفحة.
+  setTimeout(function () {
+    window.addEventListener("focus", function onFocus() {
+      window.removeEventListener("focus", onFocus);
+      askOnce();
+    });
+  }, 1200);
+  window.print();
+}
+function archivePrinted(printed) {
+  toast("جارٍ إخفاء الفاتورة…");
+  var chain = Promise.resolve();
+  printed.forEach(function (r) {
+    chain = chain.then(function () {
+      var data = {};
+      Object.keys(r).forEach(function (k) {
+        if (k.charAt(0) !== "_") data[k] = r[k];
+      });
+      data.status = "archived";
+      return setDoc("purchasesRequests/" + r._id, data);
+    });
+  });
+  chain.then(function () {
+    toast("تمت الطباعة واختفت الفاتورة");
+    loadList(false);
+  }).catch(function (e) {
+    toast(arabicError(e));
+    loadList(false);
+  });
+}
+
+// ---------- تعليمات إضافة الأيقونة (سفاري فقط، لا من الأيقونة) ----------
+(function () {
+  var standalone = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPhone|iPad|iPod/.test(ua) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isIOS && !standalone) $("installCard").hidden = false;
+})();
+
+// ---------- البداية ----------
+if (branchKey) {
+  showWorker();
+  loadList(false);
+} else {
+  showLogin("");
+}
+</script>
+</body>
+</html>
