@@ -24,6 +24,7 @@ import {
 } from '../utils/notifications';
 import { NotificationCenter } from './common/NotificationCenter';
 import { BrandLogo } from './common/BrandLogo';
+import { APP_BUILD_ID } from '../utils/appBuild';
 import {
   LogOut,
   GitBranch,
@@ -470,6 +471,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                   </span>
                   <span>•</span>
                   <span className="font-mono font-semibold">{currentOrg?.currency || 'SAR'}</span>
+                  <span>•</span>
+                  <span className="font-mono shrink-0" title="نسخة البرنامج">
+                    نسخة {APP_BUILD_ID}
+                  </span>
                 </div>
               </div>
             </div>

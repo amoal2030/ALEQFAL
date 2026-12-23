@@ -1326,7 +1326,7 @@ async function listMatchingDriveFolders(params: {
     url.searchParams.set('q', queryFilter);
     url.searchParams.set(
       'fields',
-      'nextPageToken, files(id, name, mimeType, appProperties, webViewLink, trashed, parents)'
+      'nextPageToken, files(id, name, mimeType, appProperties, webViewLink, trashed, parents, createdTime)'
     );
     url.searchParams.set('spaces', 'drive');
     url.searchParams.set('includeItemsFromAllDrives', 'false');
@@ -1384,7 +1384,9 @@ async function listMatchingDriveFolders(params: {
  *    trashed=false, appProperties, and parentId when concrete) without deleting/replacing Firestore.
  * 2. Searches all pages (nextPageToken) via files.list matching name, mimeType, trashed=false, appProperties,
  *    and parentId (for branch/month folders only — never 'root' in parents).
- * 3. Halts cleanly on >1 match without deleting, moving, renaming, or creating duplicates.
+ * 3. On >1 match picks one deterministically (the verified stored id when
+ *    present, otherwise the oldest by createdTime) and continues, without
+ *    deleting, moving, renaming, or creating duplicates.
  * 4. Verifies single match strictly via files.get before reusing.
  * 5. On 0 matches, calls files.create (omitting parents completely for org folder; sending parents: [parentId]
  *    for branch/month folders), validates created payload, then verifies via files.get (bounded 404 retry).
@@ -1417,27 +1419,8 @@ export async function ensureDriveFolder(params: {
       folderRoleLabel,
     });
 
-    const matchingStored = await listMatchingDriveFolders({
-      token,
-      folderName,
-      parentId,
-      expectedAppProperties: appProperties,
-      folderRoleLabel,
-    });
-
-    if (matchingStored.length > 1) {
-      const idsList = matchingStored.map((f) => f.id).join(' , ');
-      throw new Error(
-        `تم العثور على (${matchingStored.length}) مجلدات متطابقة لـ ${folderRoleLabel} "${folderName}" في Drive (المعرفات: ${idsList}). تم إيقاف العملية لمنع التكرار والتضارب.`
-      );
-    }
-
-    if (matchingStored.length === 1 && matchingStored[0].id !== existingFolderId) {
-      throw new Error(
-        `تعارض في المعرّف المسجل لـ ${folderRoleLabel} "${folderName}": المعرّف المخزن (${existingFolderId}) يختلف عن المجلد المطابق في Drive (${matchingStored[0].id}). تم إيقاف العملية دون تعديل تلقائي.`
-      );
-    }
-
+    // The stored id already verified strictly above, so it wins over any
+    // same-name duplicates a past race created; they stay untouched.
     return verifiedExisting;
   }
 
@@ -1450,17 +1433,16 @@ export async function ensureDriveFolder(params: {
     folderRoleLabel,
   });
 
-  // 3. Multiple matches -> halt cleanly without creating duplicates or guessing
-  if (matchingFolders.length > 1) {
-    const idsList = matchingFolders.map((f) => f.id).join(' , ');
-    throw new Error(
-      `تم العثور على (${matchingFolders.length}) مجلدات متطابقة لـ ${folderRoleLabel} "${folderName}" في Drive (المعرفات: ${idsList}). تم إيقاف العملية لمنع التكرار والتضارب؛ يرجى مراجعة المجلدات في Google Drive أولاً.`
-    );
-  }
-
-  // 4. Single match -> verify strictly via files.get before reusing
-  if (matchingFolders.length === 1) {
-    const found = matchingFolders[0];
+  // 3. One or more matches -> pick deterministically (oldest by
+  //    createdTime, id as tie-break) and verify strictly via files.get
+  //    before reusing. Duplicates stay in Drive untouched.
+  if (matchingFolders.length >= 1) {
+    const found = [...matchingFolders].sort((a, b) => {
+      const ta = a.createdTime || '9999-12-31T23:59:59.999Z';
+      const tb = b.createdTime || '9999-12-31T23:59:59.999Z';
+      if (ta !== tb) return ta < tb ? -1 : 1;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    })[0];
     return verifyFolderViaGet({
       token,
       folderId: found.id,

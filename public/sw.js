@@ -9,7 +9,7 @@
  * - Safe Cache-First only for immutable same-origin hashed static assets (/assets/).
  */
 
-const CACHE_VERSION = 'aleqfal-shell-v1';
+const CACHE_VERSION = 'aleqfal-shell-v2';
 const BASE_PATH = self.location.pathname.replace(/sw\.js$/, '');
 const SHELL_URL = `${BASE_PATH}index.html`;
 
@@ -67,7 +67,9 @@ self.addEventListener('fetch', (event) => {
   // 4. Navigation requests (HTML pages): Network-First so updates appear immediately without stale data
   if (request.mode === 'navigate' || request.destination === 'document') {
     event.respondWith(
-      fetch(request)
+      // no-store: never let the HTTP cache hand back a stale shell that
+      // points at an old bundle after a fix is published.
+      fetch(request.url, { cache: 'no-store', credentials: 'same-origin' })
         .then((networkResponse) => {
           if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
             const responseClone = networkResponse.clone();
