@@ -80,7 +80,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
       title: t('featAccurateMathTitle'),
       desc: t('featAccurateMathDesc'),
       accent:
-        'bg-[#11255E] text-white border-[#2A3F73] dark:bg-[#0E7C5B]/25 dark:text-white dark:border-[#0E7C5B]/40',
+        'bg-[#064E3B] text-white border-[#1F5C46] dark:bg-[#0E7C5B]/25 dark:text-white dark:border-[#0E7C5B]/40',
     },
     {
       icon: HardDrive,
@@ -101,7 +101,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
       title: t('featAuditAndReportsTitle'),
       desc: t('featAuditAndReportsDesc'),
       accent:
-        'bg-[#11255E] text-white border-[#2A3F73] dark:bg-[#0E7C5B]/25 dark:text-white dark:border-[#0E7C5B]/40',
+        'bg-[#064E3B] text-white border-[#1F5C46] dark:bg-[#0E7C5B]/25 dark:text-white dark:border-[#0E7C5B]/40',
     },
   ];
 
@@ -116,11 +116,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
   const DirArrow = direction === 'rtl' ? ArrowLeft : ArrowRight;
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#EEF2FB] dark:bg-[#11255E]">
+    <div className="flex flex-col min-h-screen bg-[#ECFDF5] dark:bg-[#064E3B]">
       {/* Hero Section — Reference-Inspired Clean Atmospheric Canvas + Live Workspace Preview */}
       <section
         id="hero"
-        className="relative overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24 bg-gradient-to-b from-[#E3EBFA] via-[#EEF2FB] to-[#EEF2FB] dark:from-[#102A20] dark:via-[#0A183E] dark:to-[#11255E] border-b border-[#DCE9DE] dark:border-[#214636]"
+        className="relative overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24 bg-gradient-to-b from-[#DFF5EA] via-[#ECFDF5] to-[#ECFDF5] dark:from-[#102A20] dark:via-[#042E23] dark:to-[#064E3B] border-b border-[#DCE9DE] dark:border-[#214636]"
       >
         {/* Subtle Architectural Wave Backdrop */}
         <div
@@ -138,14 +138,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
                   {t('heroMotto')} · {t('badgeCloudSaaS')}
                 </p>
 
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#11255E] dark:text-white tracking-tight leading-[1.2] text-balance">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#064E3B] dark:text-white tracking-tight leading-[1.2] text-balance">
                   <span>{t('heroWelcomeTitle')}</span>
-                  <span className="block text-xl sm:text-2xl lg:text-3xl font-bold text-[#46587E] dark:text-slate-300 mt-3">
+                  <span className="block text-xl sm:text-2xl lg:text-3xl font-bold text-[#33594B] dark:text-slate-300 mt-3">
                     {t('tagline')}
                   </span>
                 </h1>
 
-                <p className="text-sm sm:text-base text-[#46587E] dark:text-slate-300 max-w-2xl leading-relaxed mx-auto lg:mx-0">
+                <p className="text-sm sm:text-base text-[#33594B] dark:text-slate-300 max-w-2xl leading-relaxed mx-auto lg:mx-0">
                   {t('heroDescription')}
                 </p>
 
@@ -164,7 +164,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
                   <button
                     type="button"
                     onClick={() => onOpenAuth('manager')}
-                    className="px-5 py-3.5 rounded-xl font-bold text-sm sm:text-base text-[#11255E] dark:text-white bg-white/10 hover:bg-white/15 border border-white/25 !text-white transition-all flex items-center gap-2 whitespace-nowrap shrink-0"
+                    className="px-5 py-3.5 rounded-xl font-bold text-sm sm:text-base text-[#064E3B] dark:text-white bg-white/10 hover:bg-white/15 border border-white/25 !text-white transition-all flex items-center gap-2 whitespace-nowrap shrink-0"
                   >
                     <Lock className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE] shrink-0" />
                     <span>{t('navLogin')}</span>
@@ -211,8 +211,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
 
               {/* Right Column: Official Shift Closing Verification Card (5 Cols) */}
               <div className="lg:col-span-5">
-                <div className="rounded-2xl bg-[#11255E] dark:bg-[#091529] p-5 sm:p-6 text-white space-y-4 shadow-lg border border-[#214636]">
-                  <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[#1A3357]">
+                <div className="rounded-2xl bg-[#064E3B] dark:bg-[#03241B] p-5 sm:p-6 text-white space-y-4 shadow-lg border border-[#214636]">
+                  <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-[#0A5C44]">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-10 h-10 rounded-xl bg-[#0E7C5B] text-white flex items-center justify-center shrink-0">
                         <Receipt className="w-4 h-4" />
@@ -233,7 +233,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
                   </div>
 
                   {/* Date & Staff */}
-                  <div className="grid grid-cols-2 gap-3 text-xs bg-[#162E6B] p-3 rounded-xl border border-[#2A3F73]">
+                  <div className="grid grid-cols-2 gap-3 text-xs bg-[#0A5C44] p-3 rounded-xl border border-[#1F5C46]">
                     <div>
                       <span className="text-slate-300/80 block">{t('previewDateLabel')}</span>
                       <span className="font-mono-num font-semibold text-white">2026-11-19</span>
@@ -246,19 +246,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
 
                   {/* Benchmark Accounting Figures */}
                   <div className="space-y-2 text-xs">
-                    <div className="flex justify-between items-center py-1.5 border-b border-[#1A3357]">
+                    <div className="flex justify-between items-center py-1.5 border-b border-[#0A5C44]">
                       <span className="text-slate-300">{t('simCash')}</span>
                       <span className="font-bold text-[#8FE0BE] font-mono-num">
                         1,500.00 {tr('ر.س', 'SAR', 'ریال')}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center py-1.5 border-b border-[#1A3357]">
+                    <div className="flex justify-between items-center py-1.5 border-b border-[#0A5C44]">
                       <span className="text-slate-300">{t('simCard')}</span>
                       <span className="font-bold text-sky-300 font-mono-num">
                         2,000.00 {tr('ر.س', 'SAR', 'ریال')}
                       </span>
                     </div>
-                    <div className="flex justify-between items-center py-1.5 border-b border-[#1A3357]">
+                    <div className="flex justify-between items-center py-1.5 border-b border-[#0A5C44]">
                       <span className="text-slate-300">{t('simExpenses')}</span>
                       <span className="font-bold text-rose-300 font-mono-num">
                         400.00 {tr('ر.س', 'SAR', 'ریال')}
@@ -285,7 +285,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
                   </div>
 
                   {/* Drive Sync Footer */}
-                  <div className="p-3 rounded-xl bg-[#162E6B] border border-[#2A3F73] flex items-center justify-between gap-2 text-[11px]">
+                  <div className="p-3 rounded-xl bg-[#0A5C44] border border-[#1F5C46] flex items-center justify-between gap-2 text-[11px]">
                     <div className="flex items-center gap-2 text-slate-200 min-w-0">
                       <HardDrive className="w-3.5 h-3.5 text-[#6FD3AE] shrink-0" />
                       <span className="truncate">{t('previewDriveSynced')}</span>
@@ -302,16 +302,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
       </section>
 
       {/* Features Section */}
-      <section id="features" className="py-20 bg-[#EEF2FB] dark:bg-[#11255E] transition-colors">
+      <section id="features" className="py-20 bg-[#ECFDF5] dark:bg-[#064E3B] transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14 space-y-2">
             <p className="text-xs font-bold text-[#0E7C5B] dark:text-[#8FE0BE] tracking-wide">
               {t('navFeatures')}
             </p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#11255E] dark:text-white tracking-tight text-balance">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#064E3B] dark:text-white tracking-tight text-balance">
               {t('featuresTitle')}
             </h2>
-            <p className="text-sm sm:text-base text-[#4C5B7D] dark:text-slate-300">
+            <p className="text-sm sm:text-base text-[#3F6B5C] dark:text-slate-300">
               {t('featuresSubtitle')}
             </p>
           </div>
@@ -322,7 +322,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
               return (
                 <div
                   key={idx}
-                  className="bg-white dark:bg-[#162E6B] rounded-2xl p-6 sm:p-7 border border-[#DDE6F5] dark:border-[#2A3F73] shadow-xs hover:border-[#0E7C5B]/50 transition-all duration-200 flex flex-col justify-between"
+                  className="bg-white dark:bg-[#0A5C44] rounded-2xl p-6 sm:p-7 border border-[#D3EDDF] dark:border-[#1F5C46] shadow-xs hover:border-[#0E7C5B]/50 transition-all duration-200 flex flex-col justify-between"
                 >
                   <div>
                     <div
@@ -330,14 +330,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
                     >
                       <Icon className="w-6 h-6" />
                     </div>
-                    <h3 className="text-lg font-extrabold text-[#11255E] dark:text-white mb-2">
+                    <h3 className="text-lg font-extrabold text-[#064E3B] dark:text-white mb-2">
                       {feat.title}
                     </h3>
-                    <p className="text-sm text-[#4C5B7D] dark:text-slate-300 leading-relaxed">
+                    <p className="text-sm text-[#3F6B5C] dark:text-slate-300 leading-relaxed">
                       {feat.desc}
                     </p>
                   </div>
-                  <div className="mt-6 pt-4 border-t border-[#E6EDF9] dark:border-[#214636] flex items-center gap-1.5 text-xs font-bold text-[#0E7C5B] dark:text-[#8FE0BE]">
+                  <div className="mt-6 pt-4 border-t border-[#E2F4EA] dark:border-[#214636] flex items-center gap-1.5 text-xs font-bold text-[#0E7C5B] dark:text-[#8FE0BE]">
                     <span>{t('featureStandardLabel')}</span>
                     <DirArrow className="w-3.5 h-3.5" />
                   </div>
@@ -351,17 +351,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
       {/* How it Works Section */}
       <section
         id="how-it-works"
-        className="py-20 bg-white dark:bg-[#0D1E4A] border-y border-[#DDE6F5] dark:border-[#214636] transition-colors"
+        className="py-20 bg-white dark:bg-[#053F30] border-y border-[#D3EDDF] dark:border-[#214636] transition-colors"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14 space-y-2">
             <p className="text-xs font-bold text-[#0E7C5B] dark:text-[#8FE0BE] tracking-wide">
               {t('navHowItWorks')}
             </p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#11255E] dark:text-white tracking-tight text-balance">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#064E3B] dark:text-white tracking-tight text-balance">
               {t('workflowTitle')}
             </h2>
-            <p className="text-sm sm:text-base text-[#4C5B7D] dark:text-slate-300">
+            <p className="text-sm sm:text-base text-[#3F6B5C] dark:text-slate-300">
               {t('workflowSubtitle')}
             </p>
           </div>
@@ -372,7 +372,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
               return (
                 <div
                   key={idx}
-                  className="bg-[#EEF2FB] dark:bg-[#162E6B] rounded-2xl p-5 border border-[#DDE6F5] dark:border-[#2A3F73] space-y-3"
+                  className="bg-[#ECFDF5] dark:bg-[#0A5C44] rounded-2xl p-5 border border-[#D3EDDF] dark:border-[#1F5C46] space-y-3"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-2xl font-black font-mono-num text-[#0E7C5B]/35 dark:text-[#8FE0BE]/35">
@@ -382,10 +382,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
                       <Icon className="w-4 h-4" />
                     </div>
                   </div>
-                  <h3 className="text-sm font-extrabold text-[#11255E] dark:text-white">
+                  <h3 className="text-sm font-extrabold text-[#064E3B] dark:text-white">
                     {st.title}
                   </h3>
-                  <p className="text-xs text-[#4C5B7D] dark:text-slate-300 leading-relaxed">
+                  <p className="text-xs text-[#3F6B5C] dark:text-slate-300 leading-relaxed">
                     {st.desc}
                   </p>
                 </div>
@@ -399,29 +399,29 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
       <CalculatorSimulator />
 
       {/* Benefits for Owners vs Employees */}
-      <section id="benefits" className="py-20 bg-white dark:bg-[#11255E] transition-colors">
+      <section id="benefits" className="py-20 bg-white dark:bg-[#064E3B] transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14 space-y-2">
             <p className="text-xs font-bold text-[#0E7C5B] dark:text-[#8FE0BE] tracking-wide">
               {t('navBenefits')}
             </p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#11255E] dark:text-white tracking-tight text-balance">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#064E3B] dark:text-white tracking-tight text-balance">
               {t('benefitsTitle')}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Owner Benefits */}
-            <div className="bg-[#EEF2FB] dark:bg-[#162E6B] rounded-2xl p-7 sm:p-8 border border-[#DDE6F5] dark:border-[#2A3F73] shadow-xs space-y-6">
-              <div className="flex items-center gap-3 pb-4 border-b border-[#D7E0F2] dark:border-[#214636]">
-                <div className="w-11 h-11 rounded-xl bg-[#11255E] dark:bg-[#0E7C5B] text-white flex items-center justify-center shrink-0">
+            <div className="bg-[#ECFDF5] dark:bg-[#0A5C44] rounded-2xl p-7 sm:p-8 border border-[#D3EDDF] dark:border-[#1F5C46] shadow-xs space-y-6">
+              <div className="flex items-center gap-3 pb-4 border-b border-[#CDEBDD] dark:border-[#214636]">
+                <div className="w-11 h-11 rounded-xl bg-[#064E3B] dark:bg-[#0E7C5B] text-white flex items-center justify-center shrink-0">
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg sm:text-xl font-extrabold text-[#11255E] dark:text-white">
+                  <h3 className="text-lg sm:text-xl font-extrabold text-[#064E3B] dark:text-white">
                     {t('ownerBenefitsTitle')}
                   </h3>
-                  <span className="text-xs text-[#4C5B7D] dark:text-slate-300">
+                  <span className="text-xs text-[#3F6B5C] dark:text-slate-300">
                     {t('ownerBenefitsSub')}
                   </span>
                 </div>
@@ -431,7 +431,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
                 {[t('ownerBen1'), t('ownerBen2'), t('ownerBen3'), t('ownerBen4')].map((b, i) => (
                   <div key={i} className="flex items-start gap-3">
                     <CheckCircle2 className="w-5 h-5 text-[#0E7C5B] dark:text-[#8FE0BE] shrink-0 mt-0.5" />
-                    <span className="text-sm text-[#243958] dark:text-slate-200 leading-relaxed font-medium">
+                    <span className="text-sm text-[#0C6B4F] dark:text-slate-200 leading-relaxed font-medium">
                       {b}
                     </span>
                   </div>
@@ -440,16 +440,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
             </div>
 
             {/* Employee Benefits */}
-            <div className="bg-[#EEF2FB] dark:bg-[#162E6B] rounded-2xl p-7 sm:p-8 border border-[#DDE6F5] dark:border-[#2A3F73] shadow-xs space-y-6">
-              <div className="flex items-center gap-3 pb-4 border-b border-[#D7E0F2] dark:border-[#214636]">
-                <div className="w-11 h-11 rounded-xl bg-[#08C99B] text-[#11255E] flex items-center justify-center shrink-0">
+            <div className="bg-[#ECFDF5] dark:bg-[#0A5C44] rounded-2xl p-7 sm:p-8 border border-[#D3EDDF] dark:border-[#1F5C46] shadow-xs space-y-6">
+              <div className="flex items-center gap-3 pb-4 border-b border-[#CDEBDD] dark:border-[#214636]">
+                <div className="w-11 h-11 rounded-xl bg-[#08C99B] text-[#064E3B] flex items-center justify-center shrink-0">
                   <Users className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg sm:text-xl font-extrabold text-[#11255E] dark:text-white">
+                  <h3 className="text-lg sm:text-xl font-extrabold text-[#064E3B] dark:text-white">
                     {t('employeeBenefitsTitle')}
                   </h3>
-                  <span className="text-xs text-[#4C5B7D] dark:text-slate-300">
+                  <span className="text-xs text-[#3F6B5C] dark:text-slate-300">
                     {t('employeeBenefitsSub')}
                   </span>
                 </div>
@@ -460,7 +460,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
                   (b, i) => (
                     <div key={i} className="flex items-start gap-3">
                       <CheckCircle2 className="w-5 h-5 text-[#08C99B] shrink-0 mt-0.5" />
-                      <span className="text-sm text-[#243958] dark:text-slate-200 leading-relaxed font-medium">
+                      <span className="text-sm text-[#0C6B4F] dark:text-slate-200 leading-relaxed font-medium">
                         {b}
                       </span>
                     </div>
@@ -475,17 +475,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
       {/* FAQ Section */}
       <section
         id="faq"
-        className="py-20 bg-[#EEF2FB] dark:bg-[#0D1E4A] border-t border-[#DDE6F5] dark:border-[#214636] transition-colors"
+        className="py-20 bg-[#ECFDF5] dark:bg-[#053F30] border-t border-[#D3EDDF] dark:border-[#214636] transition-colors"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12 space-y-2">
             <p className="text-xs font-bold text-[#0E7C5B] dark:text-[#8FE0BE] tracking-wide">
               {t('navFaq')}
             </p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#11255E] dark:text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#064E3B] dark:text-white tracking-tight">
               {t('faqTitle')}
             </h2>
-            <p className="text-sm sm:text-base text-[#4C5B7D] dark:text-slate-300">
+            <p className="text-sm sm:text-base text-[#3F6B5C] dark:text-slate-300">
               {t('faqSubtitle')}
             </p>
           </div>
@@ -496,22 +496,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
               return (
                 <div
                   key={idx}
-                  className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#DDE6F5] dark:border-[#2A3F73] overflow-hidden shadow-xs transition-colors"
+                  className="bg-white dark:bg-[#0A5C44] rounded-2xl border border-[#D3EDDF] dark:border-[#1F5C46] overflow-hidden shadow-xs transition-colors"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full flex items-center justify-between gap-4 p-4 sm:p-5 text-start font-bold text-sm sm:text-base text-[#11255E] dark:text-white"
+                    className="w-full flex items-center justify-between gap-4 p-4 sm:p-5 text-start font-bold text-sm sm:text-base text-[#064E3B] dark:text-white"
                   >
                     <span>{faq.q}</span>
                     <ChevronDown
-                      className={`w-4 h-4 text-[#66779C] dark:text-slate-400 shrink-0 transition-transform ${
+                      className={`w-4 h-4 text-[#5E8577] dark:text-slate-400 shrink-0 transition-transform ${
                         isOpen ? 'rotate-180 text-[#0E7C5B] dark:text-[#8FE0BE]' : ''
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-4 pb-5 sm:px-5 sm:pb-5 text-xs sm:text-sm text-[#4C5B7D] dark:text-slate-300 leading-relaxed border-t border-[#E6EDF9] dark:border-[#214636] pt-3">
+                    <div className="px-4 pb-5 sm:px-5 sm:pb-5 text-xs sm:text-sm text-[#3F6B5C] dark:text-slate-300 leading-relaxed border-t border-[#E2F4EA] dark:border-[#214636] pt-3">
                       {faq.a}
                     </div>
                   )}
@@ -525,25 +525,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
       {/* Contact Us Section */}
       <section
         id="contact"
-        className="py-20 bg-white dark:bg-[#11255E] border-t border-[#DDE6F5] dark:border-[#214636] transition-colors"
+        className="py-20 bg-white dark:bg-[#064E3B] border-t border-[#D3EDDF] dark:border-[#214636] transition-colors"
       >
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10 space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#11255E] dark:text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#064E3B] dark:text-white tracking-tight">
               {t('contactTitle')}
             </h2>
-            <p className="text-sm sm:text-base text-[#4C5B7D] dark:text-slate-300">
+            <p className="text-sm sm:text-base text-[#3F6B5C] dark:text-slate-300">
               {t('contactSubtitle')}
             </p>
           </div>
 
-          <div className="bg-[#EEF2FB] dark:bg-[#162E6B] rounded-2xl p-6 sm:p-8 border border-[#DDE6F5] dark:border-[#2A3F73] shadow-xs">
+          <div className="bg-[#ECFDF5] dark:bg-[#0A5C44] rounded-2xl p-6 sm:p-8 border border-[#D3EDDF] dark:border-[#1F5C46] shadow-xs">
             {contactSubmitted ? (
               <div className="text-center py-8 space-y-3">
                 <div className="w-12 h-12 rounded-full bg-[#08C99B]/15 text-[#0A6649] dark:text-[#3CE0B9] mx-auto flex items-center justify-center">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
-                <h3 className="text-lg font-extrabold text-[#11255E] dark:text-white">
+                <h3 className="text-lg font-extrabold text-[#064E3B] dark:text-white">
                   {t('contactSuccess')}
                 </h3>
               </div>
@@ -551,7 +551,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
               <form onSubmit={handleContactSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-[#11255E] dark:text-slate-200 mb-1.5">
+                    <label className="block text-xs font-bold text-[#064E3B] dark:text-slate-200 mb-1.5">
                       {t('contactName')} *
                     </label>
                     <input
@@ -559,11 +559,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
                       required
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0D1E4A] border border-[#D5E5D8] dark:border-[#2A5240] text-sm text-[#11255E] dark:text-white focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#053F30] border border-[#D5E5D8] dark:border-[#2A5240] text-sm text-[#064E3B] dark:text-white focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-[#11255E] dark:text-slate-200 mb-1.5">
+                    <label className="block text-xs font-bold text-[#064E3B] dark:text-slate-200 mb-1.5">
                       {t('contactEmail')} *
                     </label>
                     <input
@@ -571,25 +571,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
                       required
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0D1E4A] border border-[#D5E5D8] dark:border-[#2A5240] text-sm text-[#11255E] dark:text-white focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#053F30] border border-[#D5E5D8] dark:border-[#2A5240] text-sm text-[#064E3B] dark:text-white focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#11255E] dark:text-slate-200 mb-1.5">
+                  <label className="block text-xs font-bold text-[#064E3B] dark:text-slate-200 mb-1.5">
                     {t('contactOrg')}
                   </label>
                   <input
                     type="text"
                     value={contactOrg}
                     onChange={(e) => setContactOrg(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0D1E4A] border border-[#D5E5D8] dark:border-[#2A5240] text-sm text-[#11255E] dark:text-white focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#053F30] border border-[#D5E5D8] dark:border-[#2A5240] text-sm text-[#064E3B] dark:text-white focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#11255E] dark:text-slate-200 mb-1.5">
+                  <label className="block text-xs font-bold text-[#064E3B] dark:text-slate-200 mb-1.5">
                     {t('contactMessage')} *
                   </label>
                   <textarea
@@ -597,7 +597,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onOpenAuth }) => {
                     rows={4}
                     value={contactMsg}
                     onChange={(e) => setContactMsg(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0D1E4A] border border-[#D5E5D8] dark:border-[#2A5240] text-sm text-[#11255E] dark:text-white focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-[#053F30] border border-[#D5E5D8] dark:border-[#2A5240] text-sm text-[#064E3B] dark:text-white focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20"
                   />
                 </div>
 

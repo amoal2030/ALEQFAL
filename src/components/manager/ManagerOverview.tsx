@@ -293,7 +293,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
   return (
     <div className="space-y-6">
       {/* Executive Welcome Hero Strip */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-gradient-to-br from-white via-[#EEF2FB] to-[#E3EBFA] dark:from-[#162E6B] dark:via-[#0D1E4A] dark:to-[#11255E] p-5 sm:p-6 shadow-xs">
+      <section className="relative overflow-hidden rounded-2xl border border-[#CDEBDD] dark:border-[#1F5C46] bg-gradient-to-br from-white via-[#ECFDF5] to-[#DFF5EA] dark:from-[#0A5C44] dark:via-[#053F30] dark:to-[#064E3B] p-5 sm:p-6 shadow-xs">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-20 -end-16 w-64 h-64 rounded-full bg-[#0E7C5B]/10 dark:bg-[#0E7C5B]/15 blur-3xl"
@@ -315,7 +315,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
                 )}
               </span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#11255E] dark:text-white tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-[#064E3B] dark:text-white tracking-tight">
               {tr('مرحباً،', 'Welcome,', 'خوش آمدید،')}{' '}
               <span className="text-[#0E7C5B] dark:text-[#6FD3AE]">
                 {userProfile?.displayName || currentOrg?.name}
@@ -335,7 +335,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
               value={filterBranchId}
               onChange={(e) => setFilterBranchId(e.target.value)}
               aria-label={tr('تصفية حسب الفرع', 'Filter by branch', 'برانچ کے لحاظ سے فلٹر کریں')}
-              className={`${SELECT_CLASS} sm:w-56 font-bold text-xs bg-white/90 dark:bg-[#11255E]/90`}
+              className={`${SELECT_CLASS} sm:w-56 font-bold text-xs bg-white/90 dark:bg-[#064E3B]/90`}
             >
               <option value="all">
                 {tr(`جميع الفروع (${branches.length})`, `All Branches (${branches.length})`, `تمام برانچز (${branches.length})`)}
@@ -391,7 +391,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTab('suppliers')}
-          className="text-start bg-gradient-to-br from-[#F5A94B] to-[#E8862E] rounded-3xl p-4 sm:p-5 transition-all hover:shadow-lg flex items-center justify-between gap-3 shadow-md shadow-[#E8862E]/30"
+          className="text-start bg-gradient-to-br from-[#F5A94B] to-[#C98A1B] rounded-3xl p-4 sm:p-5 transition-all hover:shadow-lg flex items-center justify-between gap-3 shadow-md shadow-[#C98A1B]/30"
         >
           <div className="min-w-0">
             <p className="text-xs font-bold text-white/85 truncate">
@@ -428,10 +428,10 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
       {/* Row 2: Executive Operational Row (Latest Notifications + System Status + Monthly Purchases Chart) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Latest Notifications Panel (4 Cols) */}
-        <div className="lg:col-span-4 bg-white dark:bg-[#162E6B] rounded-2xl p-5 border border-[#DDE6F5] dark:border-[#2A3F73] shadow-xs flex flex-col justify-between">
+        <div className="lg:col-span-4 bg-white dark:bg-[#0A5C44] rounded-2xl p-5 border border-[#D3EDDF] dark:border-[#1F5C46] shadow-xs flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#E6EDF9] dark:border-[#214636]">
-              <div className="flex items-center gap-2 text-sm font-extrabold text-[#11255E] dark:text-white">
+            <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#E2F4EA] dark:border-[#214636]">
+              <div className="flex items-center gap-2 text-sm font-extrabold text-[#064E3B] dark:text-white">
                 <Bell className="w-4 h-4 text-[#0E7C5B]" />
                 <span>{t('previewLatestAlerts')}</span>
               </div>
@@ -445,7 +445,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
             </div>
 
             {latestNotifications.length === 0 ? (
-              <div className="py-8 text-center text-xs text-[#66779C] dark:text-slate-400">
+              <div className="py-8 text-center text-xs text-[#5E8577] dark:text-slate-400">
                 {tr(
                   'لا توجد إشعارات حديثة حالياً',
                   'No recent notifications at the moment',
@@ -453,7 +453,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
                 )}
               </div>
             ) : (
-              <div className="divide-y divide-[#E6EDF9] dark:divide-[#214636]">
+              <div className="divide-y divide-[#E2F4EA] dark:divide-[#214636]">
                 {latestNotifications.map((notif) => {
                   const isUnread = !isNotificationReadByUser(notif, uid);
                   const isPurchase = notif.category === 'purchases_suppliers';
@@ -463,7 +463,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
                       key={notif.id}
                       type="button"
                       onClick={() => handleOpenNotification(notif)}
-                      className="w-full text-start py-2.5 flex items-start gap-3 hover:bg-[#EEF2FB] dark:hover:bg-[#22386B]/60 rounded-lg px-1.5 -mx-1.5 transition-colors"
+                      className="w-full text-start py-2.5 flex items-start gap-3 hover:bg-[#ECFDF5] dark:hover:bg-[#0C6B4F]/60 rounded-lg px-1.5 -mx-1.5 transition-colors"
                     >
                       <div
                         className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
@@ -471,7 +471,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
                             ? 'bg-[#08C99B]/12 text-[#0A6649] dark:bg-[#08C99B]/20 dark:text-[#3CE0B9]'
                             : isClosing
                             ? 'bg-[#0E7C5B]/10 text-[#0E7C5B] dark:bg-[#0E7C5B]/20 dark:text-[#8FE0BE]'
-                            : 'bg-[#11255E]/8 text-[#11255E] dark:bg-white/10 dark:text-white'
+                            : 'bg-[#064E3B]/8 text-[#064E3B] dark:bg-white/10 dark:text-white'
                         }`}
                       >
                         {isPurchase ? (
@@ -487,16 +487,16 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
                           {isUnread && (
                             <span className="w-2 h-2 rounded-full bg-[#0E7C5B] shrink-0" />
                           )}
-                          <p className="text-xs font-bold text-[#11255E] dark:text-white leading-snug truncate">
+                          <p className="text-xs font-bold text-[#064E3B] dark:text-white leading-snug truncate">
                             {notif.title}
                           </p>
                         </div>
                         {notif.body && (
-                          <p className="text-[11px] text-[#4C5B7D] dark:text-slate-300 mt-0.5 line-clamp-1">
+                          <p className="text-[11px] text-[#3F6B5C] dark:text-slate-300 mt-0.5 line-clamp-1">
                             {notif.body}
                           </p>
                         )}
-                        <p className="text-[10px] text-[#66779C] dark:text-slate-400 mt-0.5">
+                        <p className="text-[10px] text-[#5E8577] dark:text-slate-400 mt-0.5">
                           {formatNotifDate(notif.createdAt)}
                         </p>
                       </div>
@@ -509,8 +509,8 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         </div>
 
         {/* System Status & Integrity Card (3 Cols) */}
-        <div className="lg:col-span-3 bg-white dark:bg-[#162E6B] rounded-2xl p-5 border border-[#DDE6F5] dark:border-[#2A3F73] shadow-xs flex flex-col items-center justify-center text-center space-y-3">
-          <div className="flex items-center gap-1.5 text-sm font-extrabold text-[#11255E] dark:text-white">
+        <div className="lg:col-span-3 bg-white dark:bg-[#0A5C44] rounded-2xl p-5 border border-[#D3EDDF] dark:border-[#1F5C46] shadow-xs flex flex-col items-center justify-center text-center space-y-3">
+          <div className="flex items-center gap-1.5 text-sm font-extrabold text-[#064E3B] dark:text-white">
             <ShieldCheck
               className={`w-4 h-4 ${
                 driveReadiness.isReady ? 'text-[#08C99B]' : 'text-rose-500'
@@ -532,12 +532,12 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
             )}
           </div>
           <div className="space-y-1">
-            <p className="text-sm font-extrabold text-[#11255E] dark:text-white">
+            <p className="text-sm font-extrabold text-[#064E3B] dark:text-white">
               {driveReadiness.isReady
                 ? t('previewSystemHealthy')
                 : tr('يتطلب ربط Google Drive', 'Google Drive Setup Required', 'Google Drive منسلک کرنا ضروری ہے')}
             </p>
-            <p className="text-xs text-[#4C5B7D] dark:text-slate-300 leading-relaxed">
+            <p className="text-xs text-[#3F6B5C] dark:text-slate-300 leading-relaxed">
               {driveReadiness.isReady
                 ? t('previewSystemHealthySub')
                 : tr('أكمل الربط من صفحة الإعدادات لتفعيل الأرشفة', 'Complete setup in Settings to enable archiving', 'آرکائیو فعال کرنے کے لیے سیٹنگز مکمل کریں')}
@@ -555,12 +555,12 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         </div>
 
         {/* Monthly Purchases Bar Chart (5 Cols) */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#162E6B] rounded-2xl p-5 border border-[#DDE6F5] dark:border-[#2A3F73] shadow-xs flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2 pb-3 mb-2 border-b border-[#E6EDF9] dark:border-[#214636]">
+        <div className="lg:col-span-5 bg-white dark:bg-[#0A5C44] rounded-2xl p-5 border border-[#D3EDDF] dark:border-[#1F5C46] shadow-xs flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2 pb-3 mb-2 border-b border-[#E2F4EA] dark:border-[#214636]">
             <button
               type="button"
               onClick={() => onNavigateTab('purchase_reports')}
-              className="flex items-center gap-2 text-sm font-extrabold text-[#11255E] dark:text-white hover:text-[#0E7C5B] dark:hover:text-[#8FE0BE] transition-colors"
+              className="flex items-center gap-2 text-sm font-extrabold text-[#064E3B] dark:text-white hover:text-[#0E7C5B] dark:hover:text-[#8FE0BE] transition-colors"
             >
               <BarChart3 className="w-4 h-4 text-[#0E7C5B]" />
               <span>{t('previewTotalPurchases')}</span>
@@ -573,19 +573,19 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
           <div className="h-36 flex items-end justify-around gap-3 pt-4 pb-1 px-2">
             {monthlyPurchasesSeries.map((bar, i) => (
               <div key={bar.key} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-                <span className="text-[10px] font-mono-num font-bold text-[#4C5B7D] dark:text-slate-300">
+                <span className="text-[10px] font-mono-num font-bold text-[#3F6B5C] dark:text-slate-300">
                   {bar.compact}
                 </span>
                 <div
                   title={`${bar.label}: ${formatCurrency(bar.amount, currency, language)}`}
                   className={`w-full max-w-[44px] rounded-t-lg transition-all ${
                     i === monthlyPurchasesSeries.length - 1
-                      ? 'bg-gradient-to-t from-[#0E7C5B] to-[#4A8BFF]'
-                      : 'bg-gradient-to-t from-[#0E7C5B]/75 to-[#6FD3AE]/85 dark:from-[#0E7C5B]/80 dark:to-[#4A8BFF]/80'
+                      ? 'bg-gradient-to-t from-[#0E7C5B] to-[#34C98E]'
+                      : 'bg-gradient-to-t from-[#0E7C5B]/75 to-[#6FD3AE]/85 dark:from-[#0E7C5B]/80 dark:to-[#34C98E]/80'
                   }`}
                   style={{ height: `${bar.height}%` }}
                 />
-                <span className="text-[11px] font-semibold text-[#4C5B7D] dark:text-slate-300">
+                <span className="text-[11px] font-semibold text-[#3F6B5C] dark:text-slate-300">
                   {bar.label}
                 </span>
               </div>
@@ -679,7 +679,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         <button
           type="button"
           onClick={() => onNavigateTab('closings')}
-          className="text-start bg-white dark:bg-[#162E6B] rounded-2xl border border-amber-300 dark:border-amber-500/40 p-4 sm:p-5 shadow-xs hover:border-[#0E7C5B] transition-colors"
+          className="text-start bg-white dark:bg-[#0A5C44] rounded-2xl border border-amber-300 dark:border-amber-500/40 p-4 sm:p-5 shadow-xs hover:border-[#0E7C5B] transition-colors"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -733,10 +733,10 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
 
       {/* Bottom Row: Quick Access Grid + Quick Operational Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-7 bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#E1E9F7] dark:border-[#2A3F73]">
+        <div className="lg:col-span-7 bg-white dark:bg-[#0A5C44] rounded-2xl border border-[#CDEBDD] dark:border-[#1F5C46] p-5 sm:p-6 shadow-xs space-y-4">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#DDF3E8] dark:border-[#1F5C46]">
             <div>
-              <h3 className="text-sm font-extrabold text-[#11255E] dark:text-white">
+              <h3 className="text-sm font-extrabold text-[#064E3B] dark:text-white">
                 {t('previewQuickAccess')}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -755,14 +755,14 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
                 key={item.tab}
                 type="button"
                 onClick={() => onNavigateTab(item.tab)}
-                className="group text-start p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] hover:border-[#0E7C5B] dark:hover:border-[#6FD3AE] transition-all flex items-start gap-3"
+                className="group text-start p-3.5 rounded-xl bg-[#ECFDF5] dark:bg-[#053F30] border border-[#CDEBDD] dark:border-[#1F5C46] hover:border-[#0E7C5B] dark:hover:border-[#6FD3AE] transition-all flex items-start gap-3"
               >
                 <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${item.accent}`}>
                   {item.icon}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-extrabold text-[#11255E] dark:text-white group-hover:text-[#0E7C5B] dark:group-hover:text-[#6FD3AE] truncate transition-colors">
+                    <span className="text-xs font-extrabold text-[#064E3B] dark:text-white group-hover:text-[#0E7C5B] dark:group-hover:text-[#6FD3AE] truncate transition-colors">
                       {item.label}
                     </span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0E7C5B] shrink-0 transition-colors" />
@@ -777,20 +777,20 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
         </div>
 
         {/* Quick Operational Stats */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
+        <div className="lg:col-span-5 bg-white dark:bg-[#0A5C44] rounded-2xl border border-[#CDEBDD] dark:border-[#1F5C46] p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
           <div className="space-y-4">
-            <div className="pb-3 border-b border-[#E1E9F7] dark:border-[#2A3F73]">
-              <h3 className="text-sm font-extrabold text-[#11255E] dark:text-white">
+            <div className="pb-3 border-b border-[#DDF3E8] dark:border-[#1F5C46]">
+              <h3 className="text-sm font-extrabold text-[#064E3B] dark:text-white">
                 {t('previewQuickStats')}
               </h3>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 text-center">
               <div className="p-3.5 rounded-xl bg-[#0E7C5B]/8 dark:bg-[#0E7C5B]/15 border border-[#0E7C5B]/15">
-                <div className="text-lg font-extrabold text-[#11255E] dark:text-white font-mono-num">
+                <div className="text-lg font-extrabold text-[#064E3B] dark:text-white font-mono-num">
                   {approvalRate}%
                 </div>
-                <div className="text-[11px] font-medium text-[#4C5B7D] dark:text-slate-300 mt-0.5">
+                <div className="text-[11px] font-medium text-[#3F6B5C] dark:text-slate-300 mt-0.5">
                   {t('previewComplianceRate')}
                 </div>
               </div>
@@ -798,19 +798,19 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
                 <div className="text-lg font-extrabold text-[#0A6649] dark:text-[#3CE0B9] font-mono-num">
                   {monthClosingsCount}
                 </div>
-                <div className="text-[11px] font-medium text-[#4C5B7D] dark:text-slate-300 mt-0.5">
+                <div className="text-[11px] font-medium text-[#3F6B5C] dark:text-slate-300 mt-0.5">
                   {t('previewMonthClosings')}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onNavigateTab('purchase_reports')}
-                className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#1B3170] border border-[#D7E0F2] dark:border-[#2A3F73] hover:border-[#0E7C5B] transition-colors"
+                className="p-3.5 rounded-xl bg-[#ECFDF5] dark:bg-[#0B6248] border border-[#CDEBDD] dark:border-[#1F5C46] hover:border-[#0E7C5B] transition-colors"
               >
                 <div className="text-lg font-extrabold text-[#0E7C5B] dark:text-[#8FE0BE] font-mono-num">
                   {purchasesLoaded ? filteredPurchases.length : '—'}
                 </div>
-                <div className="text-[11px] font-medium text-[#4C5B7D] dark:text-slate-300 mt-0.5">
+                <div className="text-[11px] font-medium text-[#3F6B5C] dark:text-slate-300 mt-0.5">
                   {t('previewPurchaseInvoices')}
                 </div>
               </button>
@@ -831,7 +831,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
 
       {/* Pending Reviews Alert Banner */}
       {pendingCount > 0 && (
-        <div className="p-5 rounded-2xl bg-[#11255E] text-white border border-[#2A3F73] flex flex-wrap items-center justify-between gap-4 shadow-sm">
+        <div className="p-5 rounded-2xl bg-[#064E3B] text-white border border-[#1F5C46] flex flex-wrap items-center justify-between gap-4 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-[#0E7C5B]/25 border border-[#0E7C5B]/40 text-[#6FD3AE] flex items-center justify-center font-bold shrink-0">
               <Clock className="w-5 h-5" />

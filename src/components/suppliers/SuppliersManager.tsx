@@ -406,11 +406,11 @@ export const SuppliersManager: React.FC = () => {
 
   if (!canAccessManagement) {
     return (
-      <div className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] p-6 sm:p-10 text-center max-w-2xl mx-auto space-y-3">
+      <div className="bg-white dark:bg-[#0A5C44] rounded-2xl border border-[#CDEBDD] dark:border-[#1F5C46] p-6 sm:p-10 text-center max-w-2xl mx-auto space-y-3">
         <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
           <Lock className="w-6 h-6" />
         </div>
-        <h2 className="text-lg font-bold text-[#11255E] dark:text-white">
+        <h2 className="text-lg font-bold text-[#064E3B] dark:text-white">
           {tr(
             'غير مصرح بإدارة الموردين',
             'Not Authorized to Manage Suppliers',
@@ -433,7 +433,7 @@ export const SuppliersManager: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-[#11255E] dark:text-white">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#064E3B] dark:text-white">
             {tr('إدارة الموردين', 'Suppliers Management', 'سپلائرز کا انتظام')}
           </h2>
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -453,7 +453,7 @@ export const SuppliersManager: React.FC = () => {
             type="button"
             onClick={() => void loadSuppliers()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#11255E] dark:text-slate-200 bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] hover:border-[#0E7C5B]/50 transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-[#064E3B] dark:text-slate-200 bg-white dark:bg-[#0A5C44] border border-[#CDEBDD] dark:border-[#1F5C46] hover:border-[#0E7C5B]/50 transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             <span>{tr('تحديث', 'Refresh', 'تازہ کریں')}</span>
@@ -474,7 +474,7 @@ export const SuppliersManager: React.FC = () => {
 
       {/* Supervisor Add-Only Scope Notice */}
       {!canEdit && canCreate && (
-        <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] text-xs text-slate-600 dark:text-slate-300 flex items-center gap-2.5">
+        <div className="p-3.5 rounded-xl bg-[#ECFDF5] dark:bg-[#0A5C44] border border-[#CDEBDD] dark:border-[#1F5C46] text-xs text-slate-600 dark:text-slate-300 flex items-center gap-2.5">
           <Truck className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE] shrink-0" />
           <span>
             {tr(
@@ -530,8 +530,8 @@ export const SuppliersManager: React.FC = () => {
       )}
 
       {/* Search & Status Filter Toolbar */}
-      <section className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-[#E1E9F7] dark:border-[#2A3F73] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <section className="bg-white dark:bg-[#0A5C44] rounded-2xl border border-[#CDEBDD] dark:border-[#1F5C46] overflow-hidden">
+        <div className="p-4 sm:p-5 border-b border-[#DDF3E8] dark:border-[#1F5C46] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -544,14 +544,14 @@ export const SuppliersManager: React.FC = () => {
                 'سپلائر نام، ٹیکس نمبر یا موبائل نمبر سے تلاش کریں...'
               )}
               aria-label={tr('البحث عن مورد', 'Search supplier', 'سپلائر تلاش کریں')}
-              className="w-full ps-10 pe-3.5 py-2.5 rounded-xl text-sm bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-[#11255E] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
+              className="w-full ps-10 pe-3.5 py-2.5 rounded-xl text-sm bg-[#ECFDF5] dark:bg-[#053F30] border border-[#CDEBDD] dark:border-[#1F5C46] text-[#064E3B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
             />
           </div>
 
           <div
             role="tablist"
             aria-label={tr('تصفية حالة الموردين', 'Filter supplier status', 'سپلائرز کی حالت فلٹر کریں')}
-            className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] self-start sm:self-auto"
+            className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#ECFDF5] dark:bg-[#053F30] border border-[#CDEBDD] dark:border-[#1F5C46] self-start sm:self-auto"
           >
             {(
               [
@@ -568,8 +568,8 @@ export const SuppliersManager: React.FC = () => {
                 onClick={() => setStatusFilter(tab.id)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap ${
                   statusFilter === tab.id
-                    ? 'bg-white dark:bg-[#162E6B] text-[#0E7C5B] dark:text-[#6FD3AE] shadow-sm border border-[#0E7C5B]/30'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-[#11255E] dark:hover:text-white'
+                    ? 'bg-white dark:bg-[#0A5C44] text-[#0E7C5B] dark:text-[#6FD3AE] shadow-sm border border-[#0E7C5B]/30'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-[#064E3B] dark:hover:text-white'
                 }`}
               >
                 {tab.label}
@@ -584,16 +584,16 @@ export const SuppliersManager: React.FC = () => {
             {[0, 1, 2, 3].map((row) => (
               <div
                 key={row}
-                className="h-12 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] animate-pulse"
+                className="h-12 rounded-xl bg-[#ECFDF5] dark:bg-[#053F30] animate-pulse"
               />
             ))}
           </div>
         ) : filteredSuppliers.length === 0 ? (
           <div className="p-8 sm:p-12 text-center space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#EEF2FB] dark:bg-[#0D1E4A] text-slate-400 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-[#ECFDF5] dark:bg-[#053F30] text-slate-400 flex items-center justify-center mx-auto">
               <Truck className="w-6 h-6" />
             </div>
-            <h3 className="text-sm sm:text-base font-bold text-[#11255E] dark:text-white">
+            <h3 className="text-sm sm:text-base font-bold text-[#064E3B] dark:text-white">
               {suppliers.length === 0
                 ? tr(
                     'لا يوجد موردون مسجلون في المؤسسة بعد',
@@ -634,7 +634,7 @@ export const SuppliersManager: React.FC = () => {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-start border-collapse">
                 <thead>
-                  <tr className="bg-[#EEF2FB] dark:bg-[#0D1E4A] border-b border-[#D7E0F2] dark:border-[#2A3F73] text-xs font-bold text-slate-600 dark:text-slate-400">
+                  <tr className="bg-[#ECFDF5] dark:bg-[#053F30] border-b border-[#CDEBDD] dark:border-[#1F5C46] text-xs font-bold text-slate-600 dark:text-slate-400">
                     <th className="py-3 px-4 text-start">{tr('اسم المورد', 'Supplier Name', 'سپلائر کا نام')}</th>
                     <th className="py-3 px-4 text-start">{tr('الرقم الضريبي', 'Tax / VAT ID', 'ٹیکس نمبر')}</th>
                     <th className="py-3 px-4 text-start">{tr('رقم الجوال', 'Phone', 'موبائل نمبر')}</th>
@@ -646,16 +646,16 @@ export const SuppliersManager: React.FC = () => {
                     )}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E1E9F7] dark:divide-[#2A3F73]/70 text-sm">
+                <tbody className="divide-y divide-[#DDF3E8] dark:divide-[#1F5C46]/70 text-sm">
                   {filteredSuppliers.map((sup) => (
                     <tr
                       key={sup.id}
-                      className={`hover:bg-[#EEF2FB]/70 dark:hover:bg-[#22386B]/40 transition-colors ${
+                      className={`hover:bg-[#ECFDF5]/70 dark:hover:bg-[#0C6B4F]/40 transition-colors ${
                         !sup.isActive ? 'opacity-70' : ''
                       }`}
                     >
                       <td className="py-3.5 px-4 align-top">
-                        <p className="font-bold text-[#11255E] dark:text-white">{sup.name}</p>
+                        <p className="font-bold text-[#064E3B] dark:text-white">{sup.name}</p>
                         {(sup.companyName || sup.contactPerson || sup.openingBalance !== undefined) && (
                           <div className="text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center gap-1.5 mt-0.5">
                             {sup.companyName && <span>{sup.companyName}</span>}
@@ -771,7 +771,7 @@ export const SuppliersManager: React.FC = () => {
             </div>
 
             {/* Mobile Stacked Cards */}
-            <div className="md:hidden divide-y divide-[#D7E0F2] dark:divide-[#2A3F73]">
+            <div className="md:hidden divide-y divide-[#CDEBDD] dark:divide-[#1F5C46]">
               {filteredSuppliers.map((sup) => (
                 <div
                   key={sup.id}
@@ -779,7 +779,7 @@ export const SuppliersManager: React.FC = () => {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <h3 className="text-sm font-bold text-[#11255E] dark:text-white truncate">
+                      <h3 className="text-sm font-bold text-[#064E3B] dark:text-white truncate">
                         {sup.name}
                       </h3>
                       {sup.companyName && (
@@ -804,7 +804,7 @@ export const SuppliersManager: React.FC = () => {
                   <div className="grid grid-cols-1 gap-1.5 text-xs text-slate-600 dark:text-slate-400">
                     <div className="flex items-center justify-between gap-2">
                       <span>{tr('الرقم الضريبي:', 'Tax ID:', 'ٹیکس نمبر:')}</span>
-                      <span className="font-mono tabular-nums text-[#11255E] dark:text-slate-200" dir="ltr">
+                      <span className="font-mono tabular-nums text-[#064E3B] dark:text-slate-200" dir="ltr">
                         {sup.taxNumber || '—'}
                       </span>
                     </div>
@@ -813,7 +813,7 @@ export const SuppliersManager: React.FC = () => {
                         <Phone className="w-3.5 h-3.5 text-slate-400" />
                         <span>{tr('الجوال:', 'Phone:', 'موبائل:')}</span>
                       </span>
-                      <span className="font-mono tabular-nums text-[#11255E] dark:text-slate-200" dir="ltr">
+                      <span className="font-mono tabular-nums text-[#064E3B] dark:text-slate-200" dir="ltr">
                         {sup.phone || '—'}
                       </span>
                     </div>
@@ -824,19 +824,19 @@ export const SuppliersManager: React.FC = () => {
                       </div>
                     )}
                     {sup.notes && (
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-[#E1E9F7] dark:border-[#2A3F73]/70">
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-[#DDF3E8] dark:border-[#1F5C46]/70">
                         {sup.notes}
                       </p>
                     )}
                   </div>
 
                   {(canEdit || canToggle || canDelete) && (
-                    <div className="flex items-center gap-2 pt-2 border-t border-[#E1E9F7] dark:border-[#2A3F73]/70">
+                    <div className="flex items-center gap-2 pt-2 border-t border-[#DDF3E8] dark:border-[#1F5C46]/70">
                       {canEdit && (
                         <button
                           type="button"
                           onClick={() => openEditModal(sup)}
-                          className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#11255E] dark:text-slate-200 bg-[#EEF2FB] dark:bg-[#0D1E4A] hover:bg-[#0E7C5B]/15 hover:text-[#0E7C5B] transition-colors"
+                          className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#064E3B] dark:text-slate-200 bg-[#ECFDF5] dark:bg-[#053F30] hover:bg-[#0E7C5B]/15 hover:text-[#0E7C5B] transition-colors"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>{tr('تعديل', 'Edit', 'ترمیم')}</span>
@@ -847,7 +847,7 @@ export const SuppliersManager: React.FC = () => {
                           type="button"
                           onClick={() => void handleToggleStatus(sup)}
                           disabled={togglingId === sup.id}
-                          className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#11255E] dark:text-slate-200 bg-[#EEF2FB] dark:bg-[#0D1E4A] transition-colors disabled:opacity-50"
+                          className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#064E3B] dark:text-slate-200 bg-[#ECFDF5] dark:bg-[#053F30] transition-colors disabled:opacity-50"
                         >
                           {sup.isActive ? (
                             <>
@@ -891,10 +891,10 @@ export const SuppliersManager: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="supplier-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#11255E]/65 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#064E3B]/65 backdrop-blur-xs"
         >
-          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] shadow-2xl">
-            <div className="p-5 border-b border-[#E1E9F7] dark:border-[#2A3F73] flex items-center justify-between gap-3">
+          <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white dark:bg-[#0A5C44] rounded-2xl border border-[#CDEBDD] dark:border-[#1F5C46] shadow-2xl">
+            <div className="p-5 border-b border-[#DDF3E8] dark:border-[#1F5C46] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-[#0E7C5B]/12 text-[#0E7C5B] dark:text-[#6FD3AE] flex items-center justify-center">
                   <Building2 className="w-4 h-4" />
@@ -902,7 +902,7 @@ export const SuppliersManager: React.FC = () => {
                 <div>
                   <h3
                     id="supplier-modal-title"
-                    className="text-base font-bold text-[#11255E] dark:text-white"
+                    className="text-base font-bold text-[#064E3B] dark:text-white"
                   >
                     {editingSupplier
                       ? tr('تعديل بيانات المورد', 'Edit Supplier Details', 'سپلائر کی تفصیلات میں ترمیم')
@@ -928,7 +928,7 @@ export const SuppliersManager: React.FC = () => {
                 onClick={closeFormModal}
                 disabled={isSaving}
                 aria-label={tr('إغلاق النافذة', 'Close modal', 'ونڈو بند کریں')}
-                className="p-2 rounded-lg text-slate-400 hover:text-[#11255E] dark:hover:text-white"
+                className="p-2 rounded-lg text-slate-400 hover:text-[#064E3B] dark:hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -948,7 +948,7 @@ export const SuppliersManager: React.FC = () => {
               <div className="space-y-1.5">
                 <label
                   htmlFor="supplier-name"
-                  className="text-xs font-semibold text-[#11255E] dark:text-slate-200 block"
+                  className="text-xs font-semibold text-[#064E3B] dark:text-slate-200 block"
                 >
                   {tr('اسم المورد', 'Supplier Name', 'سپلائر کا نام')}{' '}
                   <span className="text-rose-500">*</span>
@@ -966,7 +966,7 @@ export const SuppliersManager: React.FC = () => {
                     'e.g. Modern Food Supply Co.',
                     'مثال: ماڈرن فوڈ سپلائی کمپنی'
                   )}
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-[#11255E] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#ECFDF5] dark:bg-[#053F30] border border-[#CDEBDD] dark:border-[#1F5C46] text-[#064E3B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
                 />
               </div>
 
@@ -974,7 +974,7 @@ export const SuppliersManager: React.FC = () => {
                 <div className="space-y-1.5">
                   <label
                     htmlFor="supplier-tax"
-                    className="text-xs font-semibold text-[#11255E] dark:text-slate-200 block"
+                    className="text-xs font-semibold text-[#064E3B] dark:text-slate-200 block"
                   >
                     {tr('رقم التسجيل الضريبي', 'VAT / Tax Registration Number', 'ٹیکس رجسٹریشن نمبر')}
                   </label>
@@ -989,14 +989,14 @@ export const SuppliersManager: React.FC = () => {
                     }
                     disabled={isSaving}
                     placeholder="300000000000003"
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono tabular-nums bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-[#11255E] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono tabular-nums bg-[#ECFDF5] dark:bg-[#053F30] border border-[#CDEBDD] dark:border-[#1F5C46] text-[#064E3B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <label
                     htmlFor="supplier-phone"
-                    className="text-xs font-semibold text-[#11255E] dark:text-slate-200 block"
+                    className="text-xs font-semibold text-[#064E3B] dark:text-slate-200 block"
                   >
                     {tr('رقم الجوال', 'Phone Number', 'موبائل نمبر')}
                   </label>
@@ -1009,7 +1009,7 @@ export const SuppliersManager: React.FC = () => {
                     onChange={(e) => setFormState((prev) => ({ ...prev, phone: e.target.value }))}
                     disabled={isSaving}
                     placeholder="05XXXXXXXX"
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono tabular-nums bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-[#11255E] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono tabular-nums bg-[#ECFDF5] dark:bg-[#053F30] border border-[#CDEBDD] dark:border-[#1F5C46] text-[#064E3B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
                   />
                 </div>
               </div>
@@ -1017,7 +1017,7 @@ export const SuppliersManager: React.FC = () => {
               <div className="space-y-1.5">
                 <label
                   htmlFor="supplier-address"
-                  className="text-xs font-semibold text-[#11255E] dark:text-slate-200 block"
+                  className="text-xs font-semibold text-[#064E3B] dark:text-slate-200 block"
                 >
                   {tr('العنوان', 'Address', 'پتہ')}
                 </label>
@@ -1029,14 +1029,14 @@ export const SuppliersManager: React.FC = () => {
                   onChange={(e) => setFormState((prev) => ({ ...prev, address: e.target.value }))}
                   disabled={isSaving}
                   placeholder={tr('المدينة، الحي، الشارع...', 'City, District, Street...', 'شہر، علاقہ، گلی...')}
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-[#11255E] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#ECFDF5] dark:bg-[#053F30] border border-[#CDEBDD] dark:border-[#1F5C46] text-[#064E3B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label
                   htmlFor="supplier-notes"
-                  className="text-xs font-semibold text-[#11255E] dark:text-slate-200 block"
+                  className="text-xs font-semibold text-[#064E3B] dark:text-slate-200 block"
                 >
                   {tr('الملاحظات', 'Notes', 'نوٹس')}
                 </label>
@@ -1052,7 +1052,7 @@ export const SuppliersManager: React.FC = () => {
                     'Delivery schedule, payment terms, or any additional notes...',
                     'ڈیلیوری شیڈول، ادائیگی کی شرائط، یا کوئی اضافی نوٹس...'
                   )}
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-[#11255E] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B] resize-y"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#ECFDF5] dark:bg-[#053F30] border border-[#CDEBDD] dark:border-[#1F5C46] text-[#064E3B] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B] resize-y"
                 />
               </div>
 
@@ -1073,11 +1073,11 @@ export const SuppliersManager: React.FC = () => {
               </div>
 
               {showOptionalFields && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#E1E9F7] dark:border-[#2A3F73]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-[#DDF3E8] dark:border-[#1F5C46]">
                   <div className="space-y-1.5">
                     <label
                       htmlFor="supplier-company"
-                      className="text-xs font-semibold text-[#11255E] dark:text-slate-200 block"
+                      className="text-xs font-semibold text-[#064E3B] dark:text-slate-200 block"
                     >
                       {tr('اسم الشركة / المؤسسة', 'Company / Entity Name', 'کمپنی / ادارے کا نام')}
                     </label>
@@ -1090,13 +1090,13 @@ export const SuppliersManager: React.FC = () => {
                         setFormState((prev) => ({ ...prev, companyName: e.target.value }))
                       }
                       disabled={isSaving}
-                      className="w-full px-3.5 py-2 rounded-xl text-sm bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-[#11255E] dark:text-white"
+                      className="w-full px-3.5 py-2 rounded-xl text-sm bg-[#ECFDF5] dark:bg-[#053F30] border border-[#CDEBDD] dark:border-[#1F5C46] text-[#064E3B] dark:text-white"
                     />
                   </div>
                   <div className="space-y-1.5">
                     <label
                       htmlFor="supplier-contact"
-                      className="text-xs font-semibold text-[#11255E] dark:text-slate-200 block"
+                      className="text-xs font-semibold text-[#064E3B] dark:text-slate-200 block"
                     >
                       {tr('الشخص المسؤول', 'Contact Person', 'رابطہ شخص')}
                     </label>
@@ -1109,13 +1109,13 @@ export const SuppliersManager: React.FC = () => {
                         setFormState((prev) => ({ ...prev, contactPerson: e.target.value }))
                       }
                       disabled={isSaving}
-                      className="w-full px-3.5 py-2 rounded-xl text-sm bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-[#11255E] dark:text-white"
+                      className="w-full px-3.5 py-2 rounded-xl text-sm bg-[#ECFDF5] dark:bg-[#053F30] border border-[#CDEBDD] dark:border-[#1F5C46] text-[#064E3B] dark:text-white"
                     />
                   </div>
                   <div className="space-y-1.5">
                     <label
                       htmlFor="supplier-email"
-                      className="text-xs font-semibold text-[#11255E] dark:text-slate-200 block"
+                      className="text-xs font-semibold text-[#064E3B] dark:text-slate-200 block"
                     >
                       {tr('البريد الإلكتروني', 'Email Address', 'ای میل پتہ')}
                     </label>
@@ -1129,13 +1129,13 @@ export const SuppliersManager: React.FC = () => {
                         setFormState((prev) => ({ ...prev, email: e.target.value }))
                       }
                       disabled={isSaving}
-                      className="w-full px-3.5 py-2 rounded-xl text-sm font-mono bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-[#11255E] dark:text-white"
+                      className="w-full px-3.5 py-2 rounded-xl text-sm font-mono bg-[#ECFDF5] dark:bg-[#053F30] border border-[#CDEBDD] dark:border-[#1F5C46] text-[#064E3B] dark:text-white"
                     />
                   </div>
                   <div className="space-y-1.5">
                     <label
                       htmlFor="supplier-opening-balance"
-                      className="text-xs font-semibold text-[#11255E] dark:text-slate-200 block"
+                      className="text-xs font-semibold text-[#064E3B] dark:text-slate-200 block"
                     >
                       {tr('الرصيد الافتتاحي', 'Opening Balance', 'ابتدائی بیلنس')} ({currency})
                     </label>
@@ -1151,18 +1151,18 @@ export const SuppliersManager: React.FC = () => {
                       }
                       disabled={isSaving}
                       placeholder="0.00"
-                      className="w-full px-3.5 py-2 rounded-xl text-sm font-mono tabular-nums bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-[#11255E] dark:text-white"
+                      className="w-full px-3.5 py-2 rounded-xl text-sm font-mono tabular-nums bg-[#ECFDF5] dark:bg-[#053F30] border border-[#CDEBDD] dark:border-[#1F5C46] text-[#064E3B] dark:text-white"
                     />
                   </div>
                 </div>
               )}
 
-              <div className="pt-4 border-t border-[#E1E9F7] dark:border-[#2A3F73] flex items-center justify-end gap-2">
+              <div className="pt-4 border-t border-[#DDF3E8] dark:border-[#1F5C46] flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={closeFormModal}
                   disabled={isSaving}
-                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 bg-[#EEF2FB] dark:bg-[#0D1E4A] hover:bg-[#E1E9F7] dark:hover:bg-[#22386B] transition-colors"
+                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 bg-[#ECFDF5] dark:bg-[#053F30] hover:bg-[#DDF3E8] dark:hover:bg-[#0C6B4F] transition-colors"
                 >
                   {tr('إلغاء', 'Cancel', 'منسوخ')}
                 </button>
@@ -1190,9 +1190,9 @@ export const SuppliersManager: React.FC = () => {
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-supplier-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#11255E]/65 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#064E3B]/65 backdrop-blur-xs"
         >
-          <div className="w-full max-w-md bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] shadow-2xl p-5 space-y-4">
+          <div className="w-full max-w-md bg-white dark:bg-[#0A5C44] rounded-2xl border border-[#CDEBDD] dark:border-[#1F5C46] shadow-2xl p-5 space-y-4">
             <div className="flex items-start gap-3">
               <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5" />
@@ -1200,22 +1200,22 @@ export const SuppliersManager: React.FC = () => {
               <div className="space-y-1">
                 <h3
                   id="delete-supplier-title"
-                  className="text-base font-bold text-[#11255E] dark:text-white"
+                  className="text-base font-bold text-[#064E3B] dark:text-white"
                 >
                   {tr('تأكيد حذف المورد', 'Confirm Supplier Deletion', 'سپلائر حذف کرنے کی تصدیق')}
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                   {language === 'ar' ? (
                     <>
-                      هل تريد حذف المورد <strong className="text-[#11255E] dark:text-white">{deleteTarget.name}</strong>؟ سيتم التحقق أولاً من عدم ارتباطه بأي فواتير مشتريات مسجلة حفاظاً على سلامة السجلات المالية.
+                      هل تريد حذف المورد <strong className="text-[#064E3B] dark:text-white">{deleteTarget.name}</strong>؟ سيتم التحقق أولاً من عدم ارتباطه بأي فواتير مشتريات مسجلة حفاظاً على سلامة السجلات المالية.
                     </>
                   ) : language === 'en' ? (
                     <>
-                      Delete supplier <strong className="text-[#11255E] dark:text-white">{deleteTarget.name}</strong>? The system will first verify that no purchase invoices are linked to preserve financial integrity.
+                      Delete supplier <strong className="text-[#064E3B] dark:text-white">{deleteTarget.name}</strong>? The system will first verify that no purchase invoices are linked to preserve financial integrity.
                     </>
                   ) : (
                     <>
-                      کیا آپ سپلائر <strong className="text-[#11255E] dark:text-white">{deleteTarget.name}</strong> کو حذف کرنا چاہتے ہیں؟ مالی ریکارڈ کے تحفظ کے لیے پہلے تصدیق کی جائے گی کہ کوئی خریداری انوائس اس سے منسلک نہیں ہے۔
+                      کیا آپ سپلائر <strong className="text-[#064E3B] dark:text-white">{deleteTarget.name}</strong> کو حذف کرنا چاہتے ہیں؟ مالی ریکارڈ کے تحفظ کے لیے پہلے تصدیق کی جائے گی کہ کوئی خریداری انوائس اس سے منسلک نہیں ہے۔
                     </>
                   )}
                 </p>
@@ -1248,7 +1248,7 @@ export const SuppliersManager: React.FC = () => {
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E1E9F7] dark:border-[#2A3F73]">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#DDF3E8] dark:border-[#1F5C46]">
               <button
                 type="button"
                 onClick={() => {
@@ -1258,7 +1258,7 @@ export const SuppliersManager: React.FC = () => {
                   }
                 }}
                 disabled={isDeleting}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 bg-[#EEF2FB] dark:bg-[#0D1E4A]"
+                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 bg-[#ECFDF5] dark:bg-[#053F30]"
               >
                 {tr('إلغاء', 'Cancel', 'منسوخ')}
               </button>

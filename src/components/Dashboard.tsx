@@ -161,15 +161,15 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
   const tabClass = (active: boolean) =>
     `w-full px-3 py-3 min-h-[50px] rounded-2xl transition-all flex items-center gap-3 text-sm ${
       active
-        ? 'bg-white text-[#11255E] shadow-lg shadow-black/20 ring-2 ring-[#E8862E]/70 font-extrabold'
+        ? 'bg-white text-[#064E3B] shadow-lg shadow-black/20 ring-2 ring-[#C98A1B]/70 font-extrabold'
         : 'text-emerald-50/75 hover:text-white hover:bg-white/10 font-semibold'
     }`;
 
   const mobileTabClass = (active: boolean) =>
     `px-4 py-2.5 min-h-[44px] rounded-full transition-all whitespace-nowrap flex items-center gap-2 text-[13px] shrink-0 ${
       active
-        ? 'bg-gradient-to-b from-[#0E7C5B] to-[#0B6B4F] text-white shadow-md shadow-[#0B6B4F]/35 ring-2 ring-[#E8862E]/60 font-extrabold'
-        : 'bg-white dark:bg-[#162E6B] text-slate-600 dark:text-slate-300 border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold'
+        ? 'bg-gradient-to-b from-[#0E7C5B] to-[#0B6B4F] text-white shadow-md shadow-[#0B6B4F]/35 ring-2 ring-[#C98A1B]/60 font-extrabold'
+        : 'bg-white dark:bg-[#0A5C44] text-slate-600 dark:text-slate-300 border border-[#CDEBDD] dark:border-[#1F5C46] font-semibold'
     }`;
 
 
@@ -376,7 +376,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                   {item.suffix ? ` ${item.suffix}` : ''}
                 </span>
                 {item.badge !== undefined && item.badge > 0 && (
-                  <span className="min-w-[20px] h-5 px-1.5 rounded-full text-[10px] flex items-center justify-center font-extrabold tabular-nums bg-[#E9A23B] text-[#11255E]">
+                  <span className="min-w-[20px] h-5 px-1.5 rounded-full text-[10px] flex items-center justify-center font-extrabold tabular-nums bg-[#E9A23B] text-[#064E3B]">
                     {item.badge}
                   </span>
                 )}
@@ -395,7 +395,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
   ) => (
     <nav
       aria-label={t('dashChooseScreen')}
-      className="lg:hidden sticky top-16 sm:top-20 z-30 -mx-4 px-4 py-2.5 bg-[#F2F5FC]/90 dark:bg-[#11255E]/90 backdrop-blur-md flex items-center gap-2 overflow-x-auto scrollbar-none no-print"
+      className="lg:hidden sticky top-16 sm:top-20 z-30 -mx-4 px-4 py-2.5 bg-[#F0FBF4]/90 dark:bg-[#064E3B]/90 backdrop-blur-md flex items-center gap-2 overflow-x-auto scrollbar-none no-print"
     >
       {groups.flatMap((group) =>
         group.items.map((item) => (
@@ -412,7 +412,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
               {item.suffix ? ` ${item.suffix}` : ''}
             </span>
             {item.badge !== undefined && item.badge > 0 && (
-              <span className="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] flex items-center justify-center font-extrabold tabular-nums bg-[#E9A23B] text-[#11255E]">
+              <span className="min-w-[18px] h-[18px] px-1 rounded-full text-[10px] flex items-center justify-center font-extrabold tabular-nums bg-[#E9A23B] text-[#064E3B]">
                 {item.badge}
               </span>
             )}
@@ -428,11 +428,11 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
 
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#F2F5FC] dark:bg-[#11255E] text-[#11255E] dark:text-white transition-colors"
+      className="min-h-screen flex flex-col bg-[#F0FBF4] dark:bg-[#064E3B] text-[#064E3B] dark:text-white transition-colors"
       dir={direction}
     >
       {/* Top Organization Header */}
-      <header className="bg-white/85 dark:bg-[#11255E]/90 backdrop-blur-xl border-b border-[#D7E0F2] dark:border-[#2A3F73] sticky top-0 z-40 no-print">
+      <header className="bg-white/85 dark:bg-[#064E3B]/90 backdrop-blur-xl border-b border-[#CDEBDD] dark:border-[#1F5C46] sticky top-0 z-40 no-print">
         <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
             {/* Official Brand Logo + Org Info */}
@@ -441,15 +441,15 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                 <img
                   src={currentOrg.logoDataUrl}
                   alt={currentOrg.name || t('dashMyOrgDefault')}
-                  className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl object-contain bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] shrink-0"
+                  className="h-10 w-10 sm:h-12 sm:w-12 rounded-xl object-contain bg-white dark:bg-[#0A5C44] border border-[#CDEBDD] dark:border-[#1F5C46] shrink-0"
                 />
               ) : (
                 <BrandLogo size="sm" />
               )}
-              <div className="h-7 w-px bg-[#D7E0F2] dark:bg-[#2A3F73] hidden sm:block shrink-0" />
+              <div className="h-7 w-px bg-[#CDEBDD] dark:bg-[#1F5C46] hidden sm:block shrink-0" />
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <h1 className="text-sm sm:text-base font-extrabold text-[#11255E] dark:text-white truncate max-w-[130px] xs:max-w-[180px] sm:max-w-none">
+                  <h1 className="text-sm sm:text-base font-extrabold text-[#064E3B] dark:text-white truncate max-w-[130px] xs:max-w-[180px] sm:max-w-none">
                     {currentOrg?.name || t('dashMyOrgDefault')}
                   </h1>
                   <span
@@ -486,13 +486,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                 type="button"
                 onClick={toggleTheme}
                 aria-label={theme === 'dark' ? t('lightMode') : t('darkMode')}
-                className="p-2 sm:p-2.5 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] text-slate-600 dark:text-slate-300 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] hover:border-[#0E7C5B]/40 bg-[#EEF2FB] dark:bg-[#162E6B] transition-colors"
+                className="p-2 sm:p-2.5 rounded-xl border border-[#CDEBDD] dark:border-[#1F5C46] text-slate-600 dark:text-slate-300 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] hover:border-[#0E7C5B]/40 bg-[#ECFDF5] dark:bg-[#0A5C44] transition-colors"
                 title={theme === 'dark' ? t('lightMode') : t('darkMode')}
               >
                 {theme === 'dark' ? (
                   <Sun className="w-4 h-4 text-[#08C99B]" />
                 ) : (
-                  <Moon className="w-4 h-4 text-[#11255E]" />
+                  <Moon className="w-4 h-4 text-[#064E3B]" />
                 )}
               </button>
 
@@ -501,7 +501,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                 <button
                   type="button"
                   onClick={() => setLangMenuOpen(!langMenuOpen)}
-                  className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] text-xs font-bold text-[#11255E] dark:text-slate-200 bg-[#EEF2FB] dark:bg-[#162E6B] hover:border-[#0E7C5B]/50 transition-colors"
+                  className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#CDEBDD] dark:border-[#1F5C46] text-xs font-bold text-[#064E3B] dark:text-slate-200 bg-[#ECFDF5] dark:bg-[#0A5C44] hover:border-[#0E7C5B]/50 transition-colors"
                 >
                   <Globe className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                   <span className="uppercase">{language}</span>
@@ -509,7 +509,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                 </button>
 
                 {langMenuOpen && (
-                  <div className="absolute end-0 mt-1.5 w-36 rounded-xl bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] shadow-xl py-1 z-50 text-xs font-semibold">
+                  <div className="absolute end-0 mt-1.5 w-36 rounded-xl bg-white dark:bg-[#0A5C44] border border-[#CDEBDD] dark:border-[#1F5C46] shadow-xl py-1 z-50 text-xs font-semibold">
                     <button
                       type="button"
                       onClick={() => {
@@ -519,7 +519,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                       className={`w-full px-3 py-2 text-start flex items-center justify-between ${
                         language === 'ar'
                           ? 'text-[#0E7C5B] dark:text-[#6FD3AE] font-bold bg-[#0E7C5B]/10'
-                          : 'text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#22386B]'
+                          : 'text-[#064E3B] dark:text-slate-200 hover:bg-[#ECFDF5] dark:hover:bg-[#0C6B4F]'
                       }`}
                     >
                       <span>العربية</span>
@@ -534,7 +534,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                       className={`w-full px-3 py-2 text-start flex items-center justify-between ${
                         language === 'en'
                           ? 'text-[#0E7C5B] dark:text-[#6FD3AE] font-bold bg-[#0E7C5B]/10'
-                          : 'text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#22386B]'
+                          : 'text-[#064E3B] dark:text-slate-200 hover:bg-[#ECFDF5] dark:hover:bg-[#0C6B4F]'
                       }`}
                     >
                       <span>English</span>
@@ -549,7 +549,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
                       className={`w-full px-3 py-2 text-start flex items-center justify-between ${
                         language === 'ur'
                           ? 'text-[#0E7C5B] dark:text-[#6FD3AE] font-bold bg-[#0E7C5B]/10'
-                          : 'text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#22386B]'
+                          : 'text-[#064E3B] dark:text-slate-200 hover:bg-[#ECFDF5] dark:hover:bg-[#0C6B4F]'
                       }`}
                     >
                       <span>اردو</span>
@@ -560,8 +560,8 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
               </div>
 
               {/* User Identity Info */}
-              <div className="hidden lg:flex flex-col text-end ps-2.5 border-s border-[#D7E0F2] dark:border-[#2A3F73]">
-                <span className="text-xs font-bold text-[#11255E] dark:text-white truncate max-w-[150px]">
+              <div className="hidden lg:flex flex-col text-end ps-2.5 border-s border-[#CDEBDD] dark:border-[#1F5C46]">
+                <span className="text-xs font-bold text-[#064E3B] dark:text-white truncate max-w-[150px]">
                   {userProfile?.displayName || currentUser?.displayName || currentUser?.email}
                 </span>
                 <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono truncate max-w-[150px]">
@@ -639,7 +639,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
         {activeSectionLabel && (
           <div className="no-print flex items-end justify-between gap-3">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#11255E] dark:text-white">
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#064E3B] dark:text-white">
                 {activeSectionLabel}
               </h2>
               <p className="mt-1 text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
@@ -744,7 +744,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onNavigatePage, onOpenSupe
       </div>
 
       {/* Dashboard Bottom Attribution */}
-      <footer className="mt-auto border-t border-[#D7E0F2] dark:border-[#2A3F73] py-4 text-xs text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-[#0D1E4A]/80">
+      <footer className="mt-auto border-t border-[#CDEBDD] dark:border-[#1F5C46] py-4 text-xs text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-[#053F30]/80">
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-start">
           <p>
             © {new Date().getFullYear()} {currentOrg?.name || `${t('brandName')} | ${t('brandSub')}`}

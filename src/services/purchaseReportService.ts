@@ -1437,7 +1437,7 @@ export async function generatePurchaseReportPdf(params: {
 
     // Top Navy Header Bar
     const headerH = isFirstPage ? 128 : 74;
-    ctx.fillStyle = '#0B192C';
+    ctx.fillStyle = '#04291F';
     ctx.fillRect(0, 0, W, headerH);
 
     // Gold Accent Line
@@ -1501,7 +1501,7 @@ export async function generatePurchaseReportPdf(params: {
     ctx.direction = 'rtl';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#0B192C';
+    ctx.fillStyle = '#04291F';
     ctx.font = `700 17px ${FONT_AR}`;
     ctx.fillText(title, W - PAD - 16, y + 19);
     y += 46;
@@ -1603,7 +1603,7 @@ export async function generatePurchaseReportPdf(params: {
         ctx.strokeRect(xLeft, y, col.width, ROW_H + 4);
 
         const raw = totalRow[cIdx] ?? '';
-        ctx.fillStyle = '#0B192C';
+        ctx.fillStyle = '#04291F';
         ctx.font = col.mono ? `700 13px ${FONT_MONO}` : `700 13px ${FONT_AR}`;
         ctx.direction = col.mono ? 'ltr' : 'rtl';
         ctx.textBaseline = 'middle';
@@ -1652,7 +1652,7 @@ export async function generatePurchaseReportPdf(params: {
       label: 'إجمالي قيمة المشتريات',
       value: `${formatNumPdf(model.summary.totalAmount)} ${model.currency}`,
       sub: `قبل الضريبة: ${formatNumPdf(model.summary.subtotalAmount)}`,
-      accent: '#0B192C',
+      accent: '#04291F',
     },
     {
       label: 'عدد فواتير المشتريات',
@@ -1694,7 +1694,7 @@ export async function generatePurchaseReportPdf(params: {
     ctx.font = `600 13px ${FONT_AR}`;
     ctx.fillText(kpi.label, x + kpiW - 14, y + 26);
 
-    ctx.fillStyle = '#0B192C';
+    ctx.fillStyle = '#04291F';
     ctx.font = `700 18px ${FONT_AR}`;
     ctx.fillText(truncateTextToWidth(ctx, kpi.value, kpiW - 24), x + kpiW - 14, y + 54);
 

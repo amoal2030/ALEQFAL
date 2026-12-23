@@ -43,10 +43,10 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* 1. Daily Sales Trend Chart (2 Cols) */}
-      <div className="lg:col-span-2 bg-white dark:bg-[#162E6B] rounded-2xl p-5 sm:p-6 border border-[#D7E0F2] dark:border-[#2A3F73] shadow-xs space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#E1E9F7] dark:border-[#2A3F73]">
+      <div className="lg:col-span-2 bg-white dark:bg-[#0A5C44] rounded-2xl p-5 sm:p-6 border border-[#CDEBDD] dark:border-[#1F5C46] shadow-xs space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#DDF3E8] dark:border-[#1F5C46]">
           <div>
-            <h4 className="text-sm font-extrabold text-[#11255E] dark:text-white">
+            <h4 className="text-sm font-extrabold text-[#064E3B] dark:text-white">
               {tr(
                 'حركة المبيعات اليومية (النقد والشبكة)',
                 'Daily Sales Trend (Cash & Card)',
@@ -91,7 +91,7 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
               return (
                 <div key={idx} className="flex-1 flex flex-col items-center gap-2 group h-full justify-end">
                   {/* Tooltip on hover */}
-                  <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-[#11255E] text-white text-[10px] px-2.5 py-1.5 rounded-lg shadow-md pointer-events-none whitespace-nowrap mb-1 border border-[#2A3F73]">
+                  <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-[#064E3B] text-white text-[10px] px-2.5 py-1.5 rounded-lg shadow-md pointer-events-none whitespace-nowrap mb-1 border border-[#1F5C46]">
                     <div className="text-slate-300 font-mono-num">{d.date}</div>
                     <div className="font-bold text-[#08C99B] font-mono-num">
                       {formatCurrency(d.total, currency, language)}
@@ -100,7 +100,7 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
 
                   {/* Dual Bar */}
                   <div
-                    className="w-full max-w-[40px] rounded-t-lg overflow-hidden flex flex-col justify-end transition-all duration-300 group-hover:brightness-105 bg-[#EEF2FB] dark:bg-[#0D1E4A]"
+                    className="w-full max-w-[40px] rounded-t-lg overflow-hidden flex flex-col justify-end transition-all duration-300 group-hover:brightness-105 bg-[#ECFDF5] dark:bg-[#053F30]"
                     style={{ height: `${Math.max(heightTotal, 8)}%` }}
                   >
                     <div
@@ -126,9 +126,9 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
       </div>
 
       {/* 2. Cash vs Network Distribution Split */}
-      <div className="bg-white dark:bg-[#162E6B] rounded-2xl p-5 sm:p-6 border border-[#D7E0F2] dark:border-[#2A3F73] shadow-xs space-y-5 flex flex-col justify-between">
+      <div className="bg-white dark:bg-[#0A5C44] rounded-2xl p-5 sm:p-6 border border-[#CDEBDD] dark:border-[#1F5C46] shadow-xs space-y-5 flex flex-col justify-between">
         <div>
-          <h4 className="text-sm font-extrabold text-[#11255E] dark:text-white pb-3 border-b border-[#E1E9F7] dark:border-[#2A3F73]">
+          <h4 className="text-sm font-extrabold text-[#064E3B] dark:text-white pb-3 border-b border-[#DDF3E8] dark:border-[#1F5C46]">
             {tr(
               'توزيع قنوات الدفع (نقد مقابل شبكة)',
               'Payment Channel Mix (Cash vs Card)',
@@ -155,7 +155,7 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
         ) : (
           <div className="space-y-5">
             {/* Split Progress Bar */}
-            <div className="h-3.5 w-full rounded-full bg-[#EEF2FB] dark:bg-[#0D1E4A] overflow-hidden flex">
+            <div className="h-3.5 w-full rounded-full bg-[#ECFDF5] dark:bg-[#053F30] overflow-hidden flex">
               <div
                 className="bg-[#0E7C5B] transition-all duration-500"
                 style={{ width: `${cashPercentage}%` }}
@@ -167,11 +167,11 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-center">
-              <div className="p-3 rounded-xl bg-[#EEF2FB] dark:bg-[#0E7C5B]/12 border border-[#D7E0F2] dark:border-[#0E7C5B]/30">
+              <div className="p-3 rounded-xl bg-[#ECFDF5] dark:bg-[#0E7C5B]/12 border border-[#CDEBDD] dark:border-[#0E7C5B]/30">
                 <span className="text-[11px] text-[#0E7C5B] dark:text-[#6FD3AE] font-bold block mb-1">
                   {tr('النقد (كاش)', 'Cash', 'نقد')} {cashPercentage}%
                 </span>
-                <span className="text-sm sm:text-base font-extrabold text-[#11255E] dark:text-white font-mono-num">
+                <span className="text-sm sm:text-base font-extrabold text-[#064E3B] dark:text-white font-mono-num">
                   {formatCurrency(totalCash, currency, language)}
                 </span>
               </div>
@@ -180,7 +180,7 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
                 <span className="text-[11px] text-[#0A6649] dark:text-[#08C99B] font-bold block mb-1">
                   {tr('الشبكة (مدى)', 'Card / POS', 'کارڈ')} {cardPercentage}%
                 </span>
-                <span className="text-sm sm:text-base font-extrabold text-[#11255E] dark:text-white font-mono-num">
+                <span className="text-sm sm:text-base font-extrabold text-[#064E3B] dark:text-white font-mono-num">
                   {formatCurrency(totalCard, currency, language)}
                 </span>
               </div>
@@ -188,7 +188,7 @@ export const FinancialCharts: React.FC<FinancialChartsProps> = ({
           </div>
         )}
 
-        <div className="text-[11px] font-semibold text-[#0A6649] dark:text-[#08C99B] p-2.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-center">
+        <div className="text-[11px] font-semibold text-[#0A6649] dark:text-[#08C99B] p-2.5 rounded-xl bg-[#ECFDF5] dark:bg-[#053F30] border border-[#CDEBDD] dark:border-[#1F5C46] text-center">
           {tr(
             'مطابقة تامة بدقة الهللات',
             'Exact sub-unit precision reconciliation',

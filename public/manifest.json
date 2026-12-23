@@ -9,8 +9,8 @@
   "dir": "rtl",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#11255E",
-  "theme_color": "#11255E",
+  "background_color": "#064E3B",
+  "theme_color": "#064E3B",
   "icons": [
     {
       "src": "./favicon.svg",

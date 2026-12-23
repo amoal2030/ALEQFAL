@@ -134,13 +134,13 @@ export const AuditLogsView: React.FC = () => {
 
                 <div className="flex items-center gap-2 text-xs">
                   <User className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
-                  <span className="font-bold text-[#11255E] dark:text-white">{log.actorName}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-slate-600 dark:text-slate-300">
+                  <span className="font-bold text-[#064E3B] dark:text-white">{log.actorName}</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#ECFDF5] dark:bg-[#053F30] border border-[#CDEBDD] dark:border-[#1F5C46] text-slate-600 dark:text-slate-300">
                     {getUserRoleLabel(log.actorRole, language)}
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-600 dark:text-slate-300 bg-[#EEF2FB] dark:bg-[#0D1E4A] p-2.5 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 bg-[#ECFDF5] dark:bg-[#053F30] p-2.5 rounded-xl border border-[#CDEBDD] dark:border-[#1F5C46] leading-relaxed">
                   {log.details}
                 </p>
               </div>
@@ -182,7 +182,7 @@ export const AuditLogsView: React.FC = () => {
                     <td className="p-4 font-mono-num text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap" dir="ltr">
                       {new Date(log.timestamp).toLocaleString(locale)}
                     </td>
-                    <td className="p-4 font-bold text-[#11255E] dark:text-white">
+                    <td className="p-4 font-bold text-[#064E3B] dark:text-white">
                       <div>{log.actorName}</div>
                       <div className="text-[10px] text-slate-400 font-normal">
                         {getUserRoleLabel(log.actorRole, language)}

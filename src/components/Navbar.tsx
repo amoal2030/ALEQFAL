@@ -58,7 +58,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onNavigateSection })
   const currentLangObj = languages.find((l) => l.code === language) || languages[0];
 
   return (
-    <header className="sticky top-0 z-50 backdrop-blur-md bg-white/95 dark:bg-[#11255E]/95 border-b border-[#DDE6F5] dark:border-[#214636] transition-colors">
+    <header className="sticky top-0 z-50 backdrop-blur-md bg-white/95 dark:bg-[#064E3B]/95 border-b border-[#D3EDDF] dark:border-[#214636] transition-colors">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4 h-16 sm:h-20">
           {/* Official Brand Logo & Clean Wordmark */}
@@ -69,7 +69,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onNavigateSection })
           >
             <BrandLogo size="md" />
             <div className="flex flex-col leading-tight">
-              <span className="text-base sm:text-lg font-extrabold tracking-tight text-[#11255E] dark:text-white whitespace-nowrap">
+              <span className="text-base sm:text-lg font-extrabold tracking-tight text-[#064E3B] dark:text-white whitespace-nowrap">
                 {t('brandName')}
               </span>
               <span className="text-[11px] font-bold tracking-wide text-[#0E7C5B] dark:text-[#6FD3AE] whitespace-nowrap">
@@ -83,21 +83,21 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onNavigateSection })
             <button
               type="button"
               onClick={() => handleNavClick('features')}
-              className="px-3 py-2 text-sm font-semibold text-[#46587E] hover:text-[#0E7C5B] dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-[#EEF2FB] dark:hover:bg-white/8 transition-colors whitespace-nowrap shrink-0"
+              className="px-3 py-2 text-sm font-semibold text-[#33594B] hover:text-[#0E7C5B] dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-[#ECFDF5] dark:hover:bg-white/8 transition-colors whitespace-nowrap shrink-0"
             >
               {t('navFeatures')}
             </button>
             <button
               type="button"
               onClick={() => handleNavClick('how-it-works')}
-              className="px-3 py-2 text-sm font-semibold text-[#46587E] hover:text-[#0E7C5B] dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-[#EEF2FB] dark:hover:bg-white/8 transition-colors whitespace-nowrap shrink-0"
+              className="px-3 py-2 text-sm font-semibold text-[#33594B] hover:text-[#0E7C5B] dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-[#ECFDF5] dark:hover:bg-white/8 transition-colors whitespace-nowrap shrink-0"
             >
               {t('navHowItWorks')}
             </button>
             <button
               type="button"
               onClick={() => handleNavClick('simulator')}
-              className="px-3 py-2 text-sm font-semibold text-[#46587E] hover:text-[#0E7C5B] dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-[#EEF2FB] dark:hover:bg-white/8 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
+              className="px-3 py-2 text-sm font-semibold text-[#33594B] hover:text-[#0E7C5B] dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-[#ECFDF5] dark:hover:bg-white/8 transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0"
             >
               <Calculator className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE] shrink-0" />
               <span>{t('navSimulator')}</span>
@@ -105,21 +105,21 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onNavigateSection })
             <button
               type="button"
               onClick={() => handleNavClick('benefits')}
-              className="px-3 py-2 text-sm font-semibold text-[#46587E] hover:text-[#0E7C5B] dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-[#EEF2FB] dark:hover:bg-white/8 transition-colors whitespace-nowrap shrink-0"
+              className="px-3 py-2 text-sm font-semibold text-[#33594B] hover:text-[#0E7C5B] dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-[#ECFDF5] dark:hover:bg-white/8 transition-colors whitespace-nowrap shrink-0"
             >
               {t('navBenefits')}
             </button>
             <button
               type="button"
               onClick={() => handleNavClick('faq')}
-              className="px-3 py-2 text-sm font-semibold text-[#46587E] hover:text-[#0E7C5B] dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-[#EEF2FB] dark:hover:bg-white/8 transition-colors whitespace-nowrap shrink-0"
+              className="px-3 py-2 text-sm font-semibold text-[#33594B] hover:text-[#0E7C5B] dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-[#ECFDF5] dark:hover:bg-white/8 transition-colors whitespace-nowrap shrink-0"
             >
               {t('navFaq')}
             </button>
             <button
               type="button"
               onClick={() => handleNavClick('contact')}
-              className="px-3 py-2 text-sm font-semibold text-[#46587E] hover:text-[#0E7C5B] dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-[#EEF2FB] dark:hover:bg-white/8 transition-colors whitespace-nowrap shrink-0"
+              className="px-3 py-2 text-sm font-semibold text-[#33594B] hover:text-[#0E7C5B] dark:text-slate-300 dark:hover:text-white rounded-xl hover:bg-[#ECFDF5] dark:hover:bg-white/8 transition-colors whitespace-nowrap shrink-0"
             >
               {t('navContact')}
             </button>
@@ -132,18 +132,18 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onNavigateSection })
               <button
                 type="button"
                 onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-[#11255E] dark:text-slate-100 bg-[#EEF2FB] dark:bg-[#162E6B] hover:bg-[#E3EBFA] dark:hover:bg-[#1E3570] border border-[#D7E0F2] dark:border-[#2A5240] transition-colors min-h-[38px]"
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-[#064E3B] dark:text-slate-100 bg-[#ECFDF5] dark:bg-[#0A5C44] hover:bg-[#DFF5EA] dark:hover:bg-[#0B6248] border border-[#CDEBDD] dark:border-[#2A5240] transition-colors min-h-[38px]"
                 title={t('language')}
                 aria-label={t('language')}
               >
                 <Globe className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                 <span className="uppercase text-[11px]">{currentLangObj.code}</span>
-                <ChevronDown className="w-3 h-3 text-[#66779C] dark:text-slate-400 hidden xs:inline" />
+                <ChevronDown className="w-3 h-3 text-[#5E8577] dark:text-slate-400 hidden xs:inline" />
               </button>
 
               {langDropdownOpen && (
                 <div
-                  className={`absolute top-full mt-1.5 w-36 rounded-xl bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A5240] shadow-xl py-1 z-50 ${
+                  className={`absolute top-full mt-1.5 w-36 rounded-xl bg-white dark:bg-[#0A5C44] border border-[#CDEBDD] dark:border-[#2A5240] shadow-xl py-1 z-50 ${
                     direction === 'rtl' ? 'left-0' : 'right-0'
                   }`}
                 >
@@ -158,7 +158,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onNavigateSection })
                       className={`w-full flex items-center justify-between px-3 py-2.5 text-xs font-medium transition-colors ${
                         language === l.code
                           ? 'text-[#0E7C5B] dark:text-[#8FE0BE] bg-[#0E7C5B]/10 font-bold'
-                          : 'text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#1E3570]'
+                          : 'text-[#064E3B] dark:text-slate-200 hover:bg-[#ECFDF5] dark:hover:bg-[#0B6248]'
                       }`}
                     >
                       <span className="flex items-center gap-2">
@@ -178,14 +178,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onNavigateSection })
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2 rounded-xl text-[#11255E] dark:text-slate-100 bg-[#EEF2FB] dark:bg-[#162E6B] hover:bg-[#E3EBFA] dark:hover:bg-[#1E3570] border border-[#D7E0F2] dark:border-[#2A5240] transition-colors min-w-[38px] min-h-[38px] flex items-center justify-center"
+              className="p-2 rounded-xl text-[#064E3B] dark:text-slate-100 bg-[#ECFDF5] dark:bg-[#0A5C44] hover:bg-[#DFF5EA] dark:hover:bg-[#0B6248] border border-[#CDEBDD] dark:border-[#2A5240] transition-colors min-w-[38px] min-h-[38px] flex items-center justify-center"
               title={theme === 'dark' ? t('lightMode') : t('darkMode')}
               aria-label={theme === 'dark' ? t('lightMode') : t('darkMode')}
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-[#08C99B]" />
               ) : (
-                <Moon className="w-4 h-4 text-[#11255E]" />
+                <Moon className="w-4 h-4 text-[#064E3B]" />
               )}
             </button>
 
@@ -193,7 +193,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onNavigateSection })
             <button
               type="button"
               onClick={() => onOpenAuth('manager')}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-bold text-[#11255E] dark:text-white bg-white dark:bg-[#162E6B] hover:bg-[#EEF2FB] dark:hover:bg-[#1E3570] rounded-xl border border-[#D7E0F2] dark:border-[#2A5240] transition-colors min-h-[38px] whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-bold text-[#064E3B] dark:text-white bg-white dark:bg-[#0A5C44] hover:bg-[#ECFDF5] dark:hover:bg-[#0B6248] rounded-xl border border-[#CDEBDD] dark:border-[#2A5240] transition-colors min-h-[38px] whitespace-nowrap shrink-0"
               title={t('navLogin')}
             >
               <Lock className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE] shrink-0" />
@@ -215,7 +215,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onNavigateSection })
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden p-2 rounded-xl text-[#11255E] dark:text-white bg-[#EEF2FB] dark:bg-[#162E6B] hover:bg-[#E3EBFA] dark:hover:bg-[#1E3570] border border-[#D7E0F2] dark:border-[#2A5240] min-w-[38px] min-h-[38px] flex items-center justify-center"
+              className="lg:hidden p-2 rounded-xl text-[#064E3B] dark:text-white bg-[#ECFDF5] dark:bg-[#0A5C44] hover:bg-[#DFF5EA] dark:hover:bg-[#0B6248] border border-[#CDEBDD] dark:border-[#2A5240] min-w-[38px] min-h-[38px] flex items-center justify-center"
               aria-label={mobileMenuOpen ? t('navCloseMenu') : t('navOpenMenu')}
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -226,22 +226,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onNavigateSection })
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden px-4 pt-3 pb-6 border-t border-[#DDE6F5] dark:border-[#214636] bg-white dark:bg-[#11255E] space-y-2.5">
+        <div className="lg:hidden px-4 pt-3 pb-6 border-t border-[#D3EDDF] dark:border-[#214636] bg-white dark:bg-[#064E3B] space-y-2.5">
           {/* Quick Auth Cards at Top of Mobile Drawer */}
-          <div className="grid grid-cols-2 gap-2.5 pb-3 border-b border-[#E6EDF9] dark:border-[#214636]">
+          <div className="grid grid-cols-2 gap-2.5 pb-3 border-b border-[#E2F4EA] dark:border-[#214636]">
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenAuth('manager');
               }}
-              className="p-3 text-start text-xs font-bold text-[#11255E] dark:text-white bg-[#EEF2FB] dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A5240] rounded-xl hover:border-[#0E7C5B] flex flex-col gap-1 min-h-[54px] justify-center transition-colors"
+              className="p-3 text-start text-xs font-bold text-[#064E3B] dark:text-white bg-[#ECFDF5] dark:bg-[#0A5C44] border border-[#CDEBDD] dark:border-[#2A5240] rounded-xl hover:border-[#0E7C5B] flex flex-col gap-1 min-h-[54px] justify-center transition-colors"
             >
               <span className="flex items-center gap-1.5 text-[#0E7C5B] dark:text-[#8FE0BE]">
                 <Lock className="w-3.5 h-3.5 shrink-0" />
                 <span>{t('navManagerLogin')}</span>
               </span>
-              <span className="text-[11px] text-[#4C5B7D] dark:text-slate-300 font-normal">
+              <span className="text-[11px] text-[#3F6B5C] dark:text-slate-300 font-normal">
                 {t('navManagerLoginSub')}
               </span>
             </button>
@@ -252,13 +252,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onNavigateSection })
                 setMobileMenuOpen(false);
                 onOpenAuth('employee');
               }}
-              className="p-3 text-start text-xs font-bold text-[#11255E] dark:text-white bg-[#EEF2FB] dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A5240] rounded-xl hover:border-[#08C99B] flex flex-col gap-1 min-h-[54px] justify-center transition-colors"
+              className="p-3 text-start text-xs font-bold text-[#064E3B] dark:text-white bg-[#ECFDF5] dark:bg-[#0A5C44] border border-[#CDEBDD] dark:border-[#2A5240] rounded-xl hover:border-[#08C99B] flex flex-col gap-1 min-h-[54px] justify-center transition-colors"
             >
               <span className="flex items-center gap-1.5 text-[#0A6649] dark:text-[#3CE0B9]">
                 <Lock className="w-3.5 h-3.5 shrink-0" />
                 <span>{t('navEmployeeLogin')}</span>
               </span>
-              <span className="text-[11px] text-[#4C5B7D] dark:text-slate-300 font-normal">
+              <span className="text-[11px] text-[#3F6B5C] dark:text-slate-300 font-normal">
                 {t('navEmployeeLoginSub')}
               </span>
             </button>
@@ -268,21 +268,21 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onNavigateSection })
           <button
             type="button"
             onClick={() => handleNavClick('features')}
-            className="w-full text-start px-3 py-2.5 rounded-xl text-xs font-semibold text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#162E6B]"
+            className="w-full text-start px-3 py-2.5 rounded-xl text-xs font-semibold text-[#064E3B] dark:text-slate-200 hover:bg-[#ECFDF5] dark:hover:bg-[#0A5C44]"
           >
             {t('navFeatures')}
           </button>
           <button
             type="button"
             onClick={() => handleNavClick('how-it-works')}
-            className="w-full text-start px-3 py-2.5 rounded-xl text-xs font-semibold text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#162E6B]"
+            className="w-full text-start px-3 py-2.5 rounded-xl text-xs font-semibold text-[#064E3B] dark:text-slate-200 hover:bg-[#ECFDF5] dark:hover:bg-[#0A5C44]"
           >
             {t('navHowItWorks')}
           </button>
           <button
             type="button"
             onClick={() => handleNavClick('simulator')}
-            className="w-full text-start px-3 py-2.5 rounded-xl text-xs font-semibold text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#162E6B] flex items-center justify-between"
+            className="w-full text-start px-3 py-2.5 rounded-xl text-xs font-semibold text-[#064E3B] dark:text-slate-200 hover:bg-[#ECFDF5] dark:hover:bg-[#0A5C44] flex items-center justify-between"
           >
             <span>{t('navSimulator')}</span>
             <Calculator className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
@@ -290,21 +290,21 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onNavigateSection })
           <button
             type="button"
             onClick={() => handleNavClick('benefits')}
-            className="w-full text-start px-3 py-2.5 rounded-xl text-xs font-semibold text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#162E6B]"
+            className="w-full text-start px-3 py-2.5 rounded-xl text-xs font-semibold text-[#064E3B] dark:text-slate-200 hover:bg-[#ECFDF5] dark:hover:bg-[#0A5C44]"
           >
             {t('navBenefits')}
           </button>
           <button
             type="button"
             onClick={() => handleNavClick('faq')}
-            className="w-full text-start px-3 py-2.5 rounded-xl text-xs font-semibold text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#162E6B]"
+            className="w-full text-start px-3 py-2.5 rounded-xl text-xs font-semibold text-[#064E3B] dark:text-slate-200 hover:bg-[#ECFDF5] dark:hover:bg-[#0A5C44]"
           >
             {t('navFaq')}
           </button>
           <button
             type="button"
             onClick={() => handleNavClick('contact')}
-            className="w-full text-start px-3 py-2.5 rounded-xl text-xs font-semibold text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#162E6B]"
+            className="w-full text-start px-3 py-2.5 rounded-xl text-xs font-semibold text-[#064E3B] dark:text-slate-200 hover:bg-[#ECFDF5] dark:hover:bg-[#0A5C44]"
           >
             {t('navContact')}
           </button>

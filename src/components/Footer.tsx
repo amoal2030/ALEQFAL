@@ -20,7 +20,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigatePage }) => {
   };
 
   return (
-    <footer className="bg-white dark:bg-[#091529] text-[#4C5B7D] dark:text-slate-300 border-t border-[#DDE6F5] dark:border-[#214636] transition-colors">
+    <footer className="bg-white dark:bg-[#03241B] text-[#3F6B5C] dark:text-slate-300 border-t border-[#D3EDDF] dark:border-[#214636] transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Brand Info with Auto-Switching Official Logo */}
@@ -28,7 +28,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigatePage }) => {
             <div className="flex items-center gap-3">
               <BrandLogo size="md" />
               <div className="flex flex-col leading-tight">
-                <span className="text-lg font-extrabold text-[#11255E] dark:text-white">
+                <span className="text-lg font-extrabold text-[#064E3B] dark:text-white">
                   {t('brandName')}
                 </span>
                 <span className="text-xs font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">
@@ -36,7 +36,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigatePage }) => {
                 </span>
               </div>
             </div>
-            <p className="text-xs sm:text-sm text-[#4C5B7D] dark:text-slate-300 max-w-md leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#3F6B5C] dark:text-slate-300 max-w-md leading-relaxed">
               {t('tagline')}. {t('footerBrandDesc')}
             </p>
             <div className="flex items-center gap-2 text-xs text-[#0A6649] dark:text-[#3CE0B9] font-semibold">
@@ -48,10 +48,10 @@ export const Footer: React.FC<FooterProps> = ({ onNavigatePage }) => {
           {/* Quick Links & Legal */}
           <div className="space-y-4">
             <div className="space-y-3">
-              <h4 className="text-sm font-bold text-[#11255E] dark:text-white">
+              <h4 className="text-sm font-bold text-[#064E3B] dark:text-white">
                 {t('footerSectionsTitle')}
               </h4>
-              <ul className="space-y-2 text-xs text-[#4C5B7D] dark:text-slate-300">
+              <ul className="space-y-2 text-xs text-[#3F6B5C] dark:text-slate-300">
                 <li>
                   <a href="#features" className="hover:text-[#0E7C5B] dark:hover:text-[#8FE0BE] transition-colors">
                     {t('navFeatures')}
@@ -80,11 +80,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigatePage }) => {
               </ul>
             </div>
 
-            <div className="space-y-2.5 pt-3 border-t border-[#E6EDF9] dark:border-[#214636]">
-              <h4 className="text-xs font-bold text-[#11255E] dark:text-white">
+            <div className="space-y-2.5 pt-3 border-t border-[#E2F4EA] dark:border-[#214636]">
+              <h4 className="text-xs font-bold text-[#064E3B] dark:text-white">
                 {t('legalSectionTitle')}
               </h4>
-              <ul className="space-y-2 text-xs text-[#4C5B7D] dark:text-slate-300">
+              <ul className="space-y-2 text-xs text-[#3F6B5C] dark:text-slate-300">
                 <li>
                   <a
                     href={buildLegalPath('privacy')}
@@ -109,7 +109,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigatePage }) => {
 
           {/* Language Switcher */}
           <div className="space-y-3">
-            <h4 className="text-sm font-bold text-[#11255E] dark:text-white">
+            <h4 className="text-sm font-bold text-[#064E3B] dark:text-white">
               {t('language')}
             </h4>
             <div className="flex flex-col gap-2 text-xs">
@@ -119,7 +119,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigatePage }) => {
                 className={`text-start px-3 py-2 rounded-xl transition-colors ${
                   language === 'ar'
                     ? 'bg-[#0E7C5B] text-white font-bold'
-                    : 'bg-[#EEF2FB] dark:bg-[#162E6B] text-[#11255E] dark:text-slate-200 hover:bg-[#E3EBFA] dark:hover:bg-[#1E3570]'
+                    : 'bg-[#ECFDF5] dark:bg-[#0A5C44] text-[#064E3B] dark:text-slate-200 hover:bg-[#DFF5EA] dark:hover:bg-[#0B6248]'
                 }`}
               >
                 🇸🇦 العربية (RTL)
@@ -130,7 +130,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigatePage }) => {
                 className={`text-start px-3 py-2 rounded-xl transition-colors ${
                   language === 'en'
                     ? 'bg-[#0E7C5B] text-white font-bold'
-                    : 'bg-[#EEF2FB] dark:bg-[#162E6B] text-[#11255E] dark:text-slate-200 hover:bg-[#E3EBFA] dark:hover:bg-[#1E3570]'
+                    : 'bg-[#ECFDF5] dark:bg-[#0A5C44] text-[#064E3B] dark:text-slate-200 hover:bg-[#DFF5EA] dark:hover:bg-[#0B6248]'
                 }`}
               >
                 🇬🇧 English (LTR)
@@ -141,7 +141,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigatePage }) => {
                 className={`text-start px-3 py-2 rounded-xl transition-colors ${
                   language === 'ur'
                     ? 'bg-[#0E7C5B] text-white font-bold'
-                    : 'bg-[#EEF2FB] dark:bg-[#162E6B] text-[#11255E] dark:text-slate-200 hover:bg-[#E3EBFA] dark:hover:bg-[#1E3570]'
+                    : 'bg-[#ECFDF5] dark:bg-[#0A5C44] text-[#064E3B] dark:text-slate-200 hover:bg-[#DFF5EA] dark:hover:bg-[#0B6248]'
                 }`}
               >
                 🇵🇰 اردو (RTL)
@@ -151,13 +151,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigatePage }) => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-6 border-t border-[#E6EDF9] dark:border-[#214636] flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#66779C] dark:text-slate-400">
+        <div className="pt-6 border-t border-[#E2F4EA] dark:border-[#214636] flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#5E8577] dark:text-slate-400">
           <div>{t('allRightsReserved')}</div>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <a
               href={buildLegalPath('privacy')}
               onClick={(e) => handleLegalClick(e, 'privacy')}
-              className="text-[#46587E] dark:text-slate-300 hover:text-[#0E7C5B] dark:hover:text-[#8FE0BE] transition-colors font-medium"
+              className="text-[#33594B] dark:text-slate-300 hover:text-[#0E7C5B] dark:hover:text-[#8FE0BE] transition-colors font-medium"
             >
               {t('privacyPolicy')}
             </a>
@@ -165,7 +165,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigatePage }) => {
             <a
               href={buildLegalPath('terms')}
               onClick={(e) => handleLegalClick(e, 'terms')}
-              className="text-[#46587E] dark:text-slate-300 hover:text-[#0E7C5B] dark:hover:text-[#8FE0BE] transition-colors font-medium"
+              className="text-[#33594B] dark:text-slate-300 hover:text-[#0E7C5B] dark:hover:text-[#8FE0BE] transition-colors font-medium"
             >
               {t('termsOfService')}
             </a>

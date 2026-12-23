@@ -204,8 +204,8 @@ export const AppLoadingScreen: React.FC = () => {
       data-theme-mode={theme}
       className={`fixed inset-0 z-50 h-[100dvh] w-full overflow-hidden flex items-center justify-center select-none transition-colors duration-300 ${
         isDark
-          ? 'bg-[radial-gradient(ellipse_at_50%_40%,#102546_0%,#11255E_55%,#061121_100%)] text-white'
-          : 'bg-[radial-gradient(ellipse_at_50%_38%,#FFFFFF_0%,#EEF2FB_58%,#E3EBFA_100%)] text-[#11255E]'
+          ? 'bg-[radial-gradient(ellipse_at_50%_40%,#102546_0%,#064E3B_55%,#061121_100%)] text-white'
+          : 'bg-[radial-gradient(ellipse_at_50%_38%,#FFFFFF_0%,#ECFDF5_58%,#DFF5EA_100%)] text-[#064E3B]'
       }`}
     >
       {/* Background Light Particles Canvas */}
@@ -399,7 +399,7 @@ export const AppLoadingScreen: React.FC = () => {
         <div className="mt-7 sm:mt-8 flex flex-col items-center gap-2 text-center">
           <div
             className={`inline-flex items-baseline gap-0.5 text-base sm:text-lg font-bold tracking-tight ${
-              isDark ? 'text-white' : 'text-[#11255E]'
+              isDark ? 'text-white' : 'text-[#064E3B]'
             }`}
           >
             <span>{loadingLabel}</span>

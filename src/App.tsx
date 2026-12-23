@@ -163,7 +163,7 @@ const AppContent: React.FC = () => {
 
   // Safe In-App Notification Banner
   const NoticeBanner = authNotice ? (
-    <div className="fixed top-4 inset-x-4 max-w-md mx-auto z-50 p-4 rounded-2xl bg-[#11255E] border border-[#0E7C5B]/45 shadow-2xl text-white flex items-center justify-between gap-3 text-sm">
+    <div className="fixed top-4 inset-x-4 max-w-md mx-auto z-50 p-4 rounded-2xl bg-[#064E3B] border border-[#0E7C5B]/45 shadow-2xl text-white flex items-center justify-between gap-3 text-sm">
       <div className="flex items-center gap-3 min-w-0">
         <span className="w-2.5 h-2.5 rounded-full bg-[#08C99B] shrink-0" />
         <p className="text-xs text-slate-100 font-medium leading-relaxed">{authNotice.message}</p>
@@ -237,7 +237,7 @@ const AppContent: React.FC = () => {
   // Public Landing Page (Visitors & Unauthenticated Users)
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#EEF2FB] dark:bg-[#11255E] text-[#11255E] dark:text-white transition-colors"
+      className="min-h-screen flex flex-col bg-[#ECFDF5] dark:bg-[#064E3B] text-[#064E3B] dark:text-white transition-colors"
       dir={direction}
     >
       {NoticeBanner}
