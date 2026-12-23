@@ -6,6 +6,7 @@ import { formatCurrency } from '../../utils/accounting';
 import { normalizeToIsoTimestamp } from '../../utils/subscription';
 import { downloadXlsxBytes } from '../../services/excelReportService';
 import { copyGoogleDriveUrl, openGoogleDriveUrl } from '../../services/driveService';
+import { isPurchaseArchiveCurrent } from '../../services/archiveSyncService';
 import {
   computePurchaseReport,
   DEFAULT_PURCHASE_REPORT_FILTERS,
@@ -84,6 +85,8 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
     archivePurchaseToDrive,
     archivePendingPurchasesToDrive,
     downloadArchivedPurchaseExcelFromDrive,
+    purgeArchivedPurchaseDetails,
+    fetchArchivedPurchaseItemsFromDrive,
   } = useAuth();
   const { language, tr } = useLanguage();
   const currency = currentOrg?.currency || 'SAR';
@@ -121,6 +124,10 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
   const [editForm, setEditForm] = useState({ invoiceNumber: '', date: '', totalAmount: '' });
   const [editBusy, setEditBusy] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
+  const [purgingPurchase, setPurgingPurchase] = useState<Purchase | null>(null);
+  const [purgeBusy, setPurgeBusy] = useState(false);
+  const [purgeError, setPurgeError] = useState<string | null>(null);
+  const [driveSyncedIds, setDriveSyncedIds] = useState<Record<string, boolean>>({});
   const [deletingPurchase, setDeletingPurchase] = useState<Purchase | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -215,7 +222,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
       setExpandedInvoiceId(matchedPurchase.id);
       if (itemsCache[matchedPurchase.id] === undefined) {
         setLoadingItemsId(matchedPurchase.id);
-        void fetchPurchaseItemsForInvoice(matchedPurchase)
+        void loadInvoiceItems(matchedPurchase)
           .then((items) => {
             setItemsCache((prev) => ({ ...prev, [matchedPurchase.id]: items }));
           })
@@ -521,6 +528,63 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
     setFilters(DEFAULT_PURCHASE_REPORT_FILTERS);
   };
 
+
+  // Items come from Firestore first; when they were purged after archival,
+  // sync them back from the verified Drive archive for display.
+  const loadInvoiceItems = useCallback(
+    async (purchase: Purchase): Promise<PurchaseLineItem[]> => {
+      const items = await fetchPurchaseItemsForInvoice(purchase);
+      if (
+        items.length === 0 &&
+        isPurchaseArchiveCurrent(purchase, purchaseArchiveMap.get(purchase.id))
+      ) {
+        const synced = await fetchArchivedPurchaseItemsFromDrive(purchase.id);
+        if (synced.length > 0) {
+          setDriveSyncedIds((prev) => ({ ...prev, [purchase.id]: true }));
+        }
+        return synced;
+      }
+      return items;
+    },
+    [purchaseArchiveMap, fetchArchivedPurchaseItemsFromDrive]
+  );
+
+  const handleConfirmPurgePurchase = async () => {
+    if (!purgingPurchase || purgeBusy) return;
+    setPurgeBusy(true);
+    setPurgeError(null);
+    try {
+      const result = await purgeArchivedPurchaseDetails(purgingPurchase.id, {
+        knownPurchase: purgingPurchase,
+        knownArchive: purchaseArchiveMap.get(purgingPurchase.id) ?? null,
+      });
+      setPurchases((prev) =>
+        prev.map((p) => (p.id === purgingPurchase.id ? { ...p, items: [] } : p))
+      );
+      setItemsCache((prev) => {
+        const next = { ...prev };
+        delete next[purgingPurchase.id];
+        return next;
+      });
+      setPurgingPurchase(null);
+      setArchiveFeedback({
+        type: 'success',
+        message: tr(
+          `تم التحقق من ملف Drive وحذف (${result.deletedItems}) صنف من قاعدة البيانات. ملخص الفاتورة والمجاميع باقية، والأصناف تظهر بالمزامنة من Drive عند فتح التفاصيل.`,
+          `Drive file verified and (${result.deletedItems}) item(s) deleted from the database. The invoice summary and totals remain; items sync back from Drive when details open.`,
+          'Drive فائل کی تصدیق ہو گئی اور اشیاء ڈیٹا بیس سے حذف ہو گئیں۔ خلاصہ اور مجموعے باقی ہیں۔'
+        ),
+      });
+    } catch (err: any) {
+      setPurgeError(
+        err?.message ||
+          tr('تعذر حذف التفاصيل بعد الأرشفة.', 'Could not purge archived details.', 'آرکائیو کے بعد تفصیل حذف نہیں ہو سکی۔')
+      );
+    } finally {
+      setPurgeBusy(false);
+    }
+  };
+
   const handleToggleInvoiceDetails = async (inv: EnrichedPurchaseInvoice) => {
     if (expandedInvoiceId === inv.id) {
       setExpandedInvoiceId(null);
@@ -531,7 +595,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
     if (itemsCache[inv.id] === undefined) {
       setLoadingItemsId(inv.id);
       try {
-        const items = await fetchPurchaseItemsForInvoice(inv.purchase);
+        const items = await loadInvoiceItems(inv.purchase);
         setItemsCache((prev) => ({ ...prev, [inv.id]: items }));
       } finally {
         setLoadingItemsId((cur) => (cur === inv.id ? null : cur));
@@ -545,6 +609,13 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
     setExportError(null);
     try {
       const fullItemsCache = await loadAllInvoiceItemsForExport(report.invoices, itemsCache);
+      for (const inv of report.invoices) {
+        if ((fullItemsCache[inv.id] || []).length === 0) {
+          fullItemsCache[inv.id] = await loadInvoiceItems(inv.purchase).catch(
+            () => fullItemsCache[inv.id] || []
+          );
+        }
+      }
       setItemsCache(fullItemsCache);
       const exportReport = computePurchaseReport({
         purchases,
@@ -1408,6 +1479,16 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                                       />
                                     </button>
                                   )}
+                                  {!needsPurchaseArchive(inv.purchase) && (
+                                    <button
+                                      type="button"
+                                      onClick={() => { setPurgingPurchase(inv.purchase); setPurgeError(null); }}
+                                      title={tr('حذف أصناف الفاتورة من قاعدة البيانات بعد التحقق من ملف Drive', 'Delete invoice items from the database after verifying the Drive file', 'Drive فائل کی تصدیق کے بعد اشیاء حذف کریں')}
+                                      className="p-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
                                 </div>
                               </td>
                               <td className="py-3.5 px-3 text-center">
@@ -1445,6 +1526,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                                     loadingItems={isLoadingItems}
                                     tr={tr}
                                     archive={purchaseArchiveMap.get(inv.id)}
+                                    syncedFromDrive={Boolean(driveSyncedIds[inv.id])}
                                   />
                                 </td>
                               </tr>
@@ -1565,6 +1647,16 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                               <span>{tr('تنزيل ملف الأرشيف', 'Download Archived File', 'آرکائیو فائل ڈاؤن لوڈ کریں')}</span>
                             </button>
                           )}
+                          {!needsPurchaseArchive(inv.purchase) && (
+                            <button
+                              type="button"
+                              onClick={() => { setPurgingPurchase(inv.purchase); setPurgeError(null); }}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>{tr('حذف التفاصيل من القاعدة', 'Purge Details', 'تفصیل حذف کریں')}</span>
+                            </button>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-2">
@@ -1612,6 +1704,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                               loadingItems={isLoadingItems}
                               tr={tr}
                               archive={purchaseArchiveMap.get(inv.id)}
+                              syncedFromDrive={Boolean(driveSyncedIds[inv.id])}
                             />
                           </div>
                         )}
@@ -1714,6 +1807,42 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
         </div>
       )}
 
+
+      {purgingPurchase && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-3" role="dialog" aria-modal="true">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#0A5C44] border border-[#CDEBDD] dark:border-[#1F5C46] p-5 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-amber-700 dark:text-amber-300">
+                {tr('حذف تفاصيل الفاتورة من قاعدة البيانات', 'Purge Invoice Details from Database', 'انوائس کی تفصیل ڈیٹا بیس سے حذف کریں')}
+              </h3>
+              <button type="button" onClick={() => setPurgingPurchase(null)} disabled={purgeBusy} className="p-1.5 rounded-lg hover:bg-[#ECFDF5] dark:hover:bg-[#0C6B4F] text-slate-500 disabled:opacity-50" aria-label={tr('إغلاق', 'Close', 'بند کریں')}>
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+              {tr(
+                `سيتحقق البرنامج أولًا من ملف فاتورة ${purgingPurchase.invoiceNumber || ''} في Google Drive وبصمته ومطابقة أصنافه، ثم يحذف الأصناف فقط من قاعدة البيانات لتوفير المساحة. ملخص الفاتورة والمجاميع تبقى، والأصناف تظهر بالمزامنة من Drive عند فتح التفاصيل. إن فشل التحقق لن يُحذف شيء.`,
+                `The app first verifies invoice ${purgingPurchase.invoiceNumber || ''} in Google Drive, its hash and its items, then deletes only the items from the database. The summary and totals remain, and items sync back from Drive. If verification fails, nothing is deleted.`,
+                'پہلے Drive فائل کی تصدیق ہوگی، پھر صرف اشیاء حذف ہوں گی۔ خلاصہ اور مجموعے باقی رہیں گے۔'
+              )}
+            </p>
+            {purgeError && (
+              <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{purgeError}</span>
+              </div>
+            )}
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => void handleConfirmPurgePurchase()} disabled={purgeBusy} className="flex-1 min-h-[44px] rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold disabled:opacity-50">
+                {purgeBusy ? tr('جاري التحقق والحذف...', 'Verifying and purging...', 'تصدیق اور حذف جاری ہے...') : tr('نعم، تحقق واحذف التفاصيل', 'Yes, Verify and Purge', 'ہاں، تصدیق کر کے حذف کریں')}
+              </button>
+              <button type="button" onClick={() => setPurgingPurchase(null)} disabled={purgeBusy} className="flex-1 min-h-[44px] rounded-xl border border-[#CDEBDD] dark:border-[#1F5C46] text-sm font-bold text-slate-700 dark:text-slate-200 disabled:opacity-50">
+                {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {deletingPurchase && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-3" role="dialog" aria-modal="true">
           <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#0A5C44] border border-[#CDEBDD] dark:border-[#1F5C46] p-5 space-y-4 shadow-xl">
@@ -1778,6 +1907,7 @@ interface InvoiceDetailsPanelProps {
   loadingItems: boolean;
   tr: (ar: string, en: string, ur: string) => string;
   archive?: PurchaseArchiveRecord;
+  syncedFromDrive?: boolean;
 }
 
 const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
@@ -1787,6 +1917,7 @@ const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
   loadingItems,
   tr,
   archive,
+  syncedFromDrive,
 }) => {
   const driveOpenMessages = {
     title: tr('رابط Google Drive', 'Google Drive link', 'Google Drive لنک'),
@@ -1867,6 +1998,15 @@ const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
                 </button>
                 </>
               )}
+            </span>
+          </>
+        )}
+        {syncedFromDrive && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span className="inline-flex items-center gap-1 text-[#0A6649] dark:text-[#08C99B] font-semibold">
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>{tr('الأصناف متزامنة من Google Drive', 'Items synced from Google Drive', 'اشیاء Google Drive سے ہم آہنگ ہیں')}</span>
             </span>
           </>
         )}

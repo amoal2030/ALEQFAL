@@ -189,6 +189,11 @@ import {
   uploadUnifiedDriveFile,
 } from '../services/unifiedDriveService';
 import {
+  archivedItemsMatchOriginal,
+  isPurchaseArchiveCurrent,
+  parseArchivedPurchaseItems,
+} from '../services/archiveSyncService';
+import {
   computePurchaseReport,
   DEFAULT_PURCHASE_REPORT_FILTERS,
   fetchPurchaseItemsForInvoice,
@@ -363,6 +368,13 @@ interface AuthContextType {
   downloadArchivedPurchaseExcelFromDrive: (
     purchaseId: string
   ) => Promise<{ fileName: string; revision: number }>;
+  purgeArchivedPurchaseDetails: (
+    purchaseId: string,
+    options?: PurchaseArchiveKnownData
+  ) => Promise<{ deletedItems: number; fileName: string }>;
+  fetchArchivedPurchaseItemsFromDrive: (
+    purchaseId: string
+  ) => Promise<import('../types').PurchaseLineItem[]>;
   driveReadiness: OrgDriveReadinessResult;
   logout: () => Promise<void>;
   refreshTenantData: () => Promise<void>;
@@ -4487,12 +4499,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   /**
-   * Downloads the original archived purchase .xlsx from Google Drive using
-   * the stored `driveExcelFileId`, mirroring archived closing downloads.
+   * Fetches the archived purchase Excel bytes from Google Drive after
+   * checking org isolation and Drive session ownership. Shared by the
+   * download, purge-verification and Drive-sync paths.
    */
-  const downloadArchivedPurchaseExcelFromDrive = async (
+  const fetchArchivedPurchaseExcelBytes = async (
     purchaseId: string
-  ): Promise<{ fileName: string; revision: number }> => {
+  ): Promise<{ bytes: Uint8Array; archiveRecord: PurchaseArchiveRecord }> => {
     const targetOrg = currentOrg;
     const targetOrgId = currentOrg?.id;
     const targetUserUid = currentUser?.uid;
@@ -4507,7 +4520,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     const archiveDocRef = doc(db, 'purchaseArchives', purchaseId);
-    // Prefer the listener-loaded record / local cache over a billed read.
     let archiveRecord: PurchaseArchiveRecord | null =
       purchaseArchives.find(
         (a) => a.purchaseId === purchaseId && (!targetOrgId || a.orgId === targetOrgId)
@@ -4542,7 +4554,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         session = null;
       }
     }
-
     if (!session) {
       session = await requestDriveAuthorization({
         orgId: targetOrgId,
@@ -4551,7 +4562,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         linkedAccount: eligibility.linkedAccount,
       });
     }
-
     if (activeOrgIdRef.current !== targetOrgId || activeUserUidRef.current !== targetUserUid) {
       throw new Error('تم تبديل المؤسسة أو الجلسة أثناء التنزيل؛ تم إيقاف العملية لحماية العزل.');
     }
@@ -4571,12 +4581,95 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       fileId: archiveRecord.driveExcelFileId,
       expectedRecordId: purchaseId,
     });
+    return { bytes: downloaded.bytes, archiveRecord };
+  };
 
-    const fileName = archiveRecord.driveExcelFileName || downloaded.metadata.fileName;
-    downloadXlsxBytes(downloaded.bytes, fileName);
+  const downloadArchivedPurchaseExcelFromDrive = async (
+    purchaseId: string
+  ): Promise<{ fileName: string; revision: number }> => {
+    const { bytes, archiveRecord } = await fetchArchivedPurchaseExcelBytes(purchaseId);
+    const fileName = archiveRecord.driveExcelFileName || 'AL_EQFAL_purchase.xlsx';
+    downloadXlsxBytes(bytes, fileName);
+    return { fileName, revision: archiveRecord.driveRevision || 1 };
+  };
+
+  /** Sync: read the invoice items back from the Drive archive for display. */
+  const fetchArchivedPurchaseItemsFromDrive = async (purchaseId: string) => {
+    const { bytes, archiveRecord } = await fetchArchivedPurchaseExcelBytes(purchaseId);
+    if (archiveRecord.drivePayloadHash) {
+      const hash = await sha256Hex(bytes);
+      if (hash !== archiveRecord.drivePayloadHash) {
+        throw new Error('ملف الأرشيف في Google Drive لا يطابق بصمته المسجلة؛ تم إيقاف المزامنة.');
+      }
+    }
+    return parseArchivedPurchaseItems(bytes);
+  };
+
+  /**
+   * Phase 1 of the agreed archive plan, one invoice at a time: after the
+   * Drive copy is downloaded back, hash-verified and item-matched against
+   * the original, delete only the heavy line items from Firestore. The
+   * light purchase summary stays so reports and totals never break, and
+   * items are shown again by syncing from Drive. Any verification failure
+   * aborts before anything is deleted.
+   */
+  const purgeArchivedPurchaseDetails = async (
+    purchaseId: string,
+    options?: PurchaseArchiveKnownData
+  ): Promise<{ deletedItems: number; fileName: string }> => {
+    if (!currentOrg || !currentUser || userProfile?.role !== 'manager') {
+      throw new Error('حذف تفاصيل الفاتورة بعد الأرشفة متاح لمدير المؤسسة فقط.');
+    }
+    const purchase =
+      options?.knownPurchase && options.knownPurchase.id === purchaseId
+        ? options.knownPurchase
+        : null;
+    if (!purchase || purchase.orgId !== currentOrg.id) {
+      throw new Error('بيانات الفاتورة غير متوفرة للحذف الآمن.');
+    }
+    const archive =
+      options && 'knownArchive' in options
+        ? options.knownArchive
+        : purchaseArchives.find((a) => a.purchaseId === purchaseId) || null;
+    if (!isPurchaseArchiveCurrent(purchase, archive)) {
+      throw new Error('أرشف الفاتورة في Google Drive أولًا، ولا حذف قبل أرشفة مطابقة لنسختها الحالية.');
+    }
+
+    // 1) Verify the Drive copy: download it back and match its hash.
+    const { bytes } = await fetchArchivedPurchaseExcelBytes(purchaseId);
+    const hash = await sha256Hex(bytes);
+    if (hash !== archive!.drivePayloadHash) {
+      throw new Error('ملف الأرشيف في Google Drive لا يطابق بصمته المسجلة؛ لم يُحذف شيء.');
+    }
+    // 2) Verify the archived items equal the originals before deleting.
+    const archivedItems = await parseArchivedPurchaseItems(bytes);
+    const itemsSnap = await getDocs(collection(db, 'purchases', purchaseId, 'items'));
+    const subItems = itemsSnap.docs
+      .map((d) => d.data() as any)
+      .sort((a, b) => (a.lineIndex ?? 0) - (b.lineIndex ?? 0));
+    const originalItems =
+      subItems.length > 0 ? subItems : purchase.items || [];
+    if (!archivedItemsMatchOriginal(originalItems, archivedItems)) {
+      throw new Error('أصناف ملف الأرشيف لا تطابق أصناف الفاتورة الأصلية؛ لم يُحذف شيء.');
+    }
+    if (originalItems.length === 0) {
+      throw new Error('لا توجد أصناف في قاعدة البيانات لحذفها؛ التفاصيل مؤرشفة أصلًا.');
+    }
+
+    // 3) Delete only the items; keep the light summary and archive index.
+    const batch = writeBatch(db);
+    itemsSnap.docs.forEach((d) => batch.delete(d.ref));
+    if ((purchase.items || []).length > 0) {
+      // Keep updatedAt unchanged so the archive stays current.
+      batch.update(doc(db, 'purchases', purchaseId), { items: [] });
+    }
+    await batch.commit();
+    purchaseItemsMemoRef.current.delete(
+      `${purchase.id}:${normalizeToIsoTimestamp(purchase.updatedAt) || ''}`
+    );
     return {
-      fileName,
-      revision: archiveRecord.driveRevision || 1,
+      deletedItems: originalItems.length,
+      fileName: archive!.driveExcelFileName || '',
     };
   };
 
@@ -7092,6 +7185,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         archivePurchaseToDrive,
         archivePendingPurchasesToDrive,
         downloadArchivedPurchaseExcelFromDrive,
+        purgeArchivedPurchaseDetails,
+        fetchArchivedPurchaseItemsFromDrive,
         driveReadiness,
         logout,
         refreshTenantData,
