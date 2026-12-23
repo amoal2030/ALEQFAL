@@ -1433,18 +1433,18 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#F3F7F1] dark:bg-[#0B1F18] text-[#0B1F18] dark:text-slate-100"
+      className="min-h-screen flex flex-col bg-[#EEF2FB] dark:bg-[#11255E] text-[#11255E] dark:text-slate-100"
       dir={direction}
     >
       {/* Top Bar */}
-      <header className="bg-white/95 dark:bg-[#0B1F18]/95 backdrop-blur-md border-b border-[#D9E8DD] dark:border-[#234534] sticky top-0 z-40">
+      <header className="bg-white/95 dark:bg-[#11255E]/95 backdrop-blur-md border-b border-[#D7E0F2] dark:border-[#2A3F73] sticky top-0 z-40">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-4 h-16 sm:h-20">
             <div className="flex items-center gap-3 min-w-0">
               <BrandLogo size="sm" className="shrink-0" />
-              <div className="h-7 w-px bg-[#D9E8DD] dark:bg-[#234534] hidden sm:block shrink-0" />
+              <div className="h-7 w-px bg-[#D7E0F2] dark:bg-[#2A3F73] hidden sm:block shrink-0" />
               <div className="min-w-0">
-                <h1 className="text-sm sm:text-base font-bold text-[#0B1F18] dark:text-white truncate flex items-center gap-1.5">
+                <h1 className="text-sm sm:text-base font-bold text-[#11255E] dark:text-white truncate flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE] shrink-0 hidden sm:inline" />
                   <span className="truncate">
                     {tr(
@@ -1478,7 +1478,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 <button
                   type="button"
                   onClick={onSwitchToOnboarding}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#0B1F18] dark:text-slate-200 bg-[#F3F7F1] dark:bg-[#12291F] hover:bg-[#E4EFE6] dark:hover:bg-[#1D3A2C] border border-[#D9E8DD] dark:border-[#234534] transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#11255E] dark:text-slate-200 bg-[#EEF2FB] dark:bg-[#162E6B] hover:bg-[#E1E9F7] dark:hover:bg-[#22386B] border border-[#D7E0F2] dark:border-[#2A3F73] transition-colors whitespace-nowrap shrink-0"
                 >
                   <Building2 className="w-4 h-4" />
                   <span className="hidden md:inline">{tr('لوحة مؤسستي', 'My Organization', 'میرا ادارہ')}</span>
@@ -1489,7 +1489,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 type="button"
                 onClick={() => loadSuperAdminOverview()}
                 disabled={superAdminLoading}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#12291F] text-[#0B1F18] dark:text-slate-200 hover:border-[#0E7C5B] transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#162E6B] text-[#11255E] dark:text-slate-200 hover:border-[#0E7C5B] transition-colors disabled:opacity-50 whitespace-nowrap shrink-0"
               >
                 <RefreshCw className={`w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE] ${superAdminLoading ? 'animate-spin' : ''}`} />
                 <span className="hidden sm:inline">{tr('تحديث', 'Refresh', 'تازہ کریں')}</span>
@@ -1522,7 +1522,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 type="button"
                 onClick={toggleTheme}
                 aria-label={theme === 'dark' ? t('lightMode') : t('darkMode')}
-                className="p-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-300 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] bg-[#F3F7F1] dark:bg-[#12291F] transition-colors shrink-0"
+                className="p-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] text-slate-600 dark:text-slate-300 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] bg-[#EEF2FB] dark:bg-[#162E6B] transition-colors shrink-0"
               >
                 {theme === 'dark' ? <Sun className="w-4 h-4 text-[#6FD3AE]" /> : <Moon className="w-4 h-4" />}
               </button>
@@ -1531,14 +1531,14 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setLangMenuOpen(!langMenuOpen)}
-                  className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] text-xs font-bold text-[#0B1F18] dark:text-slate-200 bg-[#F3F7F1] dark:bg-[#12291F] hover:border-[#0E7C5B] transition-colors whitespace-nowrap shrink-0"
+                  className="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] text-xs font-bold text-[#11255E] dark:text-slate-200 bg-[#EEF2FB] dark:bg-[#162E6B] hover:border-[#0E7C5B] transition-colors whitespace-nowrap shrink-0"
                 >
                   <Globe className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                   <span className="uppercase">{language}</span>
                   <ChevronDown className="w-3 h-3 text-slate-400" />
                 </button>
                 {langMenuOpen && (
-                  <div className="absolute end-0 mt-1 w-32 rounded-xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] shadow-xl py-1 z-50 text-xs font-semibold">
+                  <div className="absolute end-0 mt-1 w-32 rounded-xl bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] shadow-xl py-1 z-50 text-xs font-semibold">
                     {(['ar', 'en', 'ur'] as const).map((langCode) => (
                       <button
                         key={langCode}
@@ -1547,7 +1547,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                           setLanguage(langCode);
                           setLangMenuOpen(false);
                         }}
-                        className="w-full px-3 py-2 text-start hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]"
+                        className="w-full px-3 py-2 text-start hover:bg-[#EEF2FB] dark:hover:bg-[#22386B]"
                       >
                         {langCode === 'ar' ? 'العربية' : langCode === 'en' ? 'English' : 'اردو'}
                       </button>
@@ -1556,8 +1556,8 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 )}
               </div>
 
-              <div className="hidden lg:flex flex-col text-end ps-2 border-s border-[#D9E8DD] dark:border-[#234534]">
-                <span className="text-xs font-bold text-[#0B1F18] dark:text-white">
+              <div className="hidden lg:flex flex-col text-end ps-2 border-s border-[#D7E0F2] dark:border-[#2A3F73]">
+                <span className="text-xs font-bold text-[#11255E] dark:text-white">
                   {tr('صاحب الموقع', 'Platform Owner', 'پلیٹ فارم مالک')}
                 </span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono" dir="ltr">
@@ -1630,12 +1630,12 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
         {/* KPI Cards Strip */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 shadow-sm">
+          <div className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] p-5 shadow-sm">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
               <span>{tr('المؤسسات المسجلة', 'Registered Organizations', 'رجسٹرڈ ادارے')}</span>
               <Building2 className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
             </div>
-            <div className="text-2xl font-bold font-mono tabular-nums text-[#0B1F18] dark:text-white">
+            <div className="text-2xl font-bold font-mono tabular-nums text-[#11255E] dark:text-white">
               {stats.totalOrgs}
             </div>
             <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
@@ -1648,7 +1648,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 shadow-sm">
+          <div className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] p-5 shadow-sm">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
               <span>
                 {tr(
@@ -1659,7 +1659,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               </span>
               <GitBranch className="w-4 h-4 text-[#0A6649] dark:text-[#08C99B]" />
             </div>
-            <div className="text-2xl font-bold font-mono tabular-nums text-[#0B1F18] dark:text-white">
+            <div className="text-2xl font-bold font-mono tabular-nums text-[#11255E] dark:text-white">
               {stats.totalBranches}
             </div>
             <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
@@ -1672,12 +1672,12 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 shadow-sm">
+          <div className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] p-5 shadow-sm">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
               <span>{tr('التسعير اليدوي المعتمد', 'Estimated Monthly Billing', 'متوقع ماہانہ بلنگ')}</span>
               <CreditCard className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
             </div>
-            <div className="text-2xl font-bold font-mono tabular-nums text-[#0B1F18] dark:text-white">
+            <div className="text-2xl font-bold font-mono tabular-nums text-[#11255E] dark:text-white">
               {stats.expectedMonthlyBranchesSar.toLocaleString('en-US')} SAR
             </div>
             <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
@@ -1690,12 +1690,12 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
             </div>
           </div>
 
-          <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 shadow-sm">
+          <div className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] p-5 shadow-sm">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2">
               <span>{tr('المهل والدعوات المعلقة', 'Grace Periods & Pending Invites', 'مہلت اور زیر التواء دعوتیں')}</span>
               <ShieldAlert className="w-4 h-4 text-amber-500" />
             </div>
-            <div className="text-2xl font-bold font-mono tabular-nums text-[#0B1F18] dark:text-white">
+            <div className="text-2xl font-bold font-mono tabular-nums text-[#11255E] dark:text-white">
               {stats.grace7dOrgsCount + stats.purgeReadyBranchesCount}
             </div>
             <div className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
@@ -1710,7 +1710,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
         </section>
 
         {/* Primary Tabs & Action Bar */}
-        <section className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
+        <section className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
           <div className="flex flex-wrap items-center gap-2">
             {(
               [
@@ -1751,7 +1751,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${
                     active
                       ? 'bg-[#0E7C5B] text-white shadow-sm'
-                      : 'bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-700 dark:text-slate-200 hover:bg-[#E4EFE6] dark:hover:bg-[#1D3A2C] border border-[#D9E8DD] dark:border-[#234534]'
+                      : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] text-slate-700 dark:text-slate-200 hover:bg-[#E1E9F7] dark:hover:bg-[#22386B] border border-[#D7E0F2] dark:border-[#2A3F73]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -1773,7 +1773,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   'Search by name, ID, email, VAT...',
                   'نام، آئی ڈی، ای میل یا ٹیکس نمبر سے تلاش کریں...'
                 )}
-                className="w-full ps-9 pe-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] text-xs outline-none focus:border-[#0E7C5B]"
+                className="w-full ps-9 pe-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] text-xs outline-none focus:border-[#0E7C5B]"
               />
             </div>
 
@@ -1825,7 +1825,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 });
                 setShowInviteModal(true);
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-slate-200 hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-[#D7E0F2] dark:border-[#2A3F73] text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#22386B] transition-colors"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>{tr('إصدار دعوة', 'Issue Invite', 'دعوت نامہ جاری کریں')}</span>
@@ -1855,7 +1855,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                     orgFilter === f.id
                       ? 'bg-[#0E7C5B] text-white border-transparent'
-                      : 'bg-white dark:bg-[#12291F] text-slate-600 dark:text-slate-300 border-[#D9E8DD] dark:border-[#234534]'
+                      : 'bg-white dark:bg-[#162E6B] text-slate-600 dark:text-slate-300 border-[#D7E0F2] dark:border-[#2A3F73]'
                   }`}
                 >
                   {f.label}
@@ -1863,7 +1863,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               ))}
             </div>
 
-            <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] overflow-hidden shadow-sm">
+            <div className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] overflow-hidden shadow-sm">
               {filteredOrganizations.length === 0 ? (
                 <div className="p-10 text-center text-xs text-slate-500 dark:text-slate-400">
                   {tr(
@@ -1876,7 +1876,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-start border-collapse">
                     <thead>
-                      <tr className="border-b border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                      <tr className="border-b border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] text-[11px] font-bold text-slate-600 dark:text-slate-300">
                         <th className="py-3.5 px-4 text-start">{tr('المؤسسة والملف الضريبي', 'Organization & Tax Profile', 'ادارہ اور ٹیکس پروفائل')}</th>
                         <th className="py-3.5 px-4 text-start">{tr('المدير وبريد Google', 'Manager & Google Email', 'مینیجر اور Google ای میل')}</th>
                         <th className="py-3.5 px-4 text-start">{tr('الاشتراك والحالة', 'Subscription & Status', 'سبسکرپشن اور حیثیت')}</th>
@@ -1885,7 +1885,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         <th className="py-3.5 px-4 text-end">{tr('إجراءات الإدارة', 'Admin Actions', 'انتظامی اقدامات')}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E4EFE6] dark:divide-[#234534] text-xs">
+                    <tbody className="divide-y divide-[#E1E9F7] dark:divide-[#2A3F73] text-xs">
                       {filteredOrganizations.map((org) => {
                         const orgBranches = branchesByOrg.get(org.id) || [];
                         const orgUsers = usersByOrg.get(org.id) || [];
@@ -1897,10 +1897,10 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         return (
                           <tr
                             key={org.id}
-                            className="hover:bg-[#F3F7F1]/70 dark:hover:bg-[#1D3A2C]/40 transition-colors"
+                            className="hover:bg-[#EEF2FB]/70 dark:hover:bg-[#22386B]/40 transition-colors"
                           >
                             <td className="py-3.5 px-4 align-top">
-                              <div className="font-bold text-[#0B1F18] dark:text-white">{org.name}</div>
+                              <div className="font-bold text-[#11255E] dark:text-white">{org.name}</div>
                               <div className="text-[11px] font-mono text-slate-500" dir="ltr">
                                 {org.id}
                               </div>
@@ -1911,7 +1911,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                             </td>
 
                             <td className="py-3.5 px-4 align-top">
-                              <div className="font-semibold text-[#0B1F18] dark:text-slate-200">{org.ownerName}</div>
+                              <div className="font-semibold text-[#11255E] dark:text-slate-200">{org.ownerName}</div>
                               <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400" dir="ltr">
                                 {org.ownerEmail}
                               </div>
@@ -2049,7 +2049,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => openEditOrgModal(org)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] hover:bg-[#0E7C5B]/10 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] transition-colors"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] hover:bg-[#0E7C5B]/10 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] transition-colors"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" />
                                   <span>{tr('تعديل/فوترة', 'Edit / Billing', 'ترمیم / بلنگ')}</span>
@@ -2061,7 +2061,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                   className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
                                     subEval.isBillingExempt
                                       ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25'
-                                      : 'bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-slate-700 dark:text-slate-200 hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300'
+                                      : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-slate-700 dark:text-slate-200 hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300'
                                   }`}
                                 >
                                   <ShieldCheck className="w-3.5 h-3.5" />
@@ -2076,7 +2076,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => openBulkBranchesExemptionModal(org)}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-slate-700 dark:text-slate-200 hover:bg-[#08C99B]/15 hover:text-[#0A6649] dark:hover:text-[#08C99B] transition-colors"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-slate-700 dark:text-slate-200 hover:bg-[#08C99B]/15 hover:text-[#0A6649] dark:hover:text-[#08C99B] transition-colors"
                                   >
                                     <Layers className="w-3.5 h-3.5" />
                                     <span>{tr('إعفاء جميع الفروع', 'Exempt All Branches', 'تمام برانچز مستثنیٰ')}</span>
@@ -2125,7 +2125,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                     setSelectedOrgId(org.id);
                                     setDetailTab('branches');
                                   }}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-[#D9E8DD] dark:border-[#234534] hover:border-[#0E7C5B]"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-[#D7E0F2] dark:border-[#2A3F73] hover:border-[#0E7C5B]"
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                   <span>{tr('التفاصيل', 'Details', 'تفصیلات')}</span>
@@ -2165,7 +2165,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                     branchFilter === f.id
                       ? 'bg-[#0E7C5B] text-white border-transparent'
-                      : 'bg-white dark:bg-[#12291F] text-slate-600 dark:text-slate-300 border-[#D9E8DD] dark:border-[#234534]'
+                      : 'bg-white dark:bg-[#162E6B] text-slate-600 dark:text-slate-300 border-[#D7E0F2] dark:border-[#2A3F73]'
                   }`}
                 >
                   {f.label}
@@ -2173,7 +2173,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               ))}
             </div>
 
-            <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] overflow-hidden shadow-sm">
+            <div className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] overflow-hidden shadow-sm">
               {filteredBranches.length === 0 ? (
                 <div className="p-10 text-center text-xs text-slate-500 dark:text-slate-400">
                   {tr(
@@ -2186,7 +2186,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-start border-collapse">
                     <thead>
-                      <tr className="border-b border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                      <tr className="border-b border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] text-[11px] font-bold text-slate-600 dark:text-slate-300">
                         <th className="py-3.5 px-4 text-start">{tr('الفرع والرمز', 'Branch & Code', 'برانچ اور کوڈ')}</th>
                         <th className="py-3.5 px-4 text-start">{tr('المؤسسة الأم', 'Organization', 'ادارہ')}</th>
                         <th className="py-3.5 px-4 text-start">{tr('الحالة ودورة الحياة', 'Lifecycle Status', 'حیثیت')}</th>
@@ -2195,21 +2195,21 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         <th className="py-3.5 px-4 text-end">{tr('تحكم صاحب الموقع', 'Owner Controls', 'مالک کنٹرولز')}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E4EFE6] dark:divide-[#234534] text-xs">
+                    <tbody className="divide-y divide-[#E1E9F7] dark:divide-[#2A3F73] text-xs">
                       {filteredBranches.map((branch) => {
                         const parentOrg = orgMap.get(branch.orgId);
                         const evalB = evaluateBranchBillingAndGrace(branch, parentOrg);
                         return (
-                          <tr key={branch.id} className="hover:bg-[#F3F7F1]/70 dark:hover:bg-[#1D3A2C]/40">
+                          <tr key={branch.id} className="hover:bg-[#EEF2FB]/70 dark:hover:bg-[#22386B]/40">
                             <td className="py-3.5 px-4 align-top">
-                              <div className="font-bold text-[#0B1F18] dark:text-white">{branch.name}</div>
+                              <div className="font-bold text-[#11255E] dark:text-white">{branch.name}</div>
                               <div className="text-[11px] font-mono text-slate-500" dir="ltr">
                                 {branch.code} · {branch.id}
                               </div>
                             </td>
 
                             <td className="py-3.5 px-4 align-top">
-                              <div className="font-semibold text-[#0B1F18] dark:text-slate-200">
+                              <div className="font-semibold text-[#11255E] dark:text-slate-200">
                                 {parentOrg?.name || branch.orgId}
                               </div>
                               <div className="text-[11px] font-mono text-slate-500" dir="ltr">
@@ -2221,7 +2221,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                               <span
                                 className={`inline-block px-2 py-0.5 rounded text-[11px] font-bold ${
                                   evalB.isPurgedFromDb
-                                    ? 'bg-slate-200 dark:bg-[#0F261E] text-slate-500'
+                                    ? 'bg-slate-200 dark:bg-[#0D1E4A] text-slate-500'
                                     : evalB.isSuspended
                                     ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
                                     : 'bg-[#08C99B]/12 text-[#0A6649] dark:text-[#08C99B]'
@@ -2330,7 +2330,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                     className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
                                       branch.billingExempt === true
                                         ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25'
-                                        : 'bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300'
+                                        : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300'
                                     }`}
                                   >
                                     <ShieldCheck className="w-3.5 h-3.5" />
@@ -2360,7 +2360,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                         paymentNote: branch.paymentNote || '',
                                       });
                                     }}
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] hover:bg-[#0E7C5B]/10 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE]"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] hover:bg-[#0E7C5B]/10 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE]"
                                   >
                                     <CreditCard className="w-3.5 h-3.5" />
                                     <span>{tr('سداد 50 ر.س', 'Record 50 SAR', '50 ریال ادائیگی')}</span>
@@ -2432,12 +2432,12 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
         {/* TAB 2.5: Cross-Organization Members Management */}
         {mainTab === 'members' && (
           <section className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] p-4 shadow-sm">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 <select
                   value={memberOrgFilter}
                   onChange={(e) => setMemberOrgFilter(e.target.value)}
-                  className="px-3 py-1.5 rounded-lg border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-semibold"
+                  className="px-3 py-1.5 rounded-lg border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-semibold"
                 >
                   <option value="all">{tr('جميع المؤسسات', 'All Organizations', 'تمام ادارے')}</option>
                   {organizations.map((o) => (
@@ -2463,7 +2463,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     className={`px-3 py-1.5 rounded-lg font-semibold border transition-colors ${
                       memberRoleFilter === rf.id
                         ? 'bg-[#0E7C5B] text-white border-transparent'
-                        : 'bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-600 dark:text-slate-300 border-[#D9E8DD] dark:border-[#234534]'
+                        : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] text-slate-600 dark:text-slate-300 border-[#D7E0F2] dark:border-[#2A3F73]'
                     }`}
                   >
                     {rf.label}
@@ -2487,7 +2487,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         ? sf.id === 'released'
                           ? 'bg-rose-600 text-white border-transparent'
                           : 'bg-[#0A6649] text-white border-transparent'
-                        : 'bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-600 dark:text-slate-300 border-[#D9E8DD] dark:border-[#234534]'
+                        : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] text-slate-600 dark:text-slate-300 border-[#D7E0F2] dark:border-[#2A3F73]'
                     }`}
                   >
                     {sf.label}
@@ -2549,7 +2549,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     </span>
                   </div>
                   {authEmailMismatch && (
-                    <div className="text-[11px] font-mono bg-white/70 dark:bg-[#0F261E] rounded-lg p-2 border border-amber-500/20" dir="ltr">
+                    <div className="text-[11px] font-mono bg-white/70 dark:bg-[#0D1E4A] rounded-lg p-2 border border-amber-500/20" dir="ltr">
                       UID: {authEmailMismatch.uid} | Auth: {authEmailMismatch.authEmail} | Firestore:{' '}
                       {authEmailMismatch.profileEmail}
                     </div>
@@ -2595,7 +2595,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
             })()}
 
             {isVerifiedSuperAdmin(currentUser) && (
-              <div className="rounded-2xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F] shadow-sm overflow-hidden">
+              <div className="rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B] shadow-sm overflow-hidden">
                 <button
                   type="button"
                   onClick={() => setShowUidDiagPanel((prev) => !prev)}
@@ -2619,7 +2619,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 </button>
 
                 {showUidDiagPanel && (
-                  <div className="px-4 pb-4 pt-2 border-t border-[#D9E8DD] dark:border-[#234534] space-y-3">
+                  <div className="px-4 pb-4 pt-2 border-t border-[#D7E0F2] dark:border-[#2A3F73] space-y-3">
                     <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                       {tr(
                         'تقرأ هذه الأداة المستندات المستهدفة فقط داخل قاعدة البيانات دون عرض بيانات موظفين آخرين ودون تنفيذ أي إنشاء أو تعديل أو أرشفة أو حذف.',
@@ -2646,7 +2646,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                           value={uidDiagTargetAuthUid}
                           onChange={(e) => setUidDiagTargetAuthUid(e.target.value)}
                           placeholder="e.g. UnadIrNfoNeBdzTjfVMJJjTJIMR2"
-                          className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-slate-50 dark:bg-[#0D241B] text-xs font-mono text-slate-800 dark:text-slate-100"
+                          className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-slate-50 dark:bg-[#0A183E] text-xs font-mono text-slate-800 dark:text-slate-100"
                         />
                       </div>
                       <div>
@@ -2663,7 +2663,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                           value={uidDiagLegacyDocId}
                           onChange={(e) => setUidDiagLegacyDocId(e.target.value)}
                           placeholder="e.g. 7aXYPLvRaCeuML8kf7XKal8sVOp2"
-                          className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-slate-50 dark:bg-[#0D241B] text-xs font-mono text-slate-800 dark:text-slate-100"
+                          className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-slate-50 dark:bg-[#0A183E] text-xs font-mono text-slate-800 dark:text-slate-100"
                         />
                       </div>
                       <div>
@@ -2679,7 +2679,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                           value={uidDiagEmail}
                           onChange={(e) => setUidDiagEmail(e.target.value)}
                           placeholder="employee@example.com"
-                          className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-slate-50 dark:bg-[#0D241B] text-xs font-mono text-slate-800 dark:text-slate-100"
+                          className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-slate-50 dark:bg-[#0A183E] text-xs font-mono text-slate-800 dark:text-slate-100"
                         />
                       </div>
                       <button
@@ -2703,9 +2703,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     )}
 
                     {uidDiagReport && (
-                      <div className="space-y-3 pt-2 border-t border-[#D9E8DD] dark:border-[#234534] text-xs">
+                      <div className="space-y-3 pt-2 border-t border-[#D7E0F2] dark:border-[#2A3F73] text-xs">
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                          <div className="rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-slate-50/70 dark:bg-[#0D241B] p-3 space-y-1">
+                          <div className="rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-slate-50/70 dark:bg-[#0A183E] p-3 space-y-1">
                             <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                               {tr('Auth UID الحالي', 'Current Auth UID', 'موجودہ Auth UID')}
                             </div>
@@ -2727,7 +2727,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                             </div>
                           </div>
 
-                          <div className="rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-slate-50/70 dark:bg-[#0D241B] p-3 space-y-1">
+                          <div className="rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-slate-50/70 dark:bg-[#0A183E] p-3 space-y-1">
                             <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                               {tr('معرّف وثيقة Firestore (Document ID)', 'Firestore Document ID', 'Firestore Document ID')}
                             </div>
@@ -2742,7 +2742,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                             </div>
                           </div>
 
-                          <div className="rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-slate-50/70 dark:bg-[#0D241B] p-3 space-y-1">
+                          <div className="rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-slate-50/70 dark:bg-[#0A183E] p-3 space-y-1">
                             <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
                               {tr('المؤسسة والفرع والدور والحالة', 'Org / Branch / Role / Status', 'ادارہ / برانچ / کردار / حیثیت')}
                             </div>
@@ -2773,7 +2773,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         </div>
 
                         {uidDiagReport.legacyDoc?.permissions && (
-                          <div className="rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-slate-50/70 dark:bg-[#0D241B] p-3">
+                          <div className="rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-slate-50/70 dark:bg-[#0A183E] p-3">
                             <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
                               {tr('الصلاحيات الحالية (permissions)', 'Current Permissions', 'موجودہ اجازتیں')}
                             </div>
@@ -2800,13 +2800,13 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         </div>
 
                         {uidDiagReport.historicalCollectionProbes.length > 0 && (
-                          <div className="rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-slate-50/70 dark:bg-[#0D241B] p-3 space-y-1">
+                          <div className="rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-slate-50/70 dark:bg-[#0A183E] p-3 space-y-1">
                             <div className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
                               {tr('فحص السجلات التاريخية (للقراءة فقط)', 'Historical Collections Probe (Read-Only)', 'تاریخی ریکارڈز جانچ (صرف مطالعہ)')}
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-1.5 text-[11px]">
                               {uidDiagReport.historicalCollectionProbes.map((probe) => (
-                                <div key={probe.collection} className="flex items-start justify-between gap-2 rounded-lg bg-white/70 dark:bg-[#12291F] px-2.5 py-1.5 border border-[#D9E8DD]/70 dark:border-[#234534]">
+                                <div key={probe.collection} className="flex items-start justify-between gap-2 rounded-lg bg-white/70 dark:bg-[#162E6B] px-2.5 py-1.5 border border-[#D7E0F2]/70 dark:border-[#2A3F73]">
                                   <span className="font-mono font-bold" dir="ltr">{probe.collection}</span>
                                   <span className="text-slate-600 dark:text-slate-300 text-[10px]">{probe.note}</span>
                                 </div>
@@ -2832,7 +2832,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               </div>
             )}
 
-            <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] overflow-hidden shadow-sm">
+            <div className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] overflow-hidden shadow-sm">
               {filteredMembers.length === 0 ? (
                 <div className="p-10 text-center text-xs text-slate-500 dark:text-slate-400">
                   {tr(
@@ -2845,7 +2845,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-start border-collapse">
                     <thead>
-                      <tr className="border-b border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                      <tr className="border-b border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] text-[11px] font-bold text-slate-600 dark:text-slate-300">
                         <th className="py-3.5 px-4 text-start">{tr('العضو والبريد', 'Member & Email', 'رکن اور ای میل')}</th>
                         <th className="py-3.5 px-4 text-start">{tr('المؤسسة الحالية / السابقة', 'Current / Previous Org', 'موجودہ / سابقہ ادارہ')}</th>
                         <th className="py-3.5 px-4 text-start">{tr('الدور والفرع', 'Role & Branch', 'کردار اور برانچ')}</th>
@@ -2853,7 +2853,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         <th className="py-3.5 px-4 text-end">{tr('إجراءات الحوكمة', 'Governance Actions', 'انتظامی کارروائیاں')}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E4EFE6] dark:divide-[#234534] text-xs">
+                    <tbody className="divide-y divide-[#E1E9F7] dark:divide-[#2A3F73] text-xs">
                       {filteredMembers.map((member) => {
                         const parentOrg = member.orgId ? orgMap.get(member.orgId) : undefined;
                         const memberHistoryRecords = memberHistoryByUid.get(member.uid) || [];
@@ -2883,10 +2883,10 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         return (
                           <tr
                             key={member.uid}
-                            className="hover:bg-[#F3F7F1]/70 dark:hover:bg-[#1D3A2C]/40 transition-colors"
+                            className="hover:bg-[#EEF2FB]/70 dark:hover:bg-[#22386B]/40 transition-colors"
                           >
                             <td className="py-3.5 px-4 align-top">
-                              <div className="font-bold text-[#0B1F18] dark:text-white">
+                              <div className="font-bold text-[#11255E] dark:text-white">
                                 {member.displayName}
                               </div>
                               <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400" dir="ltr">
@@ -2914,7 +2914,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                 </div>
                               ) : (
                                 <>
-                                  <div className="font-semibold text-[#0B1F18] dark:text-slate-200">
+                                  <div className="font-semibold text-[#11255E] dark:text-slate-200">
                                     {parentOrg?.name || member.orgId}
                                   </div>
                                   <div className="text-[10px] font-mono text-slate-500" dir="ltr">
@@ -2939,7 +2939,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                     ? 'bg-[#0E7C5B]/15 text-[#0E7C5B] dark:text-[#6FD3AE]'
                                     : member.role === 'branch_manager'
                                     ? 'bg-[#08C99B]/15 text-[#0A6649] dark:text-[#08C99B]'
-                                    : 'bg-slate-200 dark:bg-[#0F261E] text-slate-700 dark:text-slate-300'
+                                    : 'bg-slate-200 dark:bg-[#0D1E4A] text-slate-700 dark:text-slate-300'
                                 }`}
                               >
                                 {getUserRoleLabel(member.role, language)}
@@ -2989,7 +2989,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setMemberDetailUid(member.uid)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] hover:border-[#0E7C5B] text-slate-700 dark:text-slate-200"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] hover:border-[#0E7C5B] text-slate-700 dark:text-slate-200"
                                 >
                                   <History className="w-3.5 h-3.5" />
                                   <span>{tr('التفاصيل والسجل', 'Details & History', 'تفصیلات')}</span>
@@ -3009,7 +3009,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                     <button
                                       type="button"
                                       onClick={() => openEditMemberModal(member)}
-                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] hover:bg-[#0E7C5B]/10 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE]"
+                                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] hover:bg-[#0E7C5B]/10 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE]"
                                     >
                                       <Edit3 className="w-3.5 h-3.5" />
                                       <span>{tr('تعديل / نقل فرع', 'Edit / Transfer', 'ترمیم / منتقلی')}</span>
@@ -3045,7 +3045,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                     )}
                                   </>
                                 ) : (
-                                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#0F261E] text-slate-500 dark:text-slate-400 text-[11px] font-semibold">
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#0D1E4A] text-slate-500 dark:text-slate-400 text-[11px] font-semibold">
                                     <Lock className="w-3 h-3" />
                                     <span>
                                       {isSuperAdminEmail
@@ -3071,7 +3071,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
         {/* TAB 3: Manager Invites */}
         {mainTab === 'invites' && (
-          <section className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] overflow-hidden shadow-sm">
+          <section className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] overflow-hidden shadow-sm">
             {filteredInvites.length === 0 ? (
               <div className="p-10 text-center text-xs text-slate-500 dark:text-slate-400">
                 {tr('لا توجد دعوات مدراء مسجلة.', 'No manager invitations recorded.', 'کوئی مینیجر دعوت نامہ درج نہیں ہے۔')}
@@ -3080,7 +3080,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               <div className="overflow-x-auto">
                 <table className="w-full text-start border-collapse">
                   <thead>
-                    <tr className="border-b border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                    <tr className="border-b border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] text-[11px] font-bold text-slate-600 dark:text-slate-300">
                       <th className="py-3.5 px-4 text-start">{tr('البريد الموحد (Google)', 'Google Email', 'Google ای میل')}</th>
                       <th className="py-3.5 px-4 text-start">{tr('المؤسسة والمدير', 'Organization & Manager', 'ادارہ اور مینیجر')}</th>
                       <th className="py-3.5 px-4 text-start">{tr('الحالة', 'Status', 'حیثیت')}</th>
@@ -3088,14 +3088,14 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       <th className="py-3.5 px-4 text-end">{tr('إجراء', 'Action', 'کارروائی')}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E4EFE6] dark:divide-[#234534] text-xs">
+                  <tbody className="divide-y divide-[#E1E9F7] dark:divide-[#2A3F73] text-xs">
                     {filteredInvites.map((inv) => (
-                      <tr key={inv.id} className="hover:bg-[#F3F7F1]/70 dark:hover:bg-[#1D3A2C]/40">
+                      <tr key={inv.id} className="hover:bg-[#EEF2FB]/70 dark:hover:bg-[#22386B]/40">
                         <td className="py-3.5 px-4 font-mono" dir="ltr">
                           {inv.emailNormalized}
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="font-bold text-[#0B1F18] dark:text-white">
+                          <div className="font-bold text-[#11255E] dark:text-white">
                             {inv.orgName || orgMap.get(inv.orgId)?.name || inv.orgId}
                           </div>
                           <div className="text-[11px] text-slate-500 dark:text-slate-400">{inv.managerName || '—'}</div>
@@ -3136,7 +3136,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                   });
                                   setShowInviteModal(true);
                                 }}
-                                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] hover:bg-[#0E7C5B]/10 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE]"
+                                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] hover:bg-[#0E7C5B]/10 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE]"
                               >
                                 {tr('تعديل / إعادة تفعيل', 'Edit / Re-enable', 'ترمیم / دوبارہ فعال')}
                               </button>
@@ -3184,20 +3184,20 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
                       auditCategoryFilter === cf.id
                         ? 'bg-[#0E7C5B] text-white border-transparent'
-                        : 'bg-white dark:bg-[#12291F] text-slate-600 dark:text-slate-300 border-[#D9E8DD] dark:border-[#234534]'
+                        : 'bg-white dark:bg-[#162E6B] text-slate-600 dark:text-slate-300 border-[#D7E0F2] dark:border-[#2A3F73]'
                     }`}
                   >
                     {cf.label}
                   </button>
                 ))}
               </div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#0F261E] text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#0D1E4A] text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                 <Lock className="w-3.5 h-3.5 text-[#0E7C5B]" />
                 <span>{tr('سجل للقراءة فقط — غير قابل للتعديل أو الحذف', 'Read-only immutable audit log', 'صرف مطالعہ کے لیے مستقل آڈٹ لاگ')}</span>
               </span>
             </div>
 
-            <div className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] overflow-hidden shadow-sm">
+            <div className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] overflow-hidden shadow-sm">
               {filteredAuditLogs.length === 0 ? (
                 <div className="p-10 text-center text-xs text-slate-500 dark:text-slate-400">
                   {tr(
@@ -3210,7 +3210,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full text-start border-collapse">
                     <thead>
-                      <tr className="border-b border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                      <tr className="border-b border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] text-[11px] font-bold text-slate-600 dark:text-slate-300">
                         <th className="py-3.5 px-4 text-start">{tr('الوقت', 'Timestamp', 'وقت')}</th>
                         <th className="py-3.5 px-4 text-start">{tr('نوع العملية', 'Action Type', 'کارروائی کی قسم')}</th>
                         <th className="py-3.5 px-4 text-start">{tr('المؤسسة / الهدف', 'Organization & Target', 'ادارہ / ہدف')}</th>
@@ -3218,7 +3218,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         <th className="py-3.5 px-4 text-start">{tr('السبب والتفاصيل', 'Reason & Details', 'وجہ اور تفصیلات')}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E4EFE6] dark:divide-[#234534] text-xs">
+                    <tbody className="divide-y divide-[#E1E9F7] dark:divide-[#2A3F73] text-xs">
                       {filteredAuditLogs.map((log: PlatformAuditLog) => {
                         const targetOrg = log.orgId ? orgMap.get(log.orgId) : undefined;
                         const targetBranch =
@@ -3231,12 +3231,12 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                             : null;
 
                         return (
-                          <tr key={log.id} className="hover:bg-[#F3F7F1]/60 dark:hover:bg-[#1D3A2C]/30">
+                          <tr key={log.id} className="hover:bg-[#EEF2FB]/60 dark:hover:bg-[#22386B]/30">
                             <td className="py-3 px-4 font-mono text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap align-top" dir="ltr">
                               {formatIsoDate(log.timestamp)}
                             </td>
                             <td className="py-3 px-4 align-top">
-                              <div className="font-bold text-[#0B1F18] dark:text-white">
+                              <div className="font-bold text-[#11255E] dark:text-white">
                                 {getPlatformAuditActionLabel(log.action, language)}
                               </div>
                               <div className="font-mono text-[10px] text-[#0E7C5B] dark:text-[#6FD3AE]" dir="ltr">
@@ -3245,7 +3245,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                             </td>
                             <td className="py-3 px-4 align-top text-[11px]">
                               {targetOrg && (
-                                <div className="font-semibold text-[#0B1F18] dark:text-slate-200">
+                                <div className="font-semibold text-[#11255E] dark:text-slate-200">
                                   {targetOrg.name}
                                 </div>
                               )}
@@ -3274,7 +3274,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                             </td>
                             <td className="py-3 px-4 align-top text-slate-700 dark:text-slate-200 max-w-md">
                               {reasonText && (
-                                <div className="text-[11px] font-semibold text-[#0B1F18] dark:text-white mb-0.5">
+                                <div className="text-[11px] font-semibold text-[#11255E] dark:text-white mb-0.5">
                                   {tr('السبب:', 'Reason:', 'وجہ:')} {reasonText}
                                 </div>
                               )}
@@ -3294,10 +3294,10 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
         )}
 
         {/* Transparent Firebase Spark + GitHub Pages Architecture Note */}
-        <section className="rounded-2xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F] p-4 text-xs text-slate-600 dark:text-slate-300 flex items-start gap-3">
+        <section className="rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B] p-4 text-xs text-slate-600 dark:text-slate-300 flex items-start gap-3">
           <Info className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE] shrink-0 mt-0.5" />
           <div className="space-y-1 leading-relaxed">
-            <p className="font-bold text-[#0B1F18] dark:text-white">
+            <p className="font-bold text-[#11255E] dark:text-white">
               {tr(
                 'نطاق التنفيذ على باقة Firebase Spark + الاستضافة الثابتة (GitHub Pages)',
                 'Execution Scope on Firebase Spark + Static Hosting (GitHub Pages)',
@@ -3344,17 +3344,17 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
       {/* MODAL 1: Create Organization + First Branch + Manager Invite */}
       {showCreateOrgModal && (
-        <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
-              <h2 className="font-bold text-base text-[#0B1F18] dark:text-white">
+        <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-8">
+            <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
+              <h2 className="font-bold text-base text-[#11255E] dark:text-white">
                 {tr(
                   'إنشاء مؤسسة جديدة + أول فرع + دعوة مدير',
                   'Create Organization + First Branch + Manager Invite',
                   'نیا ادارہ + پہلی برانچ + مینیجر دعوت نامہ بنائیں'
                 )}
               </h2>
-              <button type="button" onClick={() => setShowCreateOrgModal(false)} className="p-1.5 rounded-lg hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]">
+              <button type="button" onClick={() => setShowCreateOrgModal(false)} className="p-1.5 rounded-lg hover:bg-[#EEF2FB] dark:hover:bg-[#22386B]">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -3366,7 +3366,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     required
                     value={createOrgForm.name}
                     onChange={(e) => setCreateOrgForm({ ...createOrgForm, name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                   />
                 </div>
                 <div>
@@ -3374,7 +3374,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   <select
                     value={createOrgForm.activityType}
                     onChange={(e) => setCreateOrgForm({ ...createOrgForm, activityType: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                   >
                     <option value="retail">{tr('تجارة تجزئة', 'Retail', 'ریٹیل')}</option>
                     <option value="restaurant">{tr('مطعم / كافيه', 'Restaurant / Cafe', 'ریسٹورنٹ / کیفے')}</option>
@@ -3388,7 +3388,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   <input
                     value={createOrgForm.taxNumber}
                     onChange={(e) => setCreateOrgForm({ ...createOrgForm, taxNumber: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                     dir="ltr"
                   />
                 </div>
@@ -3397,7 +3397,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   <input
                     value={createOrgForm.commercialRegistration}
                     onChange={(e) => setCreateOrgForm({ ...createOrgForm, commercialRegistration: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                     dir="ltr"
                   />
                 </div>
@@ -3407,7 +3407,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     required
                     value={createOrgForm.ownerName}
                     onChange={(e) => setCreateOrgForm({ ...createOrgForm, ownerName: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                   />
                 </div>
                 <div>
@@ -3417,14 +3417,14 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     required
                     value={createOrgForm.ownerEmail}
                     onChange={(e) => setCreateOrgForm({ ...createOrgForm, ownerEmail: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                     dir="ltr"
                   />
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-3">
-                <div className="font-bold text-[#0B1F18] dark:text-white">
+              <div className="p-4 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-3">
+                <div className="font-bold text-[#11255E] dark:text-white">
                   {tr(
                     `رسوم تأسيس الحساب (${ACCOUNT_SETUP_FEE_SAR} ر.س) والاشتراك`,
                     `Account Setup Fee (${ACCOUNT_SETUP_FEE_SAR} SAR) & Subscription`,
@@ -3439,7 +3439,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       onChange={(e) =>
                         setCreateOrgForm({ ...createOrgForm, setupFeeStatus: e.target.value as FeePaymentStatus })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B]"
                     >
                       <option value="paid">{tr('مدفوعة (80 ر.س)', 'Paid (80 SAR)', 'ادا شدہ (80 ریال)')}</option>
                       <option value="unpaid">{tr('غير مدفوعة', 'Unpaid', 'غیر ادا شدہ')}</option>
@@ -3452,7 +3452,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       type="date"
                       value={createOrgForm.setupFeePaidDateIso}
                       onChange={(e) => setCreateOrgForm({ ...createOrgForm, setupFeePaidDateIso: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F] font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B] font-mono"
                       dir="ltr"
                     />
                   </div>
@@ -3474,7 +3474,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                           endDateIso: computedEnd,
                         });
                       }}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B]"
                     >
                       {SUBSCRIPTION_PLANS.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -3489,7 +3489,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       type="date"
                       value={createOrgForm.startDateIso}
                       onChange={(e) => setCreateOrgForm({ ...createOrgForm, startDateIso: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F] font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B] font-mono"
                       dir="ltr"
                     />
                   </div>
@@ -3499,7 +3499,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       type="date"
                       value={createOrgForm.endDateIso}
                       onChange={(e) => setCreateOrgForm({ ...createOrgForm, endDateIso: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F] font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B] font-mono"
                       dir="ltr"
                     />
                   </div>
@@ -3508,14 +3508,14 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     <input
                       value={createOrgForm.subscriptionNote}
                       onChange={(e) => setCreateOrgForm({ ...createOrgForm, subscriptionNote: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B]"
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-3">
-                <div className="font-bold text-[#0B1F18] dark:text-white">
+              <div className="p-4 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-3">
+                <div className="font-bold text-[#11255E] dark:text-white">
                   {tr(
                     `الفرع الأول (${BRANCH_MONTHLY_FEE_SAR} ر.س/شهرياً من أول فرع)`,
                     `First Branch (${BRANCH_MONTHLY_FEE_SAR} SAR/mo from the first branch)`,
@@ -3529,7 +3529,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       required
                       value={createOrgForm.firstBranchName}
                       onChange={(e) => setCreateOrgForm({ ...createOrgForm, firstBranchName: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B]"
                     />
                   </div>
                   <div>
@@ -3537,7 +3537,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     <input
                       value={createOrgForm.firstBranchCode}
                       onChange={(e) => setCreateOrgForm({ ...createOrgForm, firstBranchCode: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F] font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B] font-mono"
                       dir="ltr"
                     />
                   </div>
@@ -3551,7 +3551,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                           firstBranchPaymentStatus: e.target.value as BranchPaymentStatus,
                         })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B]"
                     >
                       <option value="paid">{tr('مدفوع (50 ر.س)', 'Paid (50 SAR)', 'ادا شدہ (50 ریال)')}</option>
                       <option value="unpaid">{tr('غير مدفوع', 'Unpaid', 'غیر ادا شدہ')}</option>
@@ -3564,7 +3564,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       type="date"
                       value={createOrgForm.firstBranchDueDateIso}
                       onChange={(e) => setCreateOrgForm({ ...createOrgForm, firstBranchDueDateIso: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F] font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B] font-mono"
                       dir="ltr"
                     />
                   </div>
@@ -3575,7 +3575,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowCreateOrgModal(false)}
-                  className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold"
+                  className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold"
                 >
                   {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                 </button>
@@ -3596,13 +3596,13 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
       {/* MODAL 2: Edit Org Profile, Setup Fee, Subscription & Legacy Conversion */}
       {editingOrg && (
-        <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-8">
-            <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-8">
+            <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
               <h2 className="font-bold text-base">
                 {tr('تعديل بيانات وفوترة المؤسسة:', 'Edit Organization & Billing:', 'ادارے اور بلنگ میں ترمیم:')} {editingOrg.name}
               </h2>
-              <button type="button" onClick={() => setEditingOrg(null)} className="p-1.5 rounded-lg hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]">
+              <button type="button" onClick={() => setEditingOrg(null)} className="p-1.5 rounded-lg hover:bg-[#EEF2FB] dark:hover:bg-[#22386B]">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -3614,7 +3614,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     required
                     value={editOrgForm.name}
                     onChange={(e) => setEditOrgForm({ ...editOrgForm, name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                   />
                 </div>
                 <div>
@@ -3622,7 +3622,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   <input
                     value={editOrgForm.taxNumber}
                     onChange={(e) => setEditOrgForm({ ...editOrgForm, taxNumber: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                     dir="ltr"
                   />
                 </div>
@@ -3631,7 +3631,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   <input
                     value={editOrgForm.commercialRegistration}
                     onChange={(e) => setEditOrgForm({ ...editOrgForm, commercialRegistration: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                     dir="ltr"
                   />
                 </div>
@@ -3641,7 +3641,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     required
                     value={editOrgForm.ownerName}
                     onChange={(e) => setEditOrgForm({ ...editOrgForm, ownerName: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                   />
                 </div>
                 <div>
@@ -3651,7 +3651,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     required
                     value={editOrgForm.ownerEmail}
                     onChange={(e) => setEditOrgForm({ ...editOrgForm, ownerEmail: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                     dir="ltr"
                   />
                 </div>
@@ -3660,7 +3660,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   <select
                     value={editOrgForm.currency}
                     onChange={(e) => setEditOrgForm({ ...editOrgForm, currency: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                   >
                     {['SAR', 'AED', 'QAR', 'KWD', 'USD'].map((c) => (
                       <option key={c} value={c}>{c}</option>
@@ -3717,7 +3717,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
               {!evaluateOrganizationSubscription(editingOrg).isBillingExempt &&
                 (!evaluateOrganizationSubscription(editingOrg).isLegacy || editOrgForm.convertLegacyToPaid) && (
-                <div className="p-4 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-4 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block font-semibold mb-1">{tr('رسوم التأسيس (80 ر.س)', 'Setup Fee (80 SAR)', 'سیٹ اپ فیس (80 ریال)')}</label>
                     <select
@@ -3725,7 +3725,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       onChange={(e) =>
                         setEditOrgForm({ ...editOrgForm, setupFeeStatus: e.target.value as FeePaymentStatus })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B]"
                     >
                       <option value="paid">{tr('مدفوعة', 'Paid', 'ادا شدہ')}</option>
                       <option value="unpaid">{tr('غير مدفوعة', 'Unpaid', 'غیر ادا شدہ')}</option>
@@ -3738,7 +3738,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       type="date"
                       value={editOrgForm.setupFeePaidDateIso}
                       onChange={(e) => setEditOrgForm({ ...editOrgForm, setupFeePaidDateIso: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F] font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B] font-mono"
                       dir="ltr"
                     />
                   </div>
@@ -3749,7 +3749,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       onChange={(e) =>
                         setEditOrgForm({ ...editOrgForm, subscriptionStatus: e.target.value as SubscriptionStatus })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B]"
                     >
                       <option value="active">{tr('نشط', 'Active', 'فعال')}</option>
                       <option value="expired">{tr('منتهي', 'Expired', 'ختم شدہ')}</option>
@@ -3763,7 +3763,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       onChange={(e) =>
                         setEditOrgForm({ ...editOrgForm, subscriptionPlan: e.target.value as SubscriptionPlan })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B]"
                     >
                       {SUBSCRIPTION_PLANS.map((p) => (
                         <option key={p.id} value={p.id}>{p.labels[language] || p.labels.ar}</option>
@@ -3776,7 +3776,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       type="date"
                       value={editOrgForm.startDateIso}
                       onChange={(e) => setEditOrgForm({ ...editOrgForm, startDateIso: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F] font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B] font-mono"
                       dir="ltr"
                     />
                   </div>
@@ -3786,7 +3786,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       type="date"
                       value={editOrgForm.endDateIso}
                       onChange={(e) => setEditOrgForm({ ...editOrgForm, endDateIso: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F] font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B] font-mono"
                       dir="ltr"
                     />
                   </div>
@@ -3797,7 +3797,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setEditingOrg(null)}
-                  className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold"
+                  className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold"
                 >
                   {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                 </button>
@@ -3818,9 +3818,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
       {/* MODAL 3: Org Suspend / 7-Day Grace / Reactivate (10 SAR) */}
       {statusModalOrg && (
-        <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
               <h2 className="font-bold text-base">
                 {tr('إدارة حالة المؤسسة:', 'Manage Org Status:', 'ادارے کی حیثیت کا انتظام:')} {statusModalOrg.name}
               </h2>
@@ -3838,7 +3838,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       <select
                         value={statusActionMode}
                         onChange={(e) => setStatusActionMode(e.target.value as any)}
-                        className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                       >
                         <option value="reactivate">
                           {statusSubEval.isFeeExempt
@@ -3860,13 +3860,13 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     </div>
 
                     {statusActionMode === 'reactivate' && !statusSubEval.isFeeExempt && (
-                      <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534]">
+                      <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73]">
                         <div>
                           <label className="block font-semibold mb-1">{tr('حالة رسوم إعادة التنشيط (10 ر.س)', 'Reactivation Fee (10 SAR)', 'بحالی فیس (10 ریال)')}</label>
                           <select
                             value={reactivationFeeStatus}
                             onChange={(e) => setReactivationFeeStatus(e.target.value as FeePaymentStatus)}
-                            className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F]"
+                            className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B]"
                           >
                             <option value="paid">{tr('مدفوعة (10 ر.س)', 'Paid (10 SAR)', 'ادا شدہ (10 ریال)')}</option>
                             <option value="waived">{tr('معفاة', 'Waived', 'معاف')}</option>
@@ -3878,7 +3878,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                             type="date"
                             value={reactivationFeeDateIso}
                             onChange={(e) => setReactivationFeeDateIso(e.target.value)}
-                            className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#12291F] font-mono"
+                            className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#162E6B] font-mono"
                             dir="ltr"
                           />
                         </div>
@@ -3893,12 +3893,12 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 <input
                   value={statusNote}
                   onChange={(e) => setStatusNote(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                 />
               </div>
 
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setStatusModalOrg(null)} className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold">
+                <button type="button" onClick={() => setStatusModalOrg(null)} className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold">
                   {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                 </button>
                 <button type="submit" disabled={busyAction} className="px-5 py-2 rounded-xl bg-[#0E7C5B] hover:bg-[#0A6649] text-white font-bold transition-colors">
@@ -3914,9 +3914,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
       {/* MODAL 4: Upsert Manager Invite */}
       {showInviteModal && (
-        <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
               <h2 className="font-bold text-base">
                 {tr('إصدار / تعديل دعوة مدير', 'Issue / Update Manager Invite', 'مینیجر دعوت نامہ جاری / اپ ڈیٹ کریں')}
               </h2>
@@ -3931,7 +3931,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   required
                   value={inviteForm.orgId}
                   onChange={(e) => setInviteForm({ ...inviteForm, orgId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                 >
                   {organizations.map((o) => (
                     <option key={o.id} value={o.id}>{o.name} ({o.id})</option>
@@ -3945,7 +3945,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   required
                   value={inviteForm.email}
                   onChange={(e) => setInviteForm({ ...inviteForm, email: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                   dir="ltr"
                 />
               </div>
@@ -3954,11 +3954,11 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 <input
                   value={inviteForm.managerName}
                   onChange={(e) => setInviteForm({ ...inviteForm, managerName: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                 />
               </div>
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setShowInviteModal(false)} className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold">
+                <button type="button" onClick={() => setShowInviteModal(false)} className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold">
                   {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                 </button>
                 <button type="submit" disabled={busyAction} className="px-5 py-2 rounded-xl bg-[#0E7C5B] hover:bg-[#0A6649] text-white font-bold transition-colors">
@@ -3976,9 +3976,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
         const selectedOrgEval = selectedBranchOrg ? evaluateOrganizationSubscription(selectedBranchOrg) : null;
         const selectedOrgFeeExempt = selectedOrgEval?.isFeeExempt === true;
         return (
-        <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
               <h2 className="font-bold text-base">
                 {selectedOrgFeeExempt
                   ? tr(
@@ -4003,7 +4003,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   required
                   value={createBranchForm.orgId}
                   onChange={(e) => setCreateBranchForm({ ...createBranchForm, orgId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                 >
                   {organizations.map((o) => (
                     <option key={o.id} value={o.id}>{o.name}</option>
@@ -4017,7 +4017,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     required
                     value={createBranchForm.name}
                     onChange={(e) => setCreateBranchForm({ ...createBranchForm, name: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                   />
                 </div>
                 <div>
@@ -4026,7 +4026,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     value={createBranchForm.code}
                     onChange={(e) => setCreateBranchForm({ ...createBranchForm, code: e.target.value })}
                     placeholder="BR02"
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                     dir="ltr"
                   />
                 </div>
@@ -4053,7 +4053,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         onChange={(e) =>
                           setCreateBranchForm({ ...createBranchForm, paymentStatus: e.target.value as BranchPaymentStatus })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                       >
                         <option value="paid">{tr('مدفوع (50 ر.س)', 'Paid (50 SAR)', 'ادا شدہ (50 ریال)')}</option>
                         <option value="unpaid">{tr('غير مدفوع', 'Unpaid', 'غیر ادا شدہ')}</option>
@@ -4066,7 +4066,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         type="date"
                         value={createBranchForm.feeDueDateIso}
                         onChange={(e) => setCreateBranchForm({ ...createBranchForm, feeDueDateIso: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                         dir="ltr"
                       />
                     </div>
@@ -4074,7 +4074,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 )}
               </div>
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setShowCreateBranchModal(false)} className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold">
+                <button type="button" onClick={() => setShowCreateBranchModal(false)} className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold">
                   {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                 </button>
                 <button type="submit" disabled={busyAction} className="px-5 py-2 rounded-xl bg-[#0E7C5B] hover:bg-[#0A6649] text-white font-bold transition-colors">
@@ -4094,9 +4094,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
           ? evaluateOrganizationSubscription(paymentBranchOrg).isBillingExempt
           : false;
         return (
-        <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
               <h2 className="font-bold text-base">
                 {tr('تسجيل دفع الفرع:', 'Record Branch Payment:', 'برانچ کی ادائیگی درج کریں:')} {paymentModalBranch.name}
               </h2>
@@ -4122,7 +4122,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       onChange={(e) =>
                         setBranchPaymentForm({ ...branchPaymentForm, paymentStatus: e.target.value as BranchPaymentStatus })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                     >
                       <option value="paid">{tr('مدفوع', 'Paid', 'ادا شدہ')}</option>
                       <option value="unpaid">{tr('غير مدفوع', 'Unpaid', 'غیر ادا شدہ')}</option>
@@ -4138,7 +4138,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       onChange={(e) =>
                         setBranchPaymentForm({ ...branchPaymentForm, monthlyFeeSar: Number(e.target.value) })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                       dir="ltr"
                     />
                   </div>
@@ -4148,7 +4148,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       type="date"
                       value={branchPaymentForm.paidDateIso}
                       onChange={(e) => setBranchPaymentForm({ ...branchPaymentForm, paidDateIso: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                       dir="ltr"
                     />
                   </div>
@@ -4158,7 +4158,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       type="date"
                       value={branchPaymentForm.feeDueDateIso}
                       onChange={(e) => setBranchPaymentForm({ ...branchPaymentForm, feeDueDateIso: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                       dir="ltr"
                     />
                   </div>
@@ -4169,11 +4169,11 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 <input
                   value={branchPaymentForm.paymentNote}
                   onChange={(e) => setBranchPaymentForm({ ...branchPaymentForm, paymentNote: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                 />
               </div>
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setPaymentModalBranch(null)} className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold">
+                <button type="button" onClick={() => setPaymentModalBranch(null)} className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold">
                   {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                 </button>
                 <button type="submit" disabled={busyAction} className="px-5 py-2 rounded-xl bg-[#0E7C5B] hover:bg-[#0A6649] text-white font-bold transition-colors">
@@ -4188,9 +4188,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
       {/* MODAL 7: Suspend Branch (Starts 30-Day Grace) */}
       {suspendBranchTarget && (
-        <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
               <h2 className="font-bold text-base text-rose-600 dark:text-rose-400">
                 {tr('تعليق الفرع:', 'Suspend Branch:', 'برانچ معطل کریں:')} {suspendBranchTarget.name}
               </h2>
@@ -4211,11 +4211,11 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 <input
                   value={suspendBranchReason}
                   onChange={(e) => setSuspendBranchReason(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                 />
               </div>
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setSuspendBranchTarget(null)} className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold">
+                <button type="button" onClick={() => setSuspendBranchTarget(null)} className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold">
                   {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                 </button>
                 <button type="submit" disabled={busyAction} className="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">
@@ -4229,9 +4229,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
       {/* MODAL 8: Reactivate Branch */}
       {reactivateBranchTarget && (
-        <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
               <h2 className="font-bold text-base">
                 {tr('إعادة تنشيط فرع:', 'Reactivate Branch:', 'برانچ دوبارہ فعال کریں:')} {reactivateBranchTarget.name}
               </h2>
@@ -4248,7 +4248,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     onChange={(e) =>
                       setReactivateBranchForm({ ...reactivateBranchForm, paymentStatus: e.target.value as BranchPaymentStatus })
                     }
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                   >
                     <option value="paid">{tr('مدفوع (50 ر.س)', 'Paid (50 SAR)', 'ادا شدہ (50 ریال)')}</option>
                     <option value="unpaid">{tr('غير مدفوع', 'Unpaid', 'غیر ادا شدہ')}</option>
@@ -4260,13 +4260,13 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     type="date"
                     value={reactivateBranchForm.feeDueDateIso}
                     onChange={(e) => setReactivateBranchForm({ ...reactivateBranchForm, feeDueDateIso: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                     dir="ltr"
                   />
                 </div>
               </div>
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setReactivateBranchTarget(null)} className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold">
+                <button type="button" onClick={() => setReactivateBranchTarget(null)} className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold">
                   {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                 </button>
                 <button type="submit" disabled={busyAction} className="px-5 py-2 rounded-xl bg-[#0A6649] hover:bg-[#036B52] text-white font-bold transition-colors">
@@ -4280,9 +4280,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
       {/* MODAL 9: Drive Backup Verification & Strict Website-Only DB Purge */}
       {purgeModalBranch && (
-        <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
               <h2 className="font-bold text-base text-rose-600 dark:text-rose-400">
                 {tr('فحص أرشفة Drive وحذف سجلات DB للفرع:', 'Verify Drive Archive & Purge DB for Branch:', 'Drive آرکائیو جانچ اور DB صفائی برائے برانچ:')} {purgeModalBranch.name}
               </h2>
@@ -4324,7 +4324,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     <p>{purgeInspection.reason}</p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] font-mono tabular-nums">
+                  <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] font-mono tabular-nums">
                     <div>{tr('الإقفالات الكلية:', 'Total Closings:', 'کل کلوزنگ:')} {purgeInspection.totalClosingsCount}</div>
                     <div>{tr('الإقفالات المعتمدة:', 'Approved Closings:', 'منظور شدہ کلوزنگ:')} {purgeInspection.approvedClosingsCount}</div>
                     <div>{tr('مؤرشفة بالكامل:', 'Verified Archived:', 'تصدیق شدہ آرکائیو:')} {purgeInspection.verifiedArchivedCount}</div>
@@ -4343,7 +4343,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       <input
                         value={purgeConfirmText}
                         onChange={(e) => setPurgeConfirmText(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                         dir="ltr"
                       />
                     </div>
@@ -4352,7 +4352,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               )}
 
               <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setPurgeModalBranch(null)} className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold">
+                <button type="button" onClick={() => setPurgeModalBranch(null)} className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold">
                   {tr('إغلاق', 'Close', 'بند کریں')}
                 </button>
                 {purgeInspection?.verified && (
@@ -4373,11 +4373,11 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
       {/* MODAL 10: Organization Details Drawer */}
       {selectedOrg && (
-        <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
               <div className="min-w-0">
-                <h2 className="text-base font-bold text-[#0B1F18] dark:text-white truncate">{selectedOrg.name}</h2>
+                <h2 className="text-base font-bold text-[#11255E] dark:text-white truncate">{selectedOrg.name}</h2>
                 <p className="text-xs font-mono text-slate-500 dark:text-slate-400" dir="ltr">
                   {selectedOrg.id} · {selectedOrg.ownerEmail}
                 </p>
@@ -4385,13 +4385,13 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedOrgId(null)}
-                className="p-2 rounded-xl text-slate-500 hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]"
+                className="p-2 rounded-xl text-slate-500 hover:bg-[#EEF2FB] dark:hover:bg-[#22386B]"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="px-6 pt-3 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center gap-2">
+            <div className="px-6 pt-3 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setDetailTab('branches')}
@@ -4420,7 +4420,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
             <div className="p-6 overflow-y-auto space-y-3 text-xs">
               {detailTab === 'branches' ? (
                 <>
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#D9E8DD] dark:border-[#234534]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#D7E0F2] dark:border-[#2A3F73]">
                     <span className="text-slate-500 dark:text-slate-400">
                       {tr(
                         'إدارة الإعفاء الفردي أو الجماعي لفروع المؤسسة مع الحفاظ على سجل المدفوعات التاريخي.',
@@ -4442,9 +4442,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   {selectedOrgBranches.map((b) => {
                     const evalB = evaluateBranchBillingAndGrace(b, selectedOrg);
                     return (
-                      <div key={b.id} className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] flex flex-wrap items-center justify-between gap-3">
+                      <div key={b.id} className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <div className="font-bold text-[#0B1F18] dark:text-white flex items-center gap-2">
+                          <div className="font-bold text-[#11255E] dark:text-white flex items-center gap-2">
                             <span>{b.name} ({b.code})</span>
                             {evalB.exemptionSource !== 'none' && (
                               <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px]">
@@ -4465,7 +4465,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                             <button
                               type="button"
                               onClick={() => openBranchExemptionModal(b)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] hover:border-emerald-500 text-emerald-700 dark:text-emerald-300"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] hover:border-emerald-500 text-emerald-700 dark:text-emerald-300"
                             >
                               <ShieldCheck className="w-3.5 h-3.5" />
                               <span>
@@ -4489,7 +4489,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 </>
               ) : (
                 <>
-                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#D9E8DD] dark:border-[#234534]">
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#D7E0F2] dark:border-[#2A3F73]">
                     <span className="text-slate-500 dark:text-slate-400">
                       {tr(
                         'إدارة أعضاء المؤسسة (مسؤول، مسؤول فرع، موظف) دون حذف أي حساب أو تعديل مدير المؤسسة.',
@@ -4510,9 +4510,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     const editable = canManageMember(u);
                     const isArchived = u.isArchived === true || u.isActive === false;
                     return (
-                      <div key={u.uid} className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] flex flex-wrap items-center justify-between gap-3">
+                      <div key={u.uid} className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <div className="font-bold text-[#0B1F18] dark:text-white">{u.displayName}</div>
+                          <div className="font-bold text-[#11255E] dark:text-white">{u.displayName}</div>
                           <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400" dir="ltr">{u.email}</div>
                           <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
                             {getUserRoleLabel(u.role, language)} ·{' '}
@@ -4526,7 +4526,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                               <button
                                 type="button"
                                 onClick={() => openEditMemberModal(u)}
-                                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] hover:text-[#0E7C5B]"
+                                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] hover:text-[#0E7C5B]"
                               >
                                 {tr('تعديل', 'Edit', 'ترمیم')}
                               </button>
@@ -4547,7 +4547,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                               </button>
                             </>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-200/70 dark:bg-[#12291F] text-[10px] text-slate-500">
+                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-200/70 dark:bg-[#162E6B] text-[10px] text-slate-500">
                               <Lock className="w-3 h-3" />
                               <span>{tr('محمي', 'Protected', 'محفوظ')}</span>
                             </span>
@@ -4581,9 +4581,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
           (isCurrentlyExempt || precheck.eligible);
 
         return (
-          <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-            <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-8">
-              <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+          <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+            <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-8">
+              <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
                 <h2 className="font-bold text-base flex items-center gap-2">
                   <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                   <span>
@@ -4602,10 +4602,10 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               </div>
 
               <form onSubmit={handleBillingExemptionSubmit} className="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto">
-                <div className="p-4 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1.5">
+                <div className="p-4 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-slate-500">{tr('المؤسسة:', 'Organization:', 'ادارہ:')}</span>
-                    <span className="font-bold text-[#0B1F18] dark:text-white">{exemptionModalOrg.name}</span>
+                    <span className="font-bold text-[#11255E] dark:text-white">{exemptionModalOrg.name}</span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-slate-500">{tr('معرّف المؤسسة / المالك:', 'Org ID / Owner UID:', 'ادارہ / مالک آئی ڈی:')}</span>
@@ -4632,7 +4632,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     </span>
                   </div>
                   {exemptionModalOrg.billingExemptGrantedAt && (
-                    <div className="pt-1.5 border-t border-[#D9E8DD] dark:border-[#234534] text-[11px] text-slate-600 dark:text-slate-300">
+                    <div className="pt-1.5 border-t border-[#D7E0F2] dark:border-[#2A3F73] text-[11px] text-slate-600 dark:text-slate-300">
                       {tr('تاريخ آخر منح:', 'Last Granted:', 'آخری منظوری:')} {formatShortDate(exemptionModalOrg.billingExemptGrantedAt)} · {exemptionModalOrg.billingExemptGrantedBy || SUPER_ADMIN_EMAIL}
                       {exemptionModalOrg.billingExemptReason && (
                         <div className="text-slate-500 mt-0.5">{tr('السبب السابق:', 'Grant Reason:', 'وجہ:')} {exemptionModalOrg.billingExemptReason}</div>
@@ -4640,7 +4640,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     </div>
                   )}
                   {exemptionModalOrg.billingExemptRevokedAt && (
-                    <div className="pt-1.5 border-t border-[#D9E8DD] dark:border-[#234534] text-[11px] text-amber-700 dark:text-amber-300">
+                    <div className="pt-1.5 border-t border-[#D7E0F2] dark:border-[#2A3F73] text-[11px] text-amber-700 dark:text-amber-300">
                       {tr('سجل إلغاء سابق:', 'Previous Revocation:', 'سابقہ منسوخی:')} {formatShortDate(exemptionModalOrg.billingExemptRevokedAt)} · {exemptionModalOrg.billingExemptRevokedBy || '—'}
                       {exemptionModalOrg.billingExemptRevokeReason && (
                         <div className="mt-0.5">{exemptionModalOrg.billingExemptRevokeReason}</div>
@@ -4652,10 +4652,10 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 {!isCurrentlyExempt && (
                   <>
                     <div className="space-y-1.5">
-                      <div className="font-bold text-[#0B1F18] dark:text-white">
+                      <div className="font-bold text-[#11255E] dark:text-white">
                         {tr('نتيجة الفحص الأمني قبل المنح (7 نقاط تحقق):', 'Pre-Grant Security Verification (7 Checks):', 'منظوری سے قبل سکیورٹی جانچ:')}
                       </div>
-                      <div className="space-y-1 max-h-44 overflow-y-auto p-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534]">
+                      <div className="space-y-1 max-h-44 overflow-y-auto p-3 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73]">
                         {precheck.checks.map((chk) => (
                           <div key={chk.key} className="flex items-start gap-2 text-[11px]">
                             {chk.passed ? (
@@ -4681,7 +4681,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       <select
                         value={orgExemptionMode}
                         onChange={(e) => setOrgExemptionMode(e.target.value as ExemptionClassification)}
-                        className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-semibold"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-semibold"
                       >
                         <option value="legacy_unrestricted">
                           {tr(
@@ -4729,7 +4729,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     rows={3}
                     value={exemptionReason}
                     onChange={(e) => setExemptionReason(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] outline-none focus:border-[#0E7C5B]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] outline-none focus:border-[#0E7C5B]"
                   />
                 </div>
 
@@ -4759,7 +4759,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => setExemptionModalOrg(null)}
-                    className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold"
+                    className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold"
                   >
                     {tr('إغلاق', 'Close', 'بند کریں')}
                   </button>
@@ -4802,9 +4802,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
           (isIndividuallyExempt || Boolean(precheck?.eligible));
 
         return (
-          <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-            <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-8">
-              <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+          <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+            <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-8">
+              <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
                 <h2 className="font-bold text-base flex items-center gap-2">
                   <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                   <span>
@@ -4823,7 +4823,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               </div>
 
               <form onSubmit={handleBranchExemptionSubmit} className="p-6 space-y-4 text-xs">
-                <div className="p-4 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1.5">
+                <div className="p-4 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-slate-500">{tr('الفرع:', 'Branch:', 'برانچ:')}</span>
                     <span className="font-bold">{branchExemptionModalTarget.name} ({branchExemptionModalTarget.code})</span>
@@ -4851,7 +4851,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     </span>
                   </div>
                   {branchExemptionModalTarget.exemptGrantedAt && (
-                    <div className="pt-1 border-t border-[#D9E8DD] dark:border-[#234534] text-[11px] text-slate-600 dark:text-slate-300">
+                    <div className="pt-1 border-t border-[#D7E0F2] dark:border-[#2A3F73] text-[11px] text-slate-600 dark:text-slate-300">
                       {tr('تاريخ منح الإعفاء:', 'Granted At:', 'منظوری کی تاریخ:')} {formatShortDate(branchExemptionModalTarget.exemptGrantedAt)} · {branchExemptionModalTarget.exemptGrantedBy || SUPER_ADMIN_EMAIL}
                     </div>
                   )}
@@ -4873,7 +4873,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     <select
                       value={branchExemptionMode}
                       onChange={(e) => setBranchExemptionMode(e.target.value as ExemptionClassification)}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-semibold"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-semibold"
                     >
                       <option value="billing_exempt">{tr('billing_exempt — إعفاء مالي دائم (0 ر.س)', 'billing_exempt — Permanent Billing Exempt (0 SAR)', 'billing_exempt — مستقل مالی استثنیٰ')}</option>
                       <option value="legacy_unrestricted">{tr('legacy_unrestricted — إعفاء غير مقيد دائم', 'legacy_unrestricted — Permanent Unrestricted Exempt', 'legacy_unrestricted — غیر محدود استثنیٰ')}</option>
@@ -4890,7 +4890,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                             e.target.value as Exclude<BranchPaymentStatus, 'exempt'>
                           )
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                       >
                         <option value="unpaid">{tr('غير مدفوع', 'Unpaid', 'غیر ادا شدہ')}</option>
                         <option value="paid">{tr('مدفوع', 'Paid', 'ادا شدہ')}</option>
@@ -4904,7 +4904,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         min={0}
                         value={branchExemptionRestoredFeeSar}
                         onChange={(e) => setBranchExemptionRestoredFeeSar(Number(e.target.value))}
-                        className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                         dir="ltr"
                       />
                     </div>
@@ -4924,7 +4924,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     rows={3}
                     value={branchExemptionReason}
                     onChange={(e) => setBranchExemptionReason(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                   />
                 </div>
 
@@ -4946,7 +4946,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => setBranchExemptionModalTarget(null)}
-                    className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold"
+                    className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold"
                   >
                     {tr('إغلاق', 'Close', 'بند کریں')}
                   </button>
@@ -4987,9 +4987,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
           eligibleBranches.length > 0;
 
         return (
-          <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-            <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-8">
-              <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+          <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+            <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden my-8">
+              <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
                 <h2 className="font-bold text-base flex items-center gap-2">
                   <Layers className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                   <span>{tr('إعفاء جماعي لجميع فروع المؤسسة', 'Bulk Exempt All Organization Branches', 'ادارے کی تمام برانچز کا اجتماعی استثنیٰ')}</span>
@@ -4999,8 +4999,8 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 </button>
               </div>
               <form onSubmit={handleBulkBranchesExemptionSubmit} className="p-6 space-y-4 text-xs">
-                <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1.5">
-                  <div className="font-bold text-[#0B1F18] dark:text-white">{bulkBranchExemptionOrg.name}</div>
+                <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1.5">
+                  <div className="font-bold text-[#11255E] dark:text-white">{bulkBranchExemptionOrg.name}</div>
                   <div className="text-slate-600 dark:text-slate-300">
                     {tr('الفروع المؤهلة للإعفاء الآن:', 'Eligible branches to exempt now:', 'مستثنیٰ کے اہل برانچز:')}{' '}
                     <span className="font-mono font-bold text-emerald-700 dark:text-emerald-300">{eligibleBranches.length}</span>
@@ -5010,7 +5010,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       {eligibleBranches.map((b) => (
                         <span
                           key={b.id}
-                          className="px-2 py-0.5 rounded bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-[11px]"
+                          className="px-2 py-0.5 rounded bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] text-[11px]"
                         >
                           {b.name} ({b.code})
                         </span>
@@ -5024,7 +5024,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   <select
                     value={bulkBranchExemptionMode}
                     onChange={(e) => setBulkBranchExemptionMode(e.target.value as ExemptionClassification)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-semibold"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-semibold"
                   >
                     <option value="billing_exempt">{tr('billing_exempt — إعفاء مالي دائم (0 ر.س)', 'billing_exempt — Permanent Billing Exempt (0 SAR)', 'billing_exempt — مستقل مالی استثنیٰ')}</option>
                     <option value="legacy_unrestricted">{tr('legacy_unrestricted — إعفاء غير مقيد دائم', 'legacy_unrestricted — Permanent Unrestricted Exempt', 'legacy_unrestricted — غیر محدود استثنیٰ')}</option>
@@ -5040,7 +5040,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     rows={3}
                     value={bulkBranchExemptionReason}
                     onChange={(e) => setBulkBranchExemptionReason(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                   />
                 </div>
 
@@ -5061,7 +5061,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 </label>
 
                 <div className="flex justify-end gap-2">
-                  <button type="button" onClick={() => setBulkBranchExemptionOrg(null)} className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold">
+                  <button type="button" onClick={() => setBulkBranchExemptionOrg(null)} className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold">
                     {tr('إغلاق', 'Close', 'بند کریں')}
                   </button>
                   <button
@@ -5088,9 +5088,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
         const needsBranch =
           createMemberForm.role === 'branch_manager' || createMemberForm.role === 'employee';
         return (
-          <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-            <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-8">
-              <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+          <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+            <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-8">
+              <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
                 <h2 className="font-bold text-base flex items-center gap-2">
                   <UserPlus className="w-5 h-5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                   <span>{tr('إضافة عضو جديد لمؤسسة', 'Add New Organization Member', 'ادارے میں نیا رکن شامل کریں')}</span>
@@ -5134,7 +5134,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                           branchId: firstB?.id || '',
                         });
                       }}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                     >
                       {organizations.map((o) => (
                         <option key={o.id} value={o.id}>{o.name}</option>
@@ -5152,7 +5152,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                           role: e.target.value as SuperAdminAssignableMemberRole,
                         })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                     >
                       {ALLOWED_SUPER_ADMIN_MEMBER_ROLES.map((roleOpt) => (
                         <option key={roleOpt} value={roleOpt}>
@@ -5168,7 +5168,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       required
                       value={createMemberForm.displayName}
                       onChange={(e) => setCreateMemberForm({ ...createMemberForm, displayName: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                     />
                   </div>
 
@@ -5184,7 +5184,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       autoComplete="email"
                       value={createMemberForm.email}
                       onChange={(e) => setCreateMemberForm({ ...createMemberForm, email: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                     />
                   </div>
 
@@ -5202,13 +5202,13 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         autoComplete="new-password"
                         value={createMemberForm.password}
                         onChange={(e) => setCreateMemberForm({ ...createMemberForm, password: e.target.value })}
-                        className="w-full ps-3 pe-9 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                        className="w-full ps-3 pe-9 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                       />
                       <button
                         type="button"
                         onClick={() => setShowCreateMemberPassword((prev) => !prev)}
                         aria-label={showCreateMemberPassword ? t('authHidePassword') : t('authShowPassword')}
-                        className="absolute end-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-[#0B1F18] dark:hover:text-white"
+                        className="absolute end-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-[#11255E] dark:hover:text-white"
                       >
                         {showCreateMemberPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -5231,13 +5231,13 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         onChange={(e) =>
                           setCreateMemberForm({ ...createMemberForm, confirmPassword: e.target.value })
                         }
-                        className="w-full ps-3 pe-9 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                        className="w-full ps-3 pe-9 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                       />
                       <button
                         type="button"
                         onClick={() => setShowCreateMemberConfirmPassword((prev) => !prev)}
                         aria-label={showCreateMemberConfirmPassword ? t('authHidePassword') : t('authShowPassword')}
-                        className="absolute end-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-[#0B1F18] dark:hover:text-white"
+                        className="absolute end-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-[#11255E] dark:hover:text-white"
                       >
                         {showCreateMemberConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -5249,7 +5249,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     <input
                       value={createMemberForm.phone}
                       onChange={(e) => setCreateMemberForm({ ...createMemberForm, phone: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                       dir="ltr"
                     />
                   </div>
@@ -5264,7 +5264,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       required
                       value={createMemberForm.branchId}
                       onChange={(e) => setCreateMemberForm({ ...createMemberForm, branchId: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                     >
                       <option value="">{tr('اختر الفرع...', 'Select branch...', 'برانچ منتخب کریں...')}</option>
                       {selectedOrgBranchesForCreate.map((b) => (
@@ -5277,7 +5277,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 )}
 
                 {createMemberForm.role === 'supervisor' && (
-                  <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-2">
+                  <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-2">
                     <div className="font-bold">{tr('صلاحيات المسؤول الاختيارية (مطفأة افتراضياً)', 'Supervisor Optional Permissions (Opt-in)', 'سپروائزر کے اختیاری اختیارات')}</div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {SUPERVISOR_OPTIONAL_PERMISSION_KEYS.map((permKey) => (
@@ -5303,7 +5303,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 )}
 
                 <div className="flex justify-end gap-2 pt-2">
-                  <button type="button" onClick={() => setShowCreateMemberModal(false)} className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold">
+                  <button type="button" onClick={() => setShowCreateMemberModal(false)} className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold">
                     {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                   </button>
                   <button
@@ -5330,9 +5330,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
         const needsBranch =
           editMemberForm.role === 'branch_manager' || editMemberForm.role === 'employee';
         return (
-          <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-            <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-8">
-              <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+          <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+            <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-8">
+              <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
                 <h2 className="font-bold text-base">
                   {tr('تعديل العضو / نقل الفرع:', 'Edit Member / Transfer Branch:', 'رکن میں ترمیم / منتقلی:')} {editingMember.displayName}
                 </h2>
@@ -5341,7 +5341,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 </button>
               </div>
               <form onSubmit={handleEditMemberSubmit} className="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto">
-                <div className="p-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] grid grid-cols-2 gap-2 text-[11px]">
+                <div className="p-3 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] grid grid-cols-2 gap-2 text-[11px]">
                   <div>
                     <span className="text-slate-500">{tr('المؤسسة (ثابتة):', 'Organization (Immutable):', 'ادارہ (ثابت):')}</span>{' '}
                     <span className="font-bold">{orgMap.get(editingMember.orgId)?.name || editingMember.orgId}</span>
@@ -5358,7 +5358,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       required
                       value={editMemberForm.displayName}
                       onChange={(e) => setEditMemberForm({ ...editMemberForm, displayName: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                     />
                   </div>
                   <div>
@@ -5366,7 +5366,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     <input
                       value={editMemberForm.phone}
                       onChange={(e) => setEditMemberForm({ ...editMemberForm, phone: e.target.value })}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] font-mono"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] font-mono"
                       dir="ltr"
                     />
                   </div>
@@ -5380,7 +5380,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                           role: e.target.value as SuperAdminAssignableMemberRole,
                         })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                     >
                       {ALLOWED_SUPER_ADMIN_MEMBER_ROLES.map((roleOpt) => (
                         <option key={roleOpt} value={roleOpt}>
@@ -5396,7 +5396,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         required
                         value={editMemberForm.branchId}
                         onChange={(e) => setEditMemberForm({ ...editMemberForm, branchId: e.target.value })}
-                        className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                       >
                         <option value="">{tr('اختر الفرع...', 'Select branch...', 'برانچ منتخب کریں...')}</option>
                         {sameOrgBranches.map((b) => (
@@ -5410,7 +5410,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 </div>
 
                 {editMemberForm.role === 'supervisor' && (
-                  <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-2">
+                  <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-2">
                     <div className="font-bold">{tr('صلاحيات المسؤول الاختيارية', 'Supervisor Optional Permissions', 'سپروائزر اختیارات')}</div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {SUPERVISOR_OPTIONAL_PERMISSION_KEYS.map((permKey) => (
@@ -5440,12 +5440,12 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   <input
                     value={editMemberForm.reason}
                     onChange={(e) => setEditMemberForm({ ...editMemberForm, reason: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                   />
                 </div>
 
                 <div className="flex justify-end gap-2 pt-2">
-                  <button type="button" onClick={() => setEditingMember(null)} className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold">
+                  <button type="button" onClick={() => setEditingMember(null)} className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold">
                     {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                   </button>
                   <button
@@ -5466,9 +5466,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
       {/* MODAL 16: Archive / Reactivate Member Confirmation (Strictly Non-Destructive) */}
       {memberLifecycleModal && (
-        <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
               <h2 className="font-bold text-base">
                 {memberLifecycleModal.mode === 'archive'
                   ? tr('أرشفة وتعطيل العضو', 'Archive & Disable Member', 'رکن کو آرکائیو اور معطل کریں')
@@ -5479,7 +5479,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               </button>
             </div>
             <form onSubmit={handleMemberLifecycleSubmit} className="p-6 space-y-4 text-xs">
-              <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1">
+              <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1">
                 <div className="font-bold">{memberLifecycleModal.member.displayName}</div>
                 <div className="font-mono text-[11px] text-slate-500" dir="ltr">{memberLifecycleModal.member.email}</div>
                 <div className="text-[11px] text-slate-500">
@@ -5515,7 +5515,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   rows={2}
                   value={memberLifecycleReason}
                   onChange={(e) => setMemberLifecycleReason(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                 />
               </div>
 
@@ -5534,7 +5534,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               </label>
 
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setMemberLifecycleModal(null)} className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold">
+                <button type="button" onClick={() => setMemberLifecycleModal(null)} className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold">
                   {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                 </button>
                 <button
@@ -5563,9 +5563,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
       )}
       {/* MODAL 17: Permanent Membership Release (Phase C.1 — Non-Destructive, 3-Doc Atomic) */}
       {releaseMemberTarget && (
-        <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
               <h2 className="font-bold text-base flex items-center gap-2 text-rose-700 dark:text-rose-300">
                 <Unlink className="w-4 h-4" />
                 <span>
@@ -5585,14 +5585,14 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               </button>
             </div>
             <form onSubmit={handleReleaseMemberSubmit} className="p-6 space-y-4 text-xs">
-              <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1">
+              <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1">
                 <div className="font-bold text-sm">{releaseMemberTarget.displayName}</div>
                 <div className="font-mono text-[11px] text-slate-500" dir="ltr">
                   {releaseMemberTarget.email}
                 </div>
                 <div className="text-[11px] text-slate-500">
                   {tr('المؤسسة الحالية:', 'Current Organization:', 'موجودہ ادارہ:')}{' '}
-                  <span className="font-bold text-[#0B1F18] dark:text-white">
+                  <span className="font-bold text-[#11255E] dark:text-white">
                     {orgMap.get(releaseMemberTarget.orgId)?.name || releaseMemberTarget.orgId}
                   </span>{' '}
                   · {getUserRoleLabel(releaseMemberTarget.role, language)}
@@ -5652,7 +5652,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     'Example: Employment ended with previous org; releasing account for re-assignment',
                     'مثال: سابقہ ادارے سے ملازمت ختم ہو گئی...'
                   )}
-                  className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                  className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                 />
               </div>
 
@@ -5676,7 +5676,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setReleaseMemberTarget(null)}
-                  className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold"
+                  className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold"
                 >
                   {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                 </button>
@@ -5708,9 +5708,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
         const needsBranch =
           assignMemberForm.role === 'branch_manager' || assignMemberForm.role === 'employee';
         return (
-          <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden">
-              <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+          <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden">
+              <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
                 <h2 className="font-bold text-base flex items-center gap-2 text-[#0E7C5B] dark:text-[#6FD3AE]">
                   <Link2 className="w-4 h-4" />
                   <span>
@@ -5739,7 +5739,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     assignLastRelease?.orgName ||
                     (assignLastRelease?.orgId ? orgMap.get(assignLastRelease.orgId)?.name || assignLastRelease.orgId : '');
                   return (
-                    <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1">
+                    <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1">
                       <div className="font-bold text-sm">{assignMemberTarget.displayName}</div>
                       <div className="font-mono text-[11px] text-slate-500" dir="ltr">
                         {assignMemberTarget.email} · UID: {assignMemberTarget.uid}
@@ -5781,7 +5781,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                           branchId: firstB?.id || '',
                         });
                       }}
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                     >
                       <option value="">
                         {tr('اختر المؤسسة...', 'Select organization...', 'ادارہ منتخب کریں...')}
@@ -5806,7 +5806,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                           role: e.target.value as SuperAdminAssignableMemberRole,
                         })
                       }
-                      className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                      className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                     >
                       {ALLOWED_SUPER_ADMIN_MEMBER_ROLES.map((roleOpt) => (
                         <option key={roleOpt} value={roleOpt}>
@@ -5831,7 +5831,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                         onChange={(e) =>
                           setAssignMemberForm({ ...assignMemberForm, branchId: e.target.value })
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                        className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                       >
                         <option value="">
                           {tr('اختر الفرع...', 'Select branch...', 'برانچ منتخب کریں...')}
@@ -5847,7 +5847,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 </div>
 
                 {assignMemberForm.role === 'supervisor' && (
-                  <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-2">
+                  <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-2">
                     <div className="font-bold">
                       {tr(
                         'صلاحيات المسؤول الاختيارية (تُبنى من الصفر)',
@@ -5896,11 +5896,11 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       'Example: Member onboarding into target organization with existing account',
                       'مثال: نئے ادارے میں شمولیت'
                     )}
-                    className="w-full px-3 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A]"
                   />
                 </div>
 
-                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] cursor-pointer">
+                <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={assignMemberForm.sendOptionalPasswordReset}
@@ -5941,7 +5941,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => setAssignMemberTarget(null)}
-                    className="px-4 py-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] font-semibold"
+                    className="px-4 py-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] font-semibold"
                   >
                     {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                   </button>
@@ -5983,9 +5983,9 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
         );
 
         return (
-          <div className="fixed inset-0 z-50 bg-[#0B1F18]/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden">
-              <div className="px-6 py-4 border-b border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between">
+          <div className="fixed inset-0 z-50 bg-[#11255E]/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden">
+              <div className="px-6 py-4 border-b border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between">
                 <h2 className="font-bold text-base flex items-center gap-2">
                   <History className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                   <span>
@@ -6001,7 +6001,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 </button>
               </div>
               <div className="p-6 space-y-5 text-xs max-h-[82vh] overflow-y-auto">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73]">
                   <div>
                     <div className="text-[11px] text-slate-500">{tr('الاسم', 'Name', 'نام')}</div>
                     <div className="font-bold text-sm">{detailMember.displayName}</div>
@@ -6040,7 +6040,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     </div>
                   </div>
                   {latestDetailRelease && (
-                    <div className="sm:col-span-2 pt-2 border-t border-[#D9E8DD] dark:border-[#234534]">
+                    <div className="sm:col-span-2 pt-2 border-t border-[#D7E0F2] dark:border-[#2A3F73]">
                       <div className="text-[11px] text-slate-500">
                         {tr('بيانات آخر فصل عضوية نهائي (من سجل memberOrgHistory):', 'Last Permanent Release (from memberOrgHistory):', 'آخری مستقل علیحدگی:')}
                       </div>
@@ -6121,7 +6121,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       type="button"
                       disabled={busyAction}
                       onClick={() => handleSendSuperAdminPasswordReset(detailMember)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] hover:border-[#0E7C5B]"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] hover:border-[#0E7C5B]"
                     >
                       <KeyRound className="w-3.5 h-3.5" />
                       <span>
@@ -6137,7 +6137,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
                 {/* Immutable memberOrgHistory Section */}
                 <div className="space-y-2">
-                  <h3 className="font-bold text-xs text-[#0B1F18] dark:text-white">
+                  <h3 className="font-bold text-xs text-[#11255E] dark:text-white">
                     {tr(
                       `سجل عضويات المؤسسات التاريخي غير القابل للتعديل (memberOrgHistory: ${memberHistory.length})`,
                       `Immutable Membership History (memberOrgHistory: ${memberHistory.length})`,
@@ -6145,7 +6145,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     )}
                   </h3>
                   {memberHistory.length === 0 ? (
-                    <div className="p-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-500 text-[11px]">
+                    <div className="p-3 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] text-slate-500 text-[11px]">
                       {tr(
                         'لا توجد أحداث فصل أو إعادة ربط مسجلة لهذا العضو حتى الآن.',
                         'No permanent release or re-assignment events recorded for this member yet.',
@@ -6157,7 +6157,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       {memberHistory.map((h) => (
                         <div
                           key={h.id}
-                          className="p-3 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1]/70 dark:bg-[#0F261E]/70 space-y-1"
+                          className="p-3 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB]/70 dark:bg-[#0D1E4A]/70 space-y-1"
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span
@@ -6175,7 +6175,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                               {formatIsoDate(h.effectiveAt)}
                             </span>
                           </div>
-                          <div className="font-semibold text-[#0B1F18] dark:text-white">
+                          <div className="font-semibold text-[#11255E] dark:text-white">
                             {h.orgName} ({h.orgId}) · {getUserRoleLabel(h.role, language)}
                             {h.branchName ? ` — ${h.branchName}` : ''}
                           </div>
@@ -6199,7 +6199,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
                 {/* Member Platform Audit Logs */}
                 <div className="space-y-2">
-                  <h3 className="font-bold text-xs text-[#0B1F18] dark:text-white">
+                  <h3 className="font-bold text-xs text-[#11255E] dark:text-white">
                     {tr(
                       `سجل تدقيق المنصة للعضو (platformAuditLogs: ${memberAudits.length})`,
                       `Member Platform Audit Trail (${memberAudits.length})`,
@@ -6207,7 +6207,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                     )}
                   </h3>
                   {memberAudits.length === 0 ? (
-                    <div className="p-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-500 text-[11px]">
+                    <div className="p-3 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] text-slate-500 text-[11px]">
                       {tr('لا توجد سجلات تدقيق خاصة بهذا العضو.', 'No audit logs for this member.', 'کوئی آڈٹ ریکارڈ نہیں۔')}
                     </div>
                   ) : (
@@ -6215,7 +6215,7 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                       {memberAudits.slice(0, 10).map((log) => (
                         <div
                           key={log.id}
-                          className="p-2.5 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#0F261E] space-y-0.5"
+                          className="p-2.5 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#0D1E4A] space-y-0.5"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-bold text-[11px] text-[#0E7C5B] dark:text-[#6FD3AE]">

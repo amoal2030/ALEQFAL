@@ -202,15 +202,15 @@ export const SubscriptionBlockedView: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#F3F7F1] dark:bg-[#0B1F18] text-[#0B1F18] dark:text-white transition-colors"
+      className="min-h-screen flex flex-col bg-[#EEF2FB] dark:bg-[#11255E] text-[#11255E] dark:text-white transition-colors"
       dir={direction}
     >
       {/* Top Bar */}
-      <header className="bg-white/95 dark:bg-[#0B1F18]/95 backdrop-blur-md border-b border-[#D9E8DD] dark:border-[#234534] sticky top-0 z-30">
+      <header className="bg-white/95 dark:bg-[#11255E]/95 backdrop-blur-md border-b border-[#D7E0F2] dark:border-[#2A3F73] sticky top-0 z-30">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <BrandLogo size="sm" />
-            <span className="font-extrabold text-sm sm:text-base text-[#0B1F18] dark:text-white truncate">
+            <span className="font-extrabold text-sm sm:text-base text-[#11255E] dark:text-white truncate">
               {t('brandName')} | {t('brandSub')}
             </span>
           </div>
@@ -220,13 +220,13 @@ export const SubscriptionBlockedView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLangMenuOpen(!langMenuOpen)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#12291F] text-xs font-semibold text-[#0B1F18] dark:text-slate-200 hover:border-[#0E7C5B]/50 transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#162E6B] text-xs font-semibold text-[#11255E] dark:text-slate-200 hover:border-[#0E7C5B]/50 transition-colors"
               >
                 <Globe className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                 <span className="uppercase">{language}</span>
               </button>
               {langMenuOpen && (
-                <div className="absolute end-0 mt-1.5 w-32 rounded-xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] shadow-xl py-1 z-40">
+                <div className="absolute end-0 mt-1.5 w-32 rounded-xl bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] shadow-xl py-1 z-40">
                   {languages.map((l) => (
                     <button
                       key={l.code}
@@ -238,7 +238,7 @@ export const SubscriptionBlockedView: React.FC = () => {
                       className={`w-full px-3 py-2 text-start text-xs font-medium ${
                         language === l.code
                           ? 'text-[#0E7C5B] dark:text-[#6FD3AE] bg-[#0E7C5B]/10 font-bold'
-                          : 'text-[#0B1F18] dark:text-slate-200 hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]'
+                          : 'text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#22386B]'
                       }`}
                     >
                       {l.label}
@@ -251,20 +251,20 @@ export const SubscriptionBlockedView: React.FC = () => {
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#12291F] text-slate-600 dark:text-slate-300 hover:border-[#0E7C5B]/50 transition-colors"
+              className="p-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#162E6B] text-slate-600 dark:text-slate-300 hover:border-[#0E7C5B]/50 transition-colors"
               aria-label={theme === 'dark' ? t('lightMode') : t('darkMode')}
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-[#08C99B]" />
               ) : (
-                <Moon className="w-4 h-4 text-[#0B1F18]" />
+                <Moon className="w-4 h-4 text-[#11255E]" />
               )}
             </button>
 
             <button
               type="button"
               onClick={() => logout()}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#D9E8DD] dark:border-[#234534] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400 hover:border-rose-200 dark:hover:border-rose-500/30 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400 hover:border-rose-200 dark:hover:border-rose-500/30 transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{t('navLogout')}</span>
@@ -275,7 +275,7 @@ export const SubscriptionBlockedView: React.FC = () => {
 
       {/* Main Content */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl shadow-xs p-5 sm:p-8 space-y-6">
+        <div className="w-full max-w-2xl bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl shadow-xs p-5 sm:p-8 space-y-6">
           {/* Status Banner */}
           <div className="flex items-start gap-3.5">
             <div
@@ -284,7 +284,7 @@ export const SubscriptionBlockedView: React.FC = () => {
               <IconComponent className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <h1 className="text-lg sm:text-xl font-extrabold text-[#0B1F18] dark:text-white">
+              <h1 className="text-lg sm:text-xl font-extrabold text-[#11255E] dark:text-white">
                 {statusTitle}
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -294,12 +294,12 @@ export const SubscriptionBlockedView: React.FC = () => {
           </div>
 
           {/* Organization Subscription Summary */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-xs">
             <div>
               <span className="text-slate-500 dark:text-slate-400 block mb-0.5">
                 {t('subOrgNameLabel')}
               </span>
-              <span className="font-extrabold text-[#0B1F18] dark:text-white text-sm">
+              <span className="font-extrabold text-[#11255E] dark:text-white text-sm">
                 {currentOrg?.name || '—'}
               </span>
             </div>
@@ -308,7 +308,7 @@ export const SubscriptionBlockedView: React.FC = () => {
               <span className="text-slate-500 dark:text-slate-400 block mb-0.5">
                 {t('subPlanLabel')}
               </span>
-              <span className="font-bold text-[#0B1F18] dark:text-white text-sm">
+              <span className="font-bold text-[#11255E] dark:text-white text-sm">
                 {isBillingExemptOrg
                   ? language === 'en'
                     ? 'Permanent Full Exemption (0 SAR)'
@@ -326,7 +326,7 @@ export const SubscriptionBlockedView: React.FC = () => {
                 <span className="text-slate-500 dark:text-slate-400 block mb-0.5">
                   {t('subStartDateLabel')}
                 </span>
-                <span className="font-mono font-bold text-[#0B1F18] dark:text-white tabular-nums" dir="ltr">
+                <span className="font-mono font-bold text-[#11255E] dark:text-white tabular-nums" dir="ltr">
                   {formatDateDisplay(subscriptionEvaluation.startDate)}
                 </span>
               </div>
@@ -355,7 +355,7 @@ export const SubscriptionBlockedView: React.FC = () => {
             )}
 
             {currentOrg?.subscriptionNote && (
-              <div className="sm:col-span-2 pt-2 border-t border-[#D9E8DD] dark:border-[#234534]">
+              <div className="sm:col-span-2 pt-2 border-t border-[#D7E0F2] dark:border-[#2A3F73]">
                 <span className="text-slate-500 dark:text-slate-400 block mb-0.5">
                   {t('subNoteLabel')}
                 </span>
@@ -371,7 +371,7 @@ export const SubscriptionBlockedView: React.FC = () => {
             <div className="space-y-4">
               {!isNoPaidBranches && !isBillingExemptOrg && (
                 <div className="space-y-2">
-                  <label className="block text-xs font-bold text-[#0B1F18] dark:text-slate-200">
+                  <label className="block text-xs font-bold text-[#11255E] dark:text-slate-200">
                     {t('subSelectDuration')}
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -385,7 +385,7 @@ export const SubscriptionBlockedView: React.FC = () => {
                           className={`p-2.5 rounded-xl border text-start transition-all ${
                             active
                               ? 'border-[#0E7C5B] bg-[#0E7C5B]/10 text-[#0E7C5B] dark:text-[#6FD3AE] font-bold ring-1 ring-[#0E7C5B]/25'
-                              : 'border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-700 dark:text-slate-300 hover:border-[#0E7C5B]/40'
+                              : 'border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] text-slate-700 dark:text-slate-300 hover:border-[#0E7C5B]/40'
                           }`}
                         >
                           <div className="text-xs sm:text-sm">
@@ -400,12 +400,12 @@ export const SubscriptionBlockedView: React.FC = () => {
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                  <span className="font-bold text-[#0B1F18] dark:text-slate-200">{t('subPreviewMessageLabel')}</span>
+                  <span className="font-bold text-[#11255E] dark:text-slate-200">{t('subPreviewMessageLabel')}</span>
                   <span className="font-mono" dir="ltr">
                     +{SUBSCRIPTION_WHATSAPP_LOCAL}
                   </span>
                 </div>
-                <pre className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap font-sans leading-relaxed">
+                <pre className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap font-sans leading-relaxed">
                   {whatsappRequest.message}
                 </pre>
               </div>
@@ -425,7 +425,7 @@ export const SubscriptionBlockedView: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleCopyMessage}
-                  className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#0F261E] text-[#0B1F18] dark:text-slate-200 hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C] transition-colors"
+                  className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#0D1E4A] text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#22386B] transition-colors"
                 >
                   {copied ? <Check className="w-4 h-4 text-[#08C99B]" /> : <Copy className="w-4 h-4" />}
                   <span>{copied ? t('subCopiedMessage') : t('subCopyMessage')}</span>
@@ -440,7 +440,7 @@ export const SubscriptionBlockedView: React.FC = () => {
           )}
 
           {/* Refresh & Logout */}
-          <div className="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-[#D9E8DD] dark:border-[#234534]">
+          <div className="flex flex-col sm:flex-row gap-2.5 pt-2 border-t border-[#D7E0F2] dark:border-[#2A3F73]">
             <button
               type="button"
               onClick={handleRefreshStatus}
@@ -454,7 +454,7 @@ export const SubscriptionBlockedView: React.FC = () => {
             <button
               type="button"
               onClick={() => logout()}
-              className="inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl font-bold text-xs sm:text-sm border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#0F261E] text-[#0B1F18] dark:text-slate-200 hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C] transition-colors"
+              className="inline-flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl font-bold text-xs sm:text-sm border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#0D1E4A] text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#22386B] transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span>{t('navLogout')}</span>

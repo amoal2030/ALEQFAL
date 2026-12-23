@@ -796,7 +796,7 @@ export const SettingsView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-[#0B1F18] dark:text-white flex items-center gap-2">
+          <h2 className="text-lg sm:text-xl font-bold text-[#11255E] dark:text-white flex items-center gap-2">
             <Settings className="w-5 h-5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
             <span>{tr('إعدادات المؤسسة والنظام', 'Organization & System Settings', 'ادارے اور سسٹم کی ترتیبات')}</span>
           </h2>
@@ -821,13 +821,13 @@ export const SettingsView: React.FC = () => {
         {/* Left Column (2 Cols): Core Settings */}
         <div className="lg:col-span-2 space-y-6">
           {/* Card: Organization Logo */}
-          <section className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 sm:p-6 shadow-sm space-y-4">
-            <div className="flex items-center gap-3 pb-4 border-b border-[#E4EFE6] dark:border-[#234534]">
+          <section className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] p-5 sm:p-6 shadow-sm space-y-4">
+            <div className="flex items-center gap-3 pb-4 border-b border-[#E1E9F7] dark:border-[#2A3F73]">
               <div className="w-10 h-10 rounded-xl bg-[#0E7C5B]/10 border border-[#0E7C5B]/20 text-[#0E7C5B] dark:text-[#6FD3AE] flex items-center justify-center">
                 <ImagePlus className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#0B1F18] dark:text-white">
+                <h3 className="text-sm font-bold text-[#11255E] dark:text-white">
                   {tr('شعار المؤسسة', 'Organization Logo', 'ادارے کا لوگو')}
                 </h3>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -841,7 +841,7 @@ export const SettingsView: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap items-center gap-4">
-              <div className="w-20 h-20 rounded-2xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] flex items-center justify-center overflow-hidden shrink-0">
+              <div className="w-20 h-20 rounded-2xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-center overflow-hidden shrink-0">
                 {currentOrg?.logoDataUrl ? (
                   <img
                     src={currentOrg.logoDataUrl}
@@ -917,13 +917,13 @@ export const SettingsView: React.FC = () => {
           </section>
 
           {/* Card 1: Organization Details */}
-          <section className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 sm:p-6 shadow-sm space-y-5">
-            <div className="flex items-center gap-3 pb-4 border-b border-[#E4EFE6] dark:border-[#234534]">
+          <section className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] p-5 sm:p-6 shadow-sm space-y-5">
+            <div className="flex items-center gap-3 pb-4 border-b border-[#E1E9F7] dark:border-[#2A3F73]">
               <div className="w-10 h-10 rounded-xl bg-[#0E7C5B]/10 border border-[#0E7C5B]/20 text-[#0E7C5B] dark:text-[#6FD3AE] flex items-center justify-center">
                 <Building2 className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#0B1F18] dark:text-white">
+                <h3 className="text-sm font-bold text-[#11255E] dark:text-white">
                   {tr('بيانات المؤسسة المعتمدة', 'Verified Organization Profile', 'تصدیق شدہ ادارے کی معلومات')}
                 </h3>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -937,35 +937,35 @@ export const SettingsView: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1">
+              <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1">
                 <span className="text-slate-500 dark:text-slate-400 block font-medium">
                   {tr('اسم المؤسسة', 'Organization Name', 'ادارے کا نام')}
                 </span>
-                <span className="text-[#0B1F18] dark:text-white font-bold text-sm">
+                <span className="text-[#11255E] dark:text-white font-bold text-sm">
                   {currentOrg?.name || tr('غير محدد', 'Not specified', 'غیر متعین')}
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1">
+              <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1">
                 <span className="text-slate-500 dark:text-slate-400 block font-medium">
                   {tr('معرف المنشأة (Org ID)', 'Organization ID', 'ادارہ آئی ڈی (Org ID)')}
                 </span>
-                <span className="text-[#0B1F18] dark:text-slate-200 font-mono font-medium truncate block" dir="ltr">
+                <span className="text-[#11255E] dark:text-slate-200 font-mono font-medium truncate block" dir="ltr">
                   {currentOrg?.id || tr('غير محدد', 'Not specified', 'غیر متعین')}
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1">
+              <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1">
                 <span className="text-slate-500 dark:text-slate-400 block font-medium">
                   {tr('السجل التجاري', 'Commercial Registration', 'کمرشل رجسٹریشن')}
                 </span>
-                <span className="text-[#0B1F18] dark:text-white font-bold">
+                <span className="text-[#11255E] dark:text-white font-bold">
                   {currentOrg?.commercialRegistration ||
                     tr('لا يوجد رقم مسجل', 'Not registered', 'درج نہیں')}
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1">
+              <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1">
                 <span className="text-slate-500 dark:text-slate-400 block font-medium">
                   {tr('العملة الأساسية', 'Primary Currency', 'بنیادی کرنسی')}
                 </span>
@@ -974,11 +974,11 @@ export const SettingsView: React.FC = () => {
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1">
+              <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1">
                 <span className="text-slate-500 dark:text-slate-400 block font-medium">
                   {tr('نوع النشاط التجاري', 'Business Sector', 'کاروباری شعبہ')}
                 </span>
-                <span className="text-[#0B1F18] dark:text-white font-medium">
+                <span className="text-[#11255E] dark:text-white font-medium">
                   {currentOrg?.activityType === 'restaurant'
                     ? tr('مطاعم وكافيهات', 'Restaurants & Cafés', 'ریستوران اور کیفے')
                     : currentOrg?.activityType === 'retail'
@@ -989,14 +989,14 @@ export const SettingsView: React.FC = () => {
                 </span>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1">
+              <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1">
                 <span className="text-slate-500 dark:text-slate-400 block font-medium">
                   {tr('الفرع النشط الحالي', 'Current Active Branch', 'موجودہ فعال برانچ')}
                 </span>
                 <select
                   value={currentBranch?.id || ''}
                   onChange={(e) => handleBranchSwitch(e.target.value)}
-                  className="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-[#0B1F18] dark:text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
+                  className="w-full mt-1 px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] text-[#11255E] dark:text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#0E7C5B]/30 focus:border-[#0E7C5B]"
                 >
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -1009,14 +1009,14 @@ export const SettingsView: React.FC = () => {
           </section>
 
           {/* Card 2: Google Drive Organization Link (Owner Only) */}
-          <section className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 sm:p-6 shadow-sm space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E4EFE6] dark:border-[#234534]">
+          <section className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] p-5 sm:p-6 shadow-sm space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E1E9F7] dark:border-[#2A3F73]">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#0E7C5B]/10 border border-[#0E7C5B]/20 text-[#0E7C5B] dark:text-[#6FD3AE] flex items-center justify-center">
                   <HardDrive className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#0B1F18] dark:text-white flex items-center gap-2">
+                  <h3 className="text-sm font-bold text-[#11255E] dark:text-white flex items-center gap-2">
                     <span>{tr('ربط Google Drive', 'Google Drive Connection', 'Google Drive کنکشن')}</span>
                   </h3>
                   <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -1037,7 +1037,7 @@ export const SettingsView: React.FC = () => {
                     <span>{tr('مرتبط بحساب المالك', 'Linked to Owner Account', 'مالک کے اکاؤنٹ سے منسلک')}</span>
                   </div>
                 ) : (
-                  <div className="flex items-center gap-2 px-3 py-1 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-slate-500 dark:text-slate-400 text-xs font-medium">
+                  <div className="flex items-center gap-2 px-3 py-1 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-slate-500 dark:text-slate-400 text-xs font-medium">
                     <span className="w-2 h-2 rounded-full bg-slate-400" />
                     <span>{tr('غير مرتبط', 'Disconnected', 'منسلک نہیں')}</span>
                   </div>
@@ -1062,7 +1062,7 @@ export const SettingsView: React.FC = () => {
                 )}
 
                 {driveSession && (
-                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#0E7C5B]/30 text-[#0E7C5B] dark:text-[#6FD3AE] text-[11px] font-bold">
+                  <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#0E7C5B]/30 text-[#0E7C5B] dark:text-[#6FD3AE] text-[11px] font-bold">
                     <Clock className="w-3 h-3" />
                     <span>
                       {tr('جلسة تفويض نشطة:', 'Active OAuth Session:', 'فعال سیشن:')}{' '}
@@ -1115,7 +1115,7 @@ export const SettingsView: React.FC = () => {
                     'Missing environment variable',
                     'ماحول کا متغیر موجود نہیں'
                   )}{' '}
-                  <code className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-[#0F261E] font-mono text-[#0E7C5B] dark:text-[#6FD3AE]">
+                  <code className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-[#0D1E4A] font-mono text-[#0E7C5B] dark:text-[#6FD3AE]">
                     VITE_GOOGLE_DRIVE_CLIENT_ID
                   </code>{' '}
                   {tr(
@@ -1129,8 +1129,8 @@ export const SettingsView: React.FC = () => {
 
             {/* Strict Owner Gate */}
             {!isOrgOwner ? (
-              <div className="p-4 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-xs space-y-2">
-                <div className="flex items-center gap-2 text-[#0B1F18] dark:text-slate-200 font-bold">
+              <div className="p-4 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-xs space-y-2">
+                <div className="flex items-center gap-2 text-[#11255E] dark:text-slate-200 font-bold">
                   <ShieldAlert className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                   <span>{tr('خاص بمالك المؤسسة المعتمد فقط:', 'Organization Owner Only:', 'صرف ادارے کے مالک کے لیے:')}</span>
                 </div>
@@ -1143,8 +1143,8 @@ export const SettingsView: React.FC = () => {
                 </p>
               </div>
             ) : !isGoogleProviderPresent ? (
-              <div className="p-4 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-xs space-y-2">
-                <div className="flex items-center gap-2 text-[#0B1F18] dark:text-slate-200 font-bold">
+              <div className="p-4 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-xs space-y-2">
+                <div className="flex items-center gap-2 text-[#11255E] dark:text-slate-200 font-bold">
                   <AlertCircle className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                   <span>
                     {tr(
@@ -1165,11 +1165,11 @@ export const SettingsView: React.FC = () => {
             ) : currentOrg?.driveConnected ? (
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-                  <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1">
+                  <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1">
                     <span className="text-slate-500 dark:text-slate-400 block text-[11px]">
                       {tr('حساب Google المرتبط', 'Linked Google Account', 'منسلک Google اکاؤنٹ')}
                     </span>
-                    <span className="font-bold text-[#0B1F18] dark:text-white truncate block" dir="ltr">
+                    <span className="font-bold text-[#11255E] dark:text-white truncate block" dir="ltr">
                       {currentOrg.driveAccountEmail || currentOrg.ownerEmail}
                     </span>
                     <span className="text-[11px] text-[#0E7C5B] dark:text-[#6FD3AE] block truncate">
@@ -1177,11 +1177,11 @@ export const SettingsView: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1">
+                  <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1">
                     <span className="text-slate-500 dark:text-slate-400 block text-[11px]">
                       {tr('تاريخ الربط والتحقق', 'Linked & Verified At', 'کنکشن اور تصدیق کی تاریخ')}
                     </span>
-                    <span className="font-bold text-[#0B1F18] dark:text-white block">
+                    <span className="font-bold text-[#11255E] dark:text-white block">
                       {currentOrg.driveLinkedAt
                         ? new Date(currentOrg.driveLinkedAt).toLocaleString(dateLocale)
                         : tr('مربوط', 'Linked', 'منسلک')}
@@ -1191,11 +1191,11 @@ export const SettingsView: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1">
+                  <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1">
                     <span className="text-slate-500 dark:text-slate-400 block text-[11px]">
                       {tr('تفويض الجلسة المؤقت (RAM)', 'In-Memory OAuth Token (RAM)', 'عارضی سیشن ٹوکن (RAM)')}
                     </span>
-                    <span className="font-bold text-[#0B1F18] dark:text-white block">
+                    <span className="font-bold text-[#11255E] dark:text-white block">
                       {driveSession
                         ? tr(
                             `نشط (${remainingMinutes > 0 ? `${remainingMinutes} دقيقة متبقية` : 'أقل من دقيقة'})`,
@@ -1267,9 +1267,9 @@ export const SettingsView: React.FC = () => {
 
                 {/* Organization Root Folder Card */}
                 {currentOrg.driveFolderId && (
-                  <div className="p-4 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-3 text-xs">
+                  <div className="p-4 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-3 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 font-bold text-[#0B1F18] dark:text-white">
+                      <div className="flex items-center gap-2 font-bold text-[#11255E] dark:text-white">
                         <FolderCheck className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE] shrink-0" />
                         <span>{tr('مجلد المؤسسة في Drive:', 'Organization Drive Folder:', 'Drive میں ادارے کا فولڈر:')}</span>
                         <span className="text-[#0E7C5B] dark:text-[#6FD3AE] font-mono text-[11px] sm:text-xs">
@@ -1299,8 +1299,8 @@ export const SettingsView: React.FC = () => {
                     </div>
 
                     {branches.length > 0 && (
-                      <div className="pt-2 border-t border-[#D9E8DD] dark:border-[#234534] space-y-2">
-                        <div className="flex items-center gap-1.5 font-bold text-[#0B1F18] dark:text-slate-200 text-[11px]">
+                      <div className="pt-2 border-t border-[#D7E0F2] dark:border-[#2A3F73] space-y-2">
+                        <div className="flex items-center gap-1.5 font-bold text-[#11255E] dark:text-slate-200 text-[11px]">
                           <FolderTree className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                           <span>
                             {tr(
@@ -1322,10 +1322,10 @@ export const SettingsView: React.FC = () => {
                             return (
                               <div
                                 key={branch.id}
-                                className="p-2.5 rounded-lg bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] flex items-center justify-between gap-2"
+                                className="p-2.5 rounded-lg bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] flex items-center justify-between gap-2"
                               >
                                 <div className="min-w-0">
-                                  <div className="font-bold text-[#0B1F18] dark:text-slate-200 truncate">
+                                  <div className="font-bold text-[#11255E] dark:text-slate-200 truncate">
                                     {branch.name} - {branch.code}
                                   </div>
                                   <div className="text-[10px] text-slate-400 truncate">
@@ -1353,7 +1353,7 @@ export const SettingsView: React.FC = () => {
                                     )}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="px-2 py-1 rounded bg-[#F3F7F1] dark:bg-[#0F261E] hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] text-slate-600 dark:text-slate-300 text-[10px] font-bold shrink-0 inline-flex items-center gap-1"
+                                    className="px-2 py-1 rounded bg-[#EEF2FB] dark:bg-[#0D1E4A] hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] text-slate-600 dark:text-slate-300 text-[10px] font-bold shrink-0 inline-flex items-center gap-1"
                                   >
                                     <span>{tr('فتح', 'Open', 'کھولیں')}</span>
                                     <ExternalLink className="w-3 h-3" />
@@ -1367,8 +1367,8 @@ export const SettingsView: React.FC = () => {
                     )}
 
                     {/* Unified Google Drive Folder Structure Summary */}
-                    <div className="pt-2 border-t border-[#D9E8DD] dark:border-[#234534] space-y-2">
-                      <div className="font-bold text-[#0B1F18] dark:text-slate-200 text-[11px]">
+                    <div className="pt-2 border-t border-[#D7E0F2] dark:border-[#2A3F73] space-y-2">
+                      <div className="font-bold text-[#11255E] dark:text-slate-200 text-[11px]">
                         {tr(
                           'الهيكل المؤسسي الموحّد المعتمد للأرشيف:',
                           'Approved Unified Organization Archive Hierarchy:',
@@ -1376,7 +1376,7 @@ export const SettingsView: React.FC = () => {
                         )}
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                        <div className="p-2.5 rounded-lg bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] space-y-1.5">
+                        <div className="p-2.5 rounded-lg bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1.5">
                           <div className="font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">
                             {tr(
                               'أرشيف الفروع اليومي المصنّف حسب نوع العملية:',
@@ -1398,7 +1398,7 @@ export const SettingsView: React.FC = () => {
                             )}
                           </div>
                         </div>
-                        <div className="p-2.5 rounded-lg bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] space-y-1.5">
+                        <div className="p-2.5 rounded-lg bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1.5">
                           <div className="font-bold text-[#0A6649] dark:text-[#08C99B]">
                             {tr('مستندات المؤسسة العامة:', 'Organization General Documents:', 'ادارے کی اہم دستاویزات:')}
                           </div>
@@ -1446,7 +1446,7 @@ export const SettingsView: React.FC = () => {
                     type="button"
                     onClick={handleVerifyDriveHealth}
                     disabled={healthCheckLoading || syncLoading || driveLoading || disconnectLoading || !isOAuthConfigured}
-                    className="px-4 py-2.5 rounded-xl text-xs font-bold text-[#0B1F18] bg-[#08C99B] hover:bg-[#06B48A] disabled:opacity-50 shadow-sm flex items-center gap-2 transition-all active:scale-95"
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold text-[#11255E] bg-[#08C99B] hover:bg-[#06B48A] disabled:opacity-50 shadow-sm flex items-center gap-2 transition-all active:scale-95"
                   >
                     <ShieldCheck className={`w-4 h-4 ${healthCheckLoading ? 'animate-pulse' : ''}`} />
                     <span>
@@ -1480,7 +1480,7 @@ export const SettingsView: React.FC = () => {
                     type="button"
                     onClick={handleRunReadOnlyDriveInventory}
                     disabled={inventoryLoading || syncLoading || healthCheckLoading || driveLoading || disconnectLoading || !driveSession}
-                    className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#0B1F18] dark:text-slate-200 bg-[#F3F7F1] dark:bg-[#0F261E] hover:border-[#0E7C5B]/50 border border-[#D9E8DD] dark:border-[#234534] disabled:opacity-50 flex items-center gap-2 transition-colors"
+                    className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#11255E] dark:text-slate-200 bg-[#EEF2FB] dark:bg-[#0D1E4A] hover:border-[#0E7C5B]/50 border border-[#D7E0F2] dark:border-[#2A3F73] disabled:opacity-50 flex items-center gap-2 transition-colors"
                   >
                     <FolderTree className={`w-3.5 h-3.5 ${inventoryLoading ? 'animate-pulse' : ''}`} />
                     <span>
@@ -1494,7 +1494,7 @@ export const SettingsView: React.FC = () => {
                     type="button"
                     onClick={handleConnectDrive}
                     disabled={driveLoading || syncLoading || healthCheckLoading || disconnectLoading || !isOAuthConfigured}
-                    className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#0B1F18] dark:text-slate-200 bg-[#F3F7F1] dark:bg-[#0F261E] hover:border-[#0E7C5B]/50 border border-[#D9E8DD] dark:border-[#234534] disabled:opacity-50 flex items-center gap-2 transition-colors"
+                    className="px-3.5 py-2.5 rounded-xl text-xs font-bold text-[#11255E] dark:text-slate-200 bg-[#EEF2FB] dark:bg-[#0D1E4A] hover:border-[#0E7C5B]/50 border border-[#D7E0F2] dark:border-[#2A3F73] disabled:opacity-50 flex items-center gap-2 transition-colors"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${driveLoading ? 'animate-spin' : ''}`} />
                     <span>
@@ -1538,7 +1538,7 @@ export const SettingsView: React.FC = () => {
                           type="button"
                           onClick={() => setConfirmDisconnect(false)}
                           disabled={disconnectLoading}
-                          className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-300 font-bold text-xs"
+                          className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] text-slate-600 dark:text-slate-300 font-bold text-xs"
                         >
                           {tr('إلغاء', 'Cancel', 'منسوخ')}
                         </button>
@@ -1549,7 +1549,7 @@ export const SettingsView: React.FC = () => {
               </div>
             ) : (
               /* Disconnected State */
-              <div className="p-4 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-3.5 text-xs">
+              <div className="p-4 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-3.5 text-xs">
                 <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
                   {language === 'ar' ? (
                     <>
@@ -1558,11 +1558,11 @@ export const SettingsView: React.FC = () => {
                         {googleProvider?.email || currentOrg?.ownerEmail}
                       </span>
                       ، سيطلب النظام تفويض نطاق{' '}
-                      <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#12291F] font-mono text-[#0E7C5B] dark:text-[#6FD3AE]">
+                      <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#162E6B] font-mono text-[#0E7C5B] dark:text-[#6FD3AE]">
                         drive.file
                       </code>{' '}
                       فقط، ويتحقق من هوية المالك، ثم ينشئ مجلد المؤسسة{' '}
-                      <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#12291F] font-mono text-[#0E7C5B] dark:text-[#6FD3AE]">
+                      <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#162E6B] font-mono text-[#0E7C5B] dark:text-[#6FD3AE]">
                         AL EQFAL - {currentOrg?.name} - {currentOrg?.id}
                       </code>{' '}
                       وحاوية «الفروع» ومجلدات الفروع داخل Google Drive الخاص بالمالك وفق الهيكل الموحّد.
@@ -1574,11 +1574,11 @@ export const SettingsView: React.FC = () => {
                         {googleProvider?.email || currentOrg?.ownerEmail}
                       </span>{' '}
                       requests only the{' '}
-                      <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#12291F] font-mono text-[#0E7C5B] dark:text-[#6FD3AE]">
+                      <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#162E6B] font-mono text-[#0E7C5B] dark:text-[#6FD3AE]">
                         drive.file
                       </code>{' '}
                       scope, verifies owner identity, and creates{' '}
-                      <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#12291F] font-mono text-[#0E7C5B] dark:text-[#6FD3AE]">
+                      <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#162E6B] font-mono text-[#0E7C5B] dark:text-[#6FD3AE]">
                         AL EQFAL - {currentOrg?.name} - {currentOrg?.id}
                       </code>{' '}
                       with the «الفروع» container and unified branch folders inside the owner&apos;s Google Drive.
@@ -1590,11 +1590,11 @@ export const SettingsView: React.FC = () => {
                         {googleProvider?.email || currentOrg?.ownerEmail}
                       </span>{' '}
                       منسلک کرنے پر سسٹم صرف{' '}
-                      <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#12291F] font-mono text-[#0E7C5B] dark:text-[#6FD3AE]">
+                      <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#162E6B] font-mono text-[#0E7C5B] dark:text-[#6FD3AE]">
                         drive.file
                       </code>{' '}
                       کی اجازت طلب کرے گا اور مالک کے Google Drive میں{' '}
-                      <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#12291F] font-mono text-[#0E7C5B] dark:text-[#6FD3AE]">
+                      <code className="px-1.5 py-0.5 rounded bg-white dark:bg-[#162E6B] font-mono text-[#0E7C5B] dark:text-[#6FD3AE]">
                         AL EQFAL - {currentOrg?.name} - {currentOrg?.id}
                       </code>{' '}
                       اور «الفروع» کے اندر برانچ فولڈرز بنائے گا۔
@@ -1626,13 +1626,13 @@ export const SettingsView: React.FC = () => {
           </section>
 
           {/* Card 3: Appearance & Language Preferences */}
-          <section className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 sm:p-6 shadow-sm space-y-5">
-            <div className="flex items-center gap-3 pb-4 border-b border-[#E4EFE6] dark:border-[#234534]">
+          <section className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] p-5 sm:p-6 shadow-sm space-y-5">
+            <div className="flex items-center gap-3 pb-4 border-b border-[#E1E9F7] dark:border-[#2A3F73]">
               <div className="w-10 h-10 rounded-xl bg-[#0E7C5B]/10 border border-[#0E7C5B]/20 text-[#0E7C5B] dark:text-[#6FD3AE] flex items-center justify-center">
                 <Globe className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#0B1F18] dark:text-white">
+                <h3 className="text-sm font-bold text-[#11255E] dark:text-white">
                   {tr('تفضيلات العرض واللغة', 'Appearance & Language Preferences', 'ڈسپلے اور زبان کی ترجیحات')}
                 </h3>
                 <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -1648,7 +1648,7 @@ export const SettingsView: React.FC = () => {
             <div className="space-y-4">
               {/* Language Selection */}
               <div>
-                <label className="block text-xs font-bold text-[#0B1F18] dark:text-slate-200 mb-2">
+                <label className="block text-xs font-bold text-[#11255E] dark:text-slate-200 mb-2">
                   {tr('لغة النظام (System Language)', 'System Language', 'سسٹم کی زبان')}
                 </label>
                 <div className="grid grid-cols-3 gap-2 sm:gap-3">
@@ -1658,7 +1658,7 @@ export const SettingsView: React.FC = () => {
                     className={`p-3 rounded-xl border text-center transition-all ${
                       language === 'ar'
                         ? 'bg-[#0E7C5B]/12 border-[#0E7C5B]/50 text-[#0E7C5B] dark:text-[#6FD3AE] font-bold shadow-sm'
-                        : 'bg-[#F3F7F1] dark:bg-[#0F261E] border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-400 hover:border-[#0E7C5B]/35'
+                        : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] border-[#D7E0F2] dark:border-[#2A3F73] text-slate-600 dark:text-slate-400 hover:border-[#0E7C5B]/35'
                     }`}
                   >
                     <span className="text-base block mb-0.5">🇸🇦</span>
@@ -1672,7 +1672,7 @@ export const SettingsView: React.FC = () => {
                     className={`p-3 rounded-xl border text-center transition-all ${
                       language === 'en'
                         ? 'bg-[#0E7C5B]/12 border-[#0E7C5B]/50 text-[#0E7C5B] dark:text-[#6FD3AE] font-bold shadow-sm'
-                        : 'bg-[#F3F7F1] dark:bg-[#0F261E] border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-400 hover:border-[#0E7C5B]/35'
+                        : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] border-[#D7E0F2] dark:border-[#2A3F73] text-slate-600 dark:text-slate-400 hover:border-[#0E7C5B]/35'
                     }`}
                   >
                     <span className="text-base block mb-0.5">🇬🇧</span>
@@ -1686,7 +1686,7 @@ export const SettingsView: React.FC = () => {
                     className={`p-3 rounded-xl border text-center transition-all ${
                       language === 'ur'
                         ? 'bg-[#0E7C5B]/12 border-[#0E7C5B]/50 text-[#0E7C5B] dark:text-[#6FD3AE] font-bold shadow-sm'
-                        : 'bg-[#F3F7F1] dark:bg-[#0F261E] border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-400 hover:border-[#0E7C5B]/35'
+                        : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] border-[#D7E0F2] dark:border-[#2A3F73] text-slate-600 dark:text-slate-400 hover:border-[#0E7C5B]/35'
                     }`}
                   >
                     <span className="text-base block mb-0.5">🇵🇰</span>
@@ -1698,7 +1698,7 @@ export const SettingsView: React.FC = () => {
 
               {/* Theme Selection */}
               <div>
-                <label className="block text-xs font-bold text-[#0B1F18] dark:text-slate-200 mb-2">
+                <label className="block text-xs font-bold text-[#11255E] dark:text-slate-200 mb-2">
                   {tr('سمة الألوان (Theme Mode)', 'Theme Mode', 'تھیم موڈ')}
                 </label>
                 <div className="grid grid-cols-2 gap-3">
@@ -1708,7 +1708,7 @@ export const SettingsView: React.FC = () => {
                     className={`p-3 rounded-xl border flex items-center justify-center gap-2.5 transition-all ${
                       theme === 'dark'
                         ? 'bg-[#0E7C5B]/12 border-[#0E7C5B]/50 text-[#0E7C5B] dark:text-[#6FD3AE] font-bold shadow-sm'
-                        : 'bg-[#F3F7F1] dark:bg-[#0F261E] border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-400'
+                        : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] border-[#D7E0F2] dark:border-[#2A3F73] text-slate-600 dark:text-slate-400'
                     }`}
                   >
                     <Moon className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
@@ -1723,7 +1723,7 @@ export const SettingsView: React.FC = () => {
                     className={`p-3 rounded-xl border flex items-center justify-center gap-2.5 transition-all ${
                       theme === 'light'
                         ? 'bg-[#0E7C5B]/12 border-[#0E7C5B]/50 text-[#0E7C5B] dark:text-[#6FD3AE] font-bold shadow-sm'
-                        : 'bg-[#F3F7F1] dark:bg-[#0F261E] border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-400'
+                        : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] border-[#D7E0F2] dark:border-[#2A3F73] text-slate-600 dark:text-slate-400'
                     }`}
                   >
                     <Sun className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
@@ -1739,18 +1739,18 @@ export const SettingsView: React.FC = () => {
 
         {/* Right Column (1 Col): System Architecture & Readiness */}
         <div className="space-y-6">
-          <section className="bg-white dark:bg-[#12291F] rounded-2xl border border-[#D9E8DD] dark:border-[#234534] p-5 shadow-sm space-y-4">
+          <section className="bg-white dark:bg-[#162E6B] rounded-2xl border border-[#D7E0F2] dark:border-[#2A3F73] p-5 shadow-sm space-y-4">
             <div className="flex items-center gap-2 text-[#0E7C5B] dark:text-[#6FD3AE] font-bold text-xs uppercase tracking-wider">
               <ShieldCheck className="w-4 h-4" />
               <span>{tr('جاهزية النظام والأمان', 'System Readiness & Security', 'سسٹم کی تیاری اور تحفظ')}</span>
             </div>
 
             <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300">
-              <div className="p-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1">
+              <div className="p-3 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1">
                 <span className="text-slate-400 block text-[11px]">
                   {tr('البنية السحابية', 'Cloud Infrastructure', 'کلاؤڈ انفراسٹرکچر')}
                 </span>
-                <span className="font-bold text-[#0B1F18] dark:text-white flex items-center gap-1.5">
+                <span className="font-bold text-[#11255E] dark:text-white flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-[#08C99B]" />
                   {tr('معاملات ذرية محمية بقواعد Firestore', 'Atomic Firestore Transactions', 'محفوظ ایٹامک Firestore ٹرانزیکشنز')}
                 </span>
@@ -1763,11 +1763,11 @@ export const SettingsView: React.FC = () => {
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] space-y-1">
+              <div className="p-3 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] space-y-1">
                 <span className="text-slate-400 block text-[11px]">
                   {tr('حماية عزل البيانات', 'Data Isolation Security', 'ڈیٹا علیحدگی کا تحفظ')}
                 </span>
-                <span className="font-bold text-[#0B1F18] dark:text-white flex items-center gap-1.5">
+                <span className="font-bold text-[#11255E] dark:text-white flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#0A6649] dark:text-[#08C99B]" />
                   Multi-Tenant Rules Enforced
                 </span>
@@ -1781,7 +1781,7 @@ export const SettingsView: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[#E4EFE6] dark:border-[#234534] flex items-center justify-between text-[11px] text-slate-400">
+            <div className="pt-2 border-t border-[#E1E9F7] dark:border-[#2A3F73] flex items-center justify-between text-[11px] text-slate-400">
               <span>AL EQFAL</span>
               <span className="font-mono text-[#0A6649] dark:text-[#08C99B]">Verified</span>
             </div>

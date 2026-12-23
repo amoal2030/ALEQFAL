@@ -81,16 +81,16 @@ export const SubscriptionRequestView: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#F3F7F1] dark:bg-[#0B1F18] text-[#0B1F18] dark:text-white transition-colors"
+      className="min-h-screen flex flex-col bg-[#EEF2FB] dark:bg-[#11255E] text-[#11255E] dark:text-white transition-colors"
       dir={direction}
     >
       {/* Top Bar */}
-      <header className="bg-white/95 dark:bg-[#0B1F18]/95 backdrop-blur-md border-b border-[#D9E8DD] dark:border-[#234534] sticky top-0 z-30">
+      <header className="bg-white/95 dark:bg-[#11255E]/95 backdrop-blur-md border-b border-[#D7E0F2] dark:border-[#2A3F73] sticky top-0 z-30">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <BrandLogo size="sm" />
             <div className="min-w-0">
-              <span className="font-extrabold text-sm sm:text-base text-[#0B1F18] dark:text-white truncate block">
+              <span className="font-extrabold text-sm sm:text-base text-[#11255E] dark:text-white truncate block">
                 {t('brandName')} | {t('brandSub')}
               </span>
             </div>
@@ -101,13 +101,13 @@ export const SubscriptionRequestView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setLangMenuOpen(!langMenuOpen)}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#12291F] text-xs font-semibold text-[#0B1F18] dark:text-slate-200 hover:border-[#0E7C5B]/50 transition-colors"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#162E6B] text-xs font-semibold text-[#11255E] dark:text-slate-200 hover:border-[#0E7C5B]/50 transition-colors"
               >
                 <Globe className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                 <span className="uppercase">{language}</span>
               </button>
               {langMenuOpen && (
-                <div className="absolute end-0 mt-1.5 w-32 rounded-xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] shadow-xl py-1 z-40">
+                <div className="absolute end-0 mt-1.5 w-32 rounded-xl bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] shadow-xl py-1 z-40">
                   {languages.map((l) => (
                     <button
                       key={l.code}
@@ -119,7 +119,7 @@ export const SubscriptionRequestView: React.FC = () => {
                       className={`w-full px-3 py-2 text-start text-xs font-medium ${
                         language === l.code
                           ? 'text-[#0E7C5B] dark:text-[#6FD3AE] bg-[#0E7C5B]/10 font-bold'
-                          : 'text-[#0B1F18] dark:text-slate-200 hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]'
+                          : 'text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#22386B]'
                       }`}
                     >
                       {l.label}
@@ -132,20 +132,20 @@ export const SubscriptionRequestView: React.FC = () => {
             <button
               type="button"
               onClick={toggleTheme}
-              className="p-2 rounded-xl border border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#12291F] text-slate-600 dark:text-slate-300 hover:border-[#0E7C5B]/50 transition-colors"
+              className="p-2 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#162E6B] text-slate-600 dark:text-slate-300 hover:border-[#0E7C5B]/50 transition-colors"
               aria-label={theme === 'dark' ? t('lightMode') : t('darkMode')}
             >
               {theme === 'dark' ? (
                 <Sun className="w-4 h-4 text-[#08C99B]" />
               ) : (
-                <Moon className="w-4 h-4 text-[#0B1F18]" />
+                <Moon className="w-4 h-4 text-[#11255E]" />
               )}
             </button>
 
             <button
               type="button"
               onClick={() => logout()}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#D9E8DD] dark:border-[#234534] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400 hover:border-rose-200 dark:hover:border-rose-500/30 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-400 hover:border-rose-200 dark:hover:border-rose-500/30 transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>{t('navLogout')}</span>
@@ -156,14 +156,14 @@ export const SubscriptionRequestView: React.FC = () => {
 
       {/* Main Content */}
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] rounded-2xl shadow-xs p-5 sm:p-8 space-y-6">
+        <div className="w-full max-w-2xl bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] rounded-2xl shadow-xs p-5 sm:p-8 space-y-6">
           {/* Header */}
           <div className="flex items-start gap-3.5">
             <div className="w-11 h-11 rounded-xl bg-[#0E7C5B]/10 border border-[#0E7C5B]/25 text-[#0E7C5B] dark:text-[#6FD3AE] flex items-center justify-center shrink-0">
               <Building2 className="w-5 h-5" />
             </div>
             <div className="space-y-1">
-              <h1 className="text-lg sm:text-xl font-extrabold text-[#0B1F18] dark:text-white">
+              <h1 className="text-lg sm:text-xl font-extrabold text-[#11255E] dark:text-white">
                 {t('subReqTitle')}
               </h1>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -176,10 +176,10 @@ export const SubscriptionRequestView: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Read-only Google Email */}
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-[#0B1F18] dark:text-slate-200 mb-1.5">
+              <label className="block text-xs font-bold text-[#11255E] dark:text-slate-200 mb-1.5">
                 {t('subReqGoogleEmail')}
               </label>
-              <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-sm text-[#0B1F18] dark:text-slate-200">
+              <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-sm text-[#11255E] dark:text-slate-200">
                 <div className="flex items-center gap-2 min-w-0">
                   <Mail className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE] shrink-0" />
                   <span className="font-mono text-xs sm:text-sm truncate select-all" dir="ltr">
@@ -194,7 +194,7 @@ export const SubscriptionRequestView: React.FC = () => {
             <div>
               <label
                 htmlFor="sub-req-owner-name"
-                className="block text-xs font-bold text-[#0B1F18] dark:text-slate-200 mb-1.5"
+                className="block text-xs font-bold text-[#11255E] dark:text-slate-200 mb-1.5"
               >
                 {t('subReqOwnerName')}
               </label>
@@ -206,7 +206,7 @@ export const SubscriptionRequestView: React.FC = () => {
                   onChange={(e) => setOwnerName(e.target.value)}
                   maxLength={100}
                   placeholder={t('subReqOwnerNamePlaceholder')}
-                  className="w-full ps-9 pe-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-sm text-[#0B1F18] dark:text-white placeholder:text-slate-400 focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/15 outline-none transition-colors"
+                  className="w-full ps-9 pe-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-sm text-[#11255E] dark:text-white placeholder:text-slate-400 focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/15 outline-none transition-colors"
                 />
                 <User className="w-4 h-4 text-slate-400 absolute start-3 top-3" />
               </div>
@@ -216,7 +216,7 @@ export const SubscriptionRequestView: React.FC = () => {
             <div>
               <label
                 htmlFor="sub-req-org-name"
-                className="block text-xs font-bold text-[#0B1F18] dark:text-slate-200 mb-1.5"
+                className="block text-xs font-bold text-[#11255E] dark:text-slate-200 mb-1.5"
               >
                 {t('subReqOrgName')}
               </label>
@@ -228,7 +228,7 @@ export const SubscriptionRequestView: React.FC = () => {
                   onChange={(e) => setOrgName(e.target.value)}
                   maxLength={120}
                   placeholder={t('subReqOrgNamePlaceholder')}
-                  className="w-full ps-9 pe-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-sm text-[#0B1F18] dark:text-white placeholder:text-slate-400 focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/15 outline-none transition-colors"
+                  className="w-full ps-9 pe-3.5 py-2.5 rounded-xl bg-white dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-sm text-[#11255E] dark:text-white placeholder:text-slate-400 focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/15 outline-none transition-colors"
                 />
                 <Building2 className="w-4 h-4 text-slate-400 absolute start-3 top-3" />
               </div>
@@ -237,7 +237,7 @@ export const SubscriptionRequestView: React.FC = () => {
 
           {/* 5 Subscription Plans */}
           <div className="space-y-2">
-            <label className="block text-xs font-bold text-[#0B1F18] dark:text-slate-200">
+            <label className="block text-xs font-bold text-[#11255E] dark:text-slate-200">
               {t('subSelectDuration')}
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -251,7 +251,7 @@ export const SubscriptionRequestView: React.FC = () => {
                     className={`p-3 rounded-xl border text-start transition-all ${
                       active
                         ? 'border-[#0E7C5B] bg-[#0E7C5B]/10 text-[#0E7C5B] dark:text-[#6FD3AE] font-bold ring-1 ring-[#0E7C5B]/25'
-                        : 'border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-700 dark:text-slate-300 hover:border-[#0E7C5B]/40'
+                        : 'border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] text-slate-700 dark:text-slate-300 hover:border-[#0E7C5B]/40'
                     }`}
                   >
                     <div className="text-xs sm:text-sm leading-snug">
@@ -266,12 +266,12 @@ export const SubscriptionRequestView: React.FC = () => {
           {/* Preview Box */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-bold text-[#0B1F18] dark:text-slate-200">{t('subPreviewMessageLabel')}</span>
+              <span className="font-bold text-[#11255E] dark:text-slate-200">{t('subPreviewMessageLabel')}</span>
               <span className="font-mono" dir="ltr">
                 +{SUBSCRIPTION_WHATSAPP_LOCAL}
               </span>
             </div>
-            <pre className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap font-sans leading-relaxed">
+            <pre className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-xs text-slate-700 dark:text-slate-300 whitespace-pre-wrap font-sans leading-relaxed">
               {whatsapp.message}
             </pre>
             {!isFormComplete && (
@@ -299,7 +299,7 @@ export const SubscriptionRequestView: React.FC = () => {
                 <button
                   type="button"
                   disabled
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm text-slate-400 bg-slate-200 dark:bg-[#0F261E] dark:text-slate-500 cursor-not-allowed"
+                  className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-sm text-slate-400 bg-slate-200 dark:bg-[#0D1E4A] dark:text-slate-500 cursor-not-allowed"
                 >
                   <MessageCircle className="w-4 h-4 shrink-0" />
                   <span>{t('subSubscribeNow')}</span>
@@ -310,7 +310,7 @@ export const SubscriptionRequestView: React.FC = () => {
                 type="button"
                 onClick={handleCopyMessage}
                 disabled={!isFormComplete}
-                className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm border border-[#D9E8DD] dark:border-[#234534] bg-white dark:bg-[#0F261E] text-[#0B1F18] dark:text-slate-200 hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C] disabled:opacity-40 transition-colors"
+                className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-bold text-xs sm:text-sm border border-[#D7E0F2] dark:border-[#2A3F73] bg-white dark:bg-[#0D1E4A] text-[#11255E] dark:text-slate-200 hover:bg-[#EEF2FB] dark:hover:bg-[#22386B] disabled:opacity-40 transition-colors"
               >
                 {copied ? <Check className="w-4 h-4 text-[#08C99B]" /> : <Copy className="w-4 h-4" />}
                 <span>{copied ? t('subCopiedMessage') : t('subCopyMessage')}</span>

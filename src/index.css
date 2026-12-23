@@ -11,15 +11,15 @@
     /* Official AL EQFAL Brand Palette */
     --brand-primary: #0E7C5B;
     --brand-primary-hover: #0A6649;
-    --brand-navy: #0B1F18;
-    --brand-navy-card: #12291F;
-    --brand-navy-elevated: #1A3529;
-    --brand-navy-border: #234534;
+    --brand-navy: #11255E;
+    --brand-navy-card: #162E6B;
+    --brand-navy-elevated: #1B3170;
+    --brand-navy-border: #2A3F73;
     --brand-teal: #08C99B;
     --brand-teal-dark: #059676;
     --brand-white: #FFFFFF;
-    --brand-canvas-light: #FAF6EC;
-    --brand-gold: #C9A227;
+    --brand-canvas-light: #F2F5FC;
+    --brand-gold: #E8862E;
     --brand-border-light: #DCE9DE;
   }
 
@@ -94,7 +94,7 @@
 @media print {
   body {
     background: #FFFFFF !important;
-    color: #0B1F18 !important;
+    color: #11255E !important;
   }
   .no-print {
     display: none !important;
@@ -251,11 +251,11 @@
    ============================================================ */
 @layer base {
   body {
-    background-color: #F3F7F1;
-    color: #0B1F18;
+    background-color: #EEF2FB;
+    color: #11255E;
   }
   .dark body {
-    background-color: #0B1F18;
+    background-color: #11255E;
   }
   h1, h2, h3 {
     letter-spacing: -0.01em;
@@ -283,8 +283,8 @@
    rounded cards, soft shadows, comfortable controls.
    Visual only — no logic, permissions or tab ids changed.
    ============================================================ */
-body { background: #FAF6EC; }
-.dark body { background: #0B1F18; }
+body { background: #F2F5FC; }
+.dark body { background: #11255E; }
 
 /* Rounder cards everywhere (unlayered rules win over utilities) */
 .rounded-lg { border-radius: 14px; }

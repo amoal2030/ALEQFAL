@@ -236,7 +236,9 @@ interface AuthContextType {
   /** True once full closing history (beyond the recent window) is loaded. */
   closingsHistoryLoaded: boolean;
   /** Fetch all closings in scope (on demand, e.g. old-period reports). */
-  loadOlderClosings: () => Promise<void>;
+  loadOlderClosings: (fromDate?: string) => Promise<void>;
+  /** Load latest audit logs on demand (audit / employees screens only). */
+  loadAuditLogs: () => Promise<void>;
   /** True once full archive history (beyond the recent window) is loaded. */
   archivesHistoryLoaded: boolean;
   /** Fetch all closing/purchase archive records in scope (on demand). */
@@ -593,6 +595,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const purchaseArchivesScopeRef = useRef<ReturnType<typeof where>[] | null>(null);
   const archiveWindowLoadedRef = useRef({ closing: false, purchase: false });
   const archivesFullLoadedRef = useRef({ closing: false, purchase: false });
+  const auditLogsLoadedAtRef = useRef(0);
+  const auditLogsInFlightRef = useRef<Promise<void> | null>(null);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
@@ -671,6 +675,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setArchivesHistoryLoaded(false);
     archiveWindowLoadedRef.current = { closing: false, purchase: false };
     archivesFullLoadedRef.current = { closing: false, purchase: false };
+    auditLogsLoadedAtRef.current = 0;
     setAuditLogs([]);
     setTenantNotifications([]);
     setTenantNotificationsHasMore(false);
@@ -1108,26 +1113,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       );
     }
 
-    let unsubLogs = () => {};
-    if (userProfile.role === 'manager') {
-      const logsRef = collection(db, 'auditLogs');
-      const logsQuery = query(logsRef, where('orgId', '==', currentOrg.id), orderBy(documentId(), 'desc'), limit(25));
-      unsubLogs = onSnapshot(
-        logsQuery,
-        (snapshot) => {
-          const loaded: AuditLog[] = [];
-          snapshot.forEach((d) => {
-            loaded.push(d.data() as AuditLog);
-          });
-          loaded.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-          setAuditLogs(loaded);
-        },
-        (error) => {
-          console.warn('Audit logs listener notice:', error?.message);
-        }
-      );
-    }
-
     // Archive records are NOT loaded at sign-in (quota): screens that
     // need them call loadArchiveWindow()/loadAllArchives() on open.
     // Only the authorized scopes are recorded here for those loads.
@@ -1170,7 +1155,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       unsubBranches();
       unsubClosings();
       unsubUsers();
-      unsubLogs();
     };
   }, [
     tenantStatus,
@@ -1187,15 +1171,51 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // On-demand full-history loads (the live listeners only keep a recent
   // window to protect the daily read quota).
-  const loadOlderClosings = async (): Promise<void> => {
+  const loadOlderClosings = async (fromDate?: string): Promise<void> => {
     const scope = closingsScopeRef.current;
     if (!scope || closingsHistoryLoaded) return;
-    const snap = await getDocs(query(collection(db, 'closings'), ...scope));
+    // A dated report (e.g. current year) reads only its window instead of
+    // the full closing history; no fromDate keeps the full-history load.
+    const snap = fromDate
+      ? await getDocs(
+          query(collection(db, 'closings'), ...scope, where('date', '>=', fromDate))
+        )
+      : await getDocs(query(collection(db, 'closings'), ...scope));
     const loaded: ShiftClosing[] = [];
     snap.forEach((d) => loaded.push(d.data() as ShiftClosing));
     loaded.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     setClosings(loaded);
-    setClosingsHistoryLoaded(true);
+    if (!fromDate) setClosingsHistoryLoaded(true);
+  };
+
+  // Audit logs are read only when a screen that shows them opens
+  // (latest 25, same as before), cached 5 minutes per session, instead
+  // of a live listener spending reads on every manager sign-in.
+  const loadAuditLogs = async (): Promise<void> => {
+    if (!currentOrg?.id || userProfile?.role !== 'manager') return;
+    if (Date.now() - auditLogsLoadedAtRef.current < 300_000) return;
+    if (auditLogsInFlightRef.current) return auditLogsInFlightRef.current;
+    const orgId = currentOrg.id;
+    auditLogsInFlightRef.current = (async () => {
+      const snap = await getDocs(
+        query(
+          collection(db, 'auditLogs'),
+          where('orgId', '==', orgId),
+          orderBy(documentId(), 'desc'),
+          limit(25)
+        )
+      );
+      const loaded: AuditLog[] = [];
+      snap.forEach((d) => loaded.push(d.data() as AuditLog));
+      loaded.sort(
+        (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+      );
+      setAuditLogs(loaded);
+      auditLogsLoadedAtRef.current = Date.now();
+    })().finally(() => {
+      auditLogsInFlightRef.current = null;
+    });
+    return auditLogsInFlightRef.current;
   };
 
   const loadArchiveWindow = async (kind: 'closing' | 'purchase'): Promise<void> => {
@@ -1669,23 +1689,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, [currentUser?.uid, currentUser?.email, currentUser?.emailVerified, saNotifLimit]);
 
-  const loadBranchesForOrg = async (orgId: string, profile: UserProfile) => {
-    const branchesRef = collection(db, 'branches');
-    const q = query(branchesRef, where('orgId', '==', orgId));
-    const branchesSnap = await getDocs(q);
-    const loadedBranches: Branch[] = [];
-    branchesSnap.forEach((b) => loadedBranches.push({ ...(b.data() as Branch), id: b.id }));
-    setBranches(loadedBranches);
-
-    const assignedBranchId = resolvePrimaryAssignedBranchId(profile);
-    if ((profile.role === 'employee' || profile.role === 'branch_manager') && assignedBranchId) {
-      const assigned = loadedBranches.find((b) => b.id === assignedBranchId);
-      setCurrentBranch(assigned || loadedBranches[0] || null);
-    } else {
-      setCurrentBranch(loadedBranches[0] || null);
-    }
-  };
-
   const performLoadUserData = async (fbUser: FirebaseUser) => {
     setLoading(true);
     setNeedsOnboarding(false);
@@ -1854,7 +1857,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setInviteBlockInfo(null);
         setAccessErrorInfo(null);
 
-        await loadBranchesForOrg(resolved.org.id, resolved.profile);
         if (activeUserUidRef.current !== fbUser.uid) return;
 
         setTenantStatus('active_tenant');
@@ -2013,7 +2015,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           setInviteBlockInfo(null);
           setAccessErrorInfo(null);
 
-          await loadBranchesForOrg(claimedOrg.id, payloads.userDoc);
           if (activeUserUidRef.current !== fbUser.uid) return;
 
           setTenantStatus('active_tenant');
@@ -4570,7 +4571,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user: activeAuthUser,
         databaseId: TARGET_FIRESTORE_DATABASE_ID,
         fetchCollection: async <T,>(colName: string): Promise<T[]> => {
-          const colRef = collection(db, colName);
+          // Platform audit history grows forever; the overview only ever
+          // shows recent entries, so read the latest 100 instead of the
+          // whole collection on every super-admin load.
+          const colRef =
+            colName === 'platformAuditLogs'
+              ? query(collection(db, colName), orderBy('timestamp', 'desc'), limit(100))
+              : collection(db, colName);
           if (options?.force === false) {
             // getDocs() still hits the server while online; only
             // getDocsFromCache actually serves the persistent cache and
@@ -7005,6 +7012,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         closings,
         closingsHistoryLoaded,
         loadOlderClosings,
+        loadAuditLogs,
         archivesHistoryLoaded,
         loadAllArchives,
         loadArchiveWindow,

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { getUserRoleLabel } from '../../utils/permissions';
@@ -85,7 +85,11 @@ const ACTION_MAP: Record<
 };
 
 export const AuditLogsView: React.FC = () => {
-  const { auditLogs } = useAuth();
+  const { auditLogs, loadAuditLogs } = useAuth();
+  useEffect(() => {
+    void loadAuditLogs().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const { language, tr } = useLanguage();
   const locale = language === 'en' ? 'en-US' : language === 'ur' ? 'ur-PK' : 'ar-SA';
 
@@ -130,13 +134,13 @@ export const AuditLogsView: React.FC = () => {
 
                 <div className="flex items-center gap-2 text-xs">
                   <User className="w-3.5 h-3.5 text-[#0E7C5B] dark:text-[#6FD3AE]" />
-                  <span className="font-bold text-[#0B1F18] dark:text-white">{log.actorName}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-300">
+                  <span className="font-bold text-[#11255E] dark:text-white">{log.actorName}</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-slate-600 dark:text-slate-300">
                     {getUserRoleLabel(log.actorRole, language)}
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-600 dark:text-slate-300 bg-[#F3F7F1] dark:bg-[#0F261E] p-2.5 rounded-xl border border-[#D9E8DD] dark:border-[#234534] leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-300 bg-[#EEF2FB] dark:bg-[#0D1E4A] p-2.5 rounded-xl border border-[#D7E0F2] dark:border-[#2A3F73] leading-relaxed">
                   {log.details}
                 </p>
               </div>
@@ -178,7 +182,7 @@ export const AuditLogsView: React.FC = () => {
                     <td className="p-4 font-mono-num text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap" dir="ltr">
                       {new Date(log.timestamp).toLocaleString(locale)}
                     </td>
-                    <td className="p-4 font-bold text-[#0B1F18] dark:text-white">
+                    <td className="p-4 font-bold text-[#11255E] dark:text-white">
                       <div>{log.actorName}</div>
                       <div className="text-[10px] text-slate-400 font-normal">
                         {getUserRoleLabel(log.actorRole, language)}

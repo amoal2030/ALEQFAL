@@ -66,7 +66,10 @@ export const FinancialReports: React.FC = () => {
   // history loads only when the chosen filter can reach beyond it.
   const [dateFilterType, setDateFilterType] = useState<'today' | 'week' | 'month' | 'year' | 'all' | 'custom'>('month');
   React.useEffect(() => {
-    if (dateFilterType === 'year' || dateFilterType === 'all') {
+    if (dateFilterType === 'year') {
+      // Current-year report reads only this year's closings, not all history.
+      void loadOlderClosings(`${new Date().getFullYear()}-01-01`).catch(() => {});
+    } else if (dateFilterType === 'all') {
       void loadOlderClosings().catch(() => {});
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -375,7 +378,7 @@ export const FinancialReports: React.FC = () => {
                 </button>
               </>
             ) : (
-              <div className="px-3.5 py-2 rounded-xl text-xs bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-600 dark:text-slate-300 border border-[#D9E8DD] dark:border-[#234534]">
+              <div className="px-3.5 py-2 rounded-xl text-xs bg-[#EEF2FB] dark:bg-[#0D1E4A] text-slate-600 dark:text-slate-300 border border-[#D7E0F2] dark:border-[#2A3F73]">
                 {tr(
                   'وضع العرض فقط — التصدير متاح لمن يملك صلاحية تصدير التقارير',
                   'View-only mode — export requires report export permission',
@@ -396,7 +399,7 @@ export const FinancialReports: React.FC = () => {
             className={`px-4 py-2 rounded-xl transition-colors ${
               reportMode === 'closings'
                 ? 'bg-[#0B6B4F] text-white'
-                : 'bg-[#F3F7F1] dark:bg-[#0F261E] text-[#0B1F18] dark:text-slate-300 hover:bg-[#E7F2E9] dark:hover:bg-[#1D3A2C]'
+                : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] text-[#11255E] dark:text-slate-300 hover:bg-[#E3EBFA] dark:hover:bg-[#22386B]'
             }`}
           >
             {tr('تقرير الإقفالات', 'Closings Report', 'کلوزنگز رپورٹ')}
@@ -407,7 +410,7 @@ export const FinancialReports: React.FC = () => {
             className={`px-4 py-2 rounded-xl transition-colors ${
               reportMode === 'unified'
                 ? 'bg-[#0B6B4F] text-white'
-                : 'bg-[#F3F7F1] dark:bg-[#0F261E] text-[#0B1F18] dark:text-slate-300 hover:bg-[#E7F2E9] dark:hover:bg-[#1D3A2C]'
+                : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] text-[#11255E] dark:text-slate-300 hover:bg-[#E3EBFA] dark:hover:bg-[#22386B]'
             }`}
           >
             {tr(
@@ -452,7 +455,7 @@ export const FinancialReports: React.FC = () => {
               className={`px-3 py-1.5 rounded-xl transition-colors ${
                 statusScope === 'approved'
                   ? 'bg-[#0E7C5B] text-white'
-                  : 'bg-[#F3F7F1] dark:bg-[#0F261E] text-[#0B1F18] dark:text-slate-300 hover:bg-[#E7F2E9] dark:hover:bg-[#1D3A2C]'
+                  : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] text-[#11255E] dark:text-slate-300 hover:bg-[#E3EBFA] dark:hover:bg-[#22386B]'
               }`}
             >
               {tr('المعتمدة فقط (افتراضي)', 'Approved Only (Default)', 'صرف منظور شدہ (ڈیفالٹ)')}
@@ -463,7 +466,7 @@ export const FinancialReports: React.FC = () => {
               className={`px-3 py-1.5 rounded-xl transition-colors ${
                 statusScope === 'all'
                   ? 'bg-[#0E7C5B] text-white'
-                  : 'bg-[#F3F7F1] dark:bg-[#0F261E] text-[#0B1F18] dark:text-slate-300 hover:bg-[#E7F2E9] dark:hover:bg-[#1D3A2C]'
+                  : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] text-[#11255E] dark:text-slate-300 hover:bg-[#E3EBFA] dark:hover:bg-[#22386B]'
               }`}
             >
               {tr('كافة الحالات', 'All Statuses', 'تمام حالات')}
@@ -476,7 +479,7 @@ export const FinancialReports: React.FC = () => {
       <SurfaceCard className="no-print">
         <div className="space-y-3">
           {/* Quick Date Presets */}
-          <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold pb-3 border-b border-[#E4EFE6] dark:border-[#234534]">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold pb-3 border-b border-[#E1E9F7] dark:border-[#2A3F73]">
             <span className="text-slate-500 dark:text-slate-400 me-2 font-semibold">
               {tr('الفترة الزمنية:', 'Date Range:', 'مدت:')}
             </span>
@@ -495,7 +498,7 @@ export const FinancialReports: React.FC = () => {
                 className={`px-3 py-1.5 rounded-xl transition-colors ${
                   dateFilterType === preset.id
                     ? 'bg-[#0E7C5B] text-white'
-                    : 'bg-[#F3F7F1] dark:bg-[#0F261E] text-[#0B1F18] dark:text-slate-300 hover:bg-[#E7F2E9] dark:hover:bg-[#1D3A2C]'
+                    : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] text-[#11255E] dark:text-slate-300 hover:bg-[#E3EBFA] dark:hover:bg-[#22386B]'
                 }`}
               >
                 {preset.label}
@@ -660,11 +663,11 @@ export const FinancialReports: React.FC = () => {
             <>
               {/* Unified totals cards */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 no-print">
-                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center">
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] text-center">
                   <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">{tr('إجمالي المبيعات', 'Total Sales', 'کل فروخت')}</span>
-                  <span className="font-mono-num font-extrabold text-[#0B1F18] dark:text-white">{formatCurrency(unifiedReport.totals.totalSales, currency, language)}</span>
+                  <span className="font-mono-num font-extrabold text-[#11255E] dark:text-white">{formatCurrency(unifiedReport.totals.totalSales, currency, language)}</span>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center">
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] text-center">
                   <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">{tr('إجمالي المشتريات', 'Total Purchases', 'کل خریداری')}</span>
                   <span className="font-mono-num font-extrabold text-rose-600 dark:text-rose-400">{formatCurrency(unifiedReport.totals.purchasesTotal, currency, language)}</span>
                 </div>
@@ -672,9 +675,9 @@ export const FinancialReports: React.FC = () => {
                   <span className="text-[11px] text-[#0A6649] dark:text-[#08C99B] font-bold block mb-1">{tr('صافي الفترة', 'Period Net', 'مدت کا خالص')}</span>
                   <span className="font-mono-num font-extrabold text-[#0A6649] dark:text-[#08C99B]">{formatCurrency(unifiedReport.totals.net, currency, language)}</span>
                 </div>
-                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center">
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] text-center">
                   <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">{tr('الورديات / الفواتير', 'Shifts / Invoices', 'شفٹس / انوائس')}</span>
-                  <span className="font-mono-num font-extrabold text-[#0B1F18] dark:text-white">
+                  <span className="font-mono-num font-extrabold text-[#11255E] dark:text-white">
                     {unifiedReport.totals.closingsCount} / {unifiedReport.totals.purchasesCount}
                   </span>
                 </div>
@@ -684,8 +687,8 @@ export const FinancialReports: React.FC = () => {
                 {unifiedReport.rows.map((row) => (
                   <SurfaceCard key={row.key}>
                     <div className="space-y-2.5 text-xs">
-                      <div className="border-b border-[#E4EFE6] dark:border-[#234534] pb-2">
-                        <h4 className="font-bold text-[#0B1F18] dark:text-white text-sm">{row.branchName}</h4>
+                      <div className="border-b border-[#E1E9F7] dark:border-[#2A3F73] pb-2">
+                        <h4 className="font-bold text-[#11255E] dark:text-white text-sm">{row.branchName}</h4>
                         <span className="text-[11px] text-slate-500">
                           {row.date}
                           {row.periods.length > 0 &&
@@ -694,7 +697,7 @@ export const FinancialReports: React.FC = () => {
                         </span>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
-                        <div className="p-2 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534]">
+                        <div className="p-2 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73]">
                           <span className="text-[10px] text-slate-500 block">{tr('إجمالي المبيعات', 'Total Sales', 'کل فروخت')}</span>
                           <span className="font-mono-num font-bold">{row.totalSales.toFixed(2)}</span>
                         </div>
@@ -702,11 +705,11 @@ export const FinancialReports: React.FC = () => {
                           <span className="text-[10px] text-slate-500 block">{tr('المشتريات', 'Purchases', 'خریداری')}</span>
                           <span className="font-mono-num font-bold text-rose-600 dark:text-rose-400">{row.purchasesTotal.toFixed(2)}</span>
                         </div>
-                        <div className="p-1.5 px-2 rounded-lg bg-[#F3F7F1] dark:bg-[#0F261E] flex justify-between">
+                        <div className="p-1.5 px-2 rounded-lg bg-[#EEF2FB] dark:bg-[#0D1E4A] flex justify-between">
                           <span className="text-slate-500">{tr('الكاش:', 'Cash:', 'نقد:')}</span>
                           <span className="font-mono-num font-bold">{row.cashSales.toFixed(2)}</span>
                         </div>
-                        <div className="p-1.5 px-2 rounded-lg bg-[#F3F7F1] dark:bg-[#0F261E] flex justify-between">
+                        <div className="p-1.5 px-2 rounded-lg bg-[#EEF2FB] dark:bg-[#0D1E4A] flex justify-between">
                           <span className="text-slate-500">{tr('الشبكة:', 'Card:', 'کارڈ:')}</span>
                           <span className="font-mono-num font-bold">{row.cardSales.toFixed(2)}</span>
                         </div>
@@ -741,7 +744,7 @@ export const FinancialReports: React.FC = () => {
                     <tbody>
                       {unifiedReport.rows.map((row) => (
                         <tr key={row.key} className={TABLE_ROW}>
-                          <td className="p-3.5 font-mono-num font-bold text-[#0B1F18] dark:text-white">{row.date}</td>
+                          <td className="p-3.5 font-mono-num font-bold text-[#11255E] dark:text-white">{row.date}</td>
                           <td className="p-3.5 font-medium text-slate-700 dark:text-slate-300">{row.branchName}</td>
                           <td className="p-3.5 text-slate-700 dark:text-slate-300">
                             {row.periods.length > 0
@@ -750,7 +753,7 @@ export const FinancialReports: React.FC = () => {
                           </td>
                           <td className="p-3.5 font-mono-num font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">{row.cashSales.toFixed(2)}</td>
                           <td className="p-3.5 font-mono-num font-bold text-[#0A6649] dark:text-[#08C99B]">{row.cardSales.toFixed(2)}</td>
-                          <td className="p-3.5 font-mono-num font-extrabold text-[#0B1F18] dark:text-white">{row.totalSales.toFixed(2)}</td>
+                          <td className="p-3.5 font-mono-num font-extrabold text-[#11255E] dark:text-white">{row.totalSales.toFixed(2)}</td>
                           <td className="p-3.5 font-mono-num text-rose-600 dark:text-rose-400">
                             {row.purchasesTotal.toFixed(2)}
                             <span className="text-[10px] text-slate-400"> ({row.purchasesCount})</span>
@@ -761,9 +764,9 @@ export const FinancialReports: React.FC = () => {
                         </tr>
                       ))}
                     </tbody>
-                    <tfoot className="bg-[#E7F2E9] dark:bg-[#0F261E] border-t-2 border-[#D9E8DD] dark:border-[#234534] font-mono-num text-xs sm:text-sm font-bold">
+                    <tfoot className="bg-[#E3EBFA] dark:bg-[#0D1E4A] border-t-2 border-[#D7E0F2] dark:border-[#2A3F73] font-mono-num text-xs sm:text-sm font-bold">
                       <tr>
-                        <td colSpan={3} className="p-4 font-sans font-extrabold text-[#0B1F18] dark:text-white">
+                        <td colSpan={3} className="p-4 font-sans font-extrabold text-[#11255E] dark:text-white">
                           {tr(
                             `إجمالي الفترة (${unifiedReport.totals.closingsCount} وردية، ${unifiedReport.totals.purchasesCount} فاتورة مشتريات):`,
                             `Period Total (${unifiedReport.totals.closingsCount} shifts, ${unifiedReport.totals.purchasesCount} purchase invoices):`,
@@ -772,7 +775,7 @@ export const FinancialReports: React.FC = () => {
                         </td>
                         <td className="p-4 text-[#0E7C5B] dark:text-[#6FD3AE]">{unifiedReport.totals.cashSales.toFixed(2)}</td>
                         <td className="p-4 text-[#0A6649] dark:text-[#08C99B]">{unifiedReport.totals.cardSales.toFixed(2)}</td>
-                        <td className="p-4 text-[#0B1F18] dark:text-white">{unifiedReport.totals.totalSales.toFixed(2)}</td>
+                        <td className="p-4 text-[#11255E] dark:text-white">{unifiedReport.totals.totalSales.toFixed(2)}</td>
                         <td className="p-4 text-rose-600 dark:text-rose-400">{unifiedReport.totals.purchasesTotal.toFixed(2)}</td>
                         <td className="p-4 text-[#0A6649] dark:text-[#08C99B]">{unifiedReport.totals.net.toFixed(2)}</td>
                       </tr>
@@ -804,9 +807,9 @@ export const FinancialReports: React.FC = () => {
           return (
             <SurfaceCard key={closing.id}>
               <div className="space-y-2.5 text-xs">
-                <div className="flex items-center justify-between border-b border-[#E4EFE6] dark:border-[#234534] pb-2">
+                <div className="flex items-center justify-between border-b border-[#E1E9F7] dark:border-[#2A3F73] pb-2">
                   <div>
-                    <h4 className="font-bold text-[#0B1F18] dark:text-white text-sm">{closing.branchName}</h4>
+                    <h4 className="font-bold text-[#11255E] dark:text-white text-sm">{closing.branchName}</h4>
                     <span className="text-[11px] text-slate-500">
                       {closing.date} • {periodLabel(closing.period)} • {closing.employeeName}
                     </span>
@@ -815,11 +818,11 @@ export const FinancialReports: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="p-2 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534]">
+                  <div className="p-2 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73]">
                     <span className="text-[10px] text-slate-500 block font-medium">
                       {tr('إجمالي المبيعات', 'Total Sales', 'کل فروخت')}
                     </span>
-                    <span className="font-mono-num font-bold text-[#0B1F18] dark:text-white">
+                    <span className="font-mono-num font-bold text-[#11255E] dark:text-white">
                       {closing.totalSales.toFixed(2)}
                     </span>
                   </div>
@@ -831,13 +834,13 @@ export const FinancialReports: React.FC = () => {
                       {closing.netPeriod.toFixed(2)}
                     </span>
                   </div>
-                  <div className="p-1.5 px-2 rounded-lg bg-[#F3F7F1] dark:bg-[#0F261E] text-[11px] flex justify-between">
+                  <div className="p-1.5 px-2 rounded-lg bg-[#EEF2FB] dark:bg-[#0D1E4A] text-[11px] flex justify-between">
                     <span className="text-slate-500">{tr('النقد:', 'Cash:', 'نقد:')}</span>
                     <span className="font-mono-num font-bold text-[#0E7C5B] dark:text-[#6FD3AE]">
                       {closing.cashSales.toFixed(2)}
                     </span>
                   </div>
-                  <div className="p-1.5 px-2 rounded-lg bg-[#F3F7F1] dark:bg-[#0F261E] text-[11px] flex justify-between">
+                  <div className="p-1.5 px-2 rounded-lg bg-[#EEF2FB] dark:bg-[#0D1E4A] text-[11px] flex justify-between">
                     <span className="text-slate-500">{tr('الشبكة:', 'Card:', 'کارڈ:')}</span>
                     <span className="font-mono-num font-bold text-[#0A6649] dark:text-[#08C99B]">
                       {closing.cardSales.toFixed(2)}
@@ -851,7 +854,7 @@ export const FinancialReports: React.FC = () => {
 
         {/* Mobile Grand Total Card */}
         {filtered.length > 0 && (
-          <div className="p-4 rounded-2xl bg-[#0B1F18] text-white border border-[#234534] shadow-sm space-y-2">
+          <div className="p-4 rounded-2xl bg-[#11255E] text-white border border-[#2A3F73] shadow-sm space-y-2">
             <span className="text-xs font-extrabold text-[#6FD3AE] block">
               {tr(
                 `إجمالي الفترة المعروضة (${filtered.length} وردية)`,
@@ -913,7 +916,7 @@ export const FinancialReports: React.FC = () => {
                 const st = getStatus(closing.status);
                 return (
                   <tr key={closing.id} className={TABLE_ROW}>
-                    <td className="p-3.5 font-mono-num font-bold text-[#0B1F18] dark:text-white">
+                    <td className="p-3.5 font-mono-num font-bold text-[#11255E] dark:text-white">
                       {closing.date}
                     </td>
                     <td className="p-3.5 text-slate-700 dark:text-slate-300 font-medium">
@@ -923,7 +926,7 @@ export const FinancialReports: React.FC = () => {
                       {closing.employeeName}
                     </td>
                     <td className="p-3.5">
-                      <span className="px-2 py-0.5 rounded-md text-xs bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#234534] text-slate-700 dark:text-slate-300">
+                      <span className="px-2 py-0.5 rounded-md text-xs bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A3F73] text-slate-700 dark:text-slate-300">
                         {periodLabel(closing.period)}
                       </span>
                     </td>
@@ -933,7 +936,7 @@ export const FinancialReports: React.FC = () => {
                     <td className="p-3.5 font-mono-num text-[#0A6649] dark:text-[#08C99B] font-bold">
                       {closing.cardSales.toFixed(2)}
                     </td>
-                    <td className="p-3.5 font-mono-num font-extrabold text-[#0B1F18] dark:text-white">
+                    <td className="p-3.5 font-mono-num font-extrabold text-[#11255E] dark:text-white">
                       {closing.totalSales.toFixed(2)}
                     </td>
                     <td className="p-3.5 font-mono-num text-rose-600 dark:text-rose-400">
@@ -954,9 +957,9 @@ export const FinancialReports: React.FC = () => {
             </tbody>
 
             {/* MANDATORY BOTTOM SUMMARY TOTALS BAR */}
-            <tfoot className="bg-[#E7F2E9] dark:bg-[#0F261E] border-t-2 border-[#D9E8DD] dark:border-[#234534] font-mono-num text-xs sm:text-sm font-bold">
+            <tfoot className="bg-[#E3EBFA] dark:bg-[#0D1E4A] border-t-2 border-[#D7E0F2] dark:border-[#2A3F73] font-mono-num text-xs sm:text-sm font-bold">
               <tr>
-                <td colSpan={4} className="p-4 text-[#0B1F18] dark:text-white font-sans font-extrabold">
+                <td colSpan={4} className="p-4 text-[#11255E] dark:text-white font-sans font-extrabold">
                   {tr(
                     `المجموع الكلي (${filtered.length} وردية معروضة):`,
                     `Grand Total (${filtered.length} shifts shown):`,
@@ -969,7 +972,7 @@ export const FinancialReports: React.FC = () => {
                 <td className="p-4 text-[#0A6649] dark:text-[#08C99B] font-extrabold">
                   {totalCard.toFixed(2)}
                 </td>
-                <td className="p-4 text-[#0B1F18] dark:text-white font-extrabold text-sm">
+                <td className="p-4 text-[#11255E] dark:text-white font-extrabold text-sm">
                   {totalSales.toFixed(2)}
                 </td>
                 <td className="p-4 text-rose-600 dark:text-rose-400 font-extrabold">
@@ -1002,7 +1005,7 @@ export const FinancialReports: React.FC = () => {
 
       {/* Summary Stat Cards Below Table */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 no-print">
-        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center shadow-xs">
+        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] text-center shadow-xs">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">
             {tr('مجموع النقد', 'Total Cash', 'کل نقد')}
           </span>
@@ -1011,7 +1014,7 @@ export const FinancialReports: React.FC = () => {
           </span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center shadow-xs">
+        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] text-center shadow-xs">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">
             {tr('مجموع الشبكة', 'Total Card', 'کل کارڈ')}
           </span>
@@ -1024,12 +1027,12 @@ export const FinancialReports: React.FC = () => {
           <span className="text-[11px] text-[#0E7C5B] dark:text-[#6FD3AE] font-bold block mb-1">
             {tr('مجموع المبيعات', 'Total Sales', 'کل فروخت')}
           </span>
-          <span className="font-mono-num font-extrabold text-[#0B1F18] dark:text-white text-base">
+          <span className="font-mono-num font-extrabold text-[#11255E] dark:text-white text-base">
             {formatCurrency(totalSales, currency, language)}
           </span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] text-center shadow-xs">
+        <div className="p-3.5 rounded-2xl bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] text-center shadow-xs">
           <span className="text-[11px] text-slate-500 dark:text-slate-400 font-bold block mb-1">
             {tr('مجموع المشتريات', 'Total Expenses', 'کل اخراجات')}
           </span>

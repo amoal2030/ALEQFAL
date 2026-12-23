@@ -257,7 +257,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
     if (severity === 'success') {
       return 'bg-[#08C99B]/12 text-[#0A6649] border-[#08C99B]/30 dark:bg-[#08C99B]/15 dark:text-[#08C99B] dark:border-[#08C99B]/30';
     }
-    return 'bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-600 dark:text-slate-300 border-[#D9E8DD] dark:border-[#234534]';
+    return 'bg-[#EEF2FB] dark:bg-[#0D1E4A] text-slate-600 dark:text-slate-300 border-[#D7E0F2] dark:border-[#2A3F73]';
   };
 
   const NavArrow = direction === 'rtl' ? ChevronLeft : ChevronRight;
@@ -273,14 +273,14 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         className={`relative inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl border transition-colors ${
           open
             ? 'bg-[#0E7C5B]/10 border-[#0E7C5B]/40 text-[#0E7C5B] dark:bg-[#0E7C5B]/20 dark:border-[#0E7C5B]/50 dark:text-[#6FD3AE]'
-            : 'border-[#D9E8DD] dark:border-[#234534] text-slate-600 dark:text-slate-300 hover:bg-[#0E7C5B]/10 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] bg-[#F3F7F1] dark:bg-[#12291F]'
+            : 'border-[#D7E0F2] dark:border-[#2A3F73] text-slate-600 dark:text-slate-300 hover:bg-[#0E7C5B]/10 hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] bg-[#EEF2FB] dark:bg-[#162E6B]'
         }`}
         title={t('notifTitle')}
       >
         <Bell className="w-4 h-4 sm:w-[17px] sm:h-[17px]" />
         {unreadCount > 0 && (
           <span
-            className="absolute -top-1.5 -end-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold font-mono-num flex items-center justify-center shadow-xs border-2 border-white dark:border-[#0B1F18]"
+            className="absolute -top-1.5 -end-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold font-mono-num flex items-center justify-center shadow-xs border-2 border-white dark:border-[#11255E]"
             aria-label={`${unreadCount} ${t('notifUnread')}`}
           >
             {unreadCount > 99 ? '99+' : unreadCount}
@@ -292,10 +292,10 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
         <div
           role="dialog"
           aria-label={t('notifTitle')}
-          className="fixed inset-x-3 top-[4.4rem] sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-[440px] max-h-[82vh] flex flex-col rounded-2xl bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#234534] shadow-2xl z-50 overflow-hidden"
+          className="fixed inset-x-3 top-[4.4rem] sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-2 sm:w-[440px] max-h-[82vh] flex flex-col rounded-2xl bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A3F73] shadow-2xl z-50 overflow-hidden"
         >
           {/* Header */}
-          <div className="px-4 py-3.5 border-b border-[#234534] flex items-center justify-between gap-2 bg-[#0B1F18] text-white">
+          <div className="px-4 py-3.5 border-b border-[#2A3F73] flex items-center justify-between gap-2 bg-[#11255E] text-white">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-[#0E7C5B]/25 border border-[#0E7C5B]/40 text-[#6FD3AE] flex items-center justify-center shrink-0">
                 <Bell className="w-4 h-4" />
@@ -380,16 +380,16 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           </div>
 
           {/* Filter & Actions Bar */}
-          <div className="px-4 py-2.5 border-b border-[#D9E8DD] dark:border-[#234534] space-y-2 bg-white dark:bg-[#12291F]">
+          <div className="px-4 py-2.5 border-b border-[#D7E0F2] dark:border-[#2A3F73] space-y-2 bg-white dark:bg-[#162E6B]">
             <div className="flex items-center justify-between gap-2">
-              <div className="inline-flex items-center rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] p-1 border border-[#D9E8DD] dark:border-[#234534]">
+              <div className="inline-flex items-center rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] p-1 border border-[#D7E0F2] dark:border-[#2A3F73]">
                 <button
                   type="button"
                   onClick={() => setReadFilter('all')}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
                     readFilter === 'all'
-                      ? 'bg-white dark:bg-[#12291F] text-[#0B1F18] dark:text-white shadow-xs'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-[#0B1F18] dark:hover:text-slate-200'
+                      ? 'bg-white dark:bg-[#162E6B] text-[#11255E] dark:text-white shadow-xs'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-[#11255E] dark:hover:text-slate-200'
                   }`}
                 >
                   {t('notifAll')} ({notifications.length})
@@ -399,8 +399,8 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                   onClick={() => setReadFilter('unread')}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
                     readFilter === 'unread'
-                      ? 'bg-white dark:bg-[#12291F] text-[#0E7C5B] dark:text-[#6FD3AE] shadow-xs'
-                      : 'text-slate-500 dark:text-slate-400 hover:text-[#0B1F18] dark:hover:text-slate-200'
+                      ? 'bg-white dark:bg-[#162E6B] text-[#0E7C5B] dark:text-[#6FD3AE] shadow-xs'
+                      : 'text-slate-500 dark:text-slate-400 hover:text-[#11255E] dark:hover:text-slate-200'
                   }`}
                 >
                   {t('notifUnread')} ({unreadCount})
@@ -430,7 +430,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap border transition-colors ${
                       active
                         ? 'bg-[#0E7C5B] text-white border-[#0E7C5B]'
-                        : 'bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-600 dark:text-slate-300 border-[#D9E8DD] dark:border-[#234534] hover:border-[#0E7C5B]/40'
+                        : 'bg-[#EEF2FB] dark:bg-[#0D1E4A] text-slate-600 dark:text-slate-300 border-[#D7E0F2] dark:border-[#2A3F73] hover:border-[#0E7C5B]/40'
                     }`}
                   >
                     {t(cat.labelKey)}
@@ -441,14 +441,14 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           </div>
 
           {/* Notifications List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-[#E4EFE6] dark:divide-[#1B345B]">
+          <div className="flex-1 overflow-y-auto divide-y divide-[#E1E9F7] dark:divide-[#1B345B]">
             {notificationsLoading && notifications.length === 0 ? (
               <div className="py-12 px-6 text-center text-xs text-slate-500 dark:text-slate-400">
                 ...
               </div>
             ) : filteredNotifications.length === 0 ? (
               <div className="py-12 px-6 text-center space-y-2">
-                <div className="w-11 h-11 rounded-2xl bg-[#F3F7F1] dark:bg-[#0F261E] text-slate-400 flex items-center justify-center mx-auto">
+                <div className="w-11 h-11 rounded-2xl bg-[#EEF2FB] dark:bg-[#0D1E4A] text-slate-400 flex items-center justify-center mx-auto">
                   <Bell className="w-5 h-5" />
                 </div>
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -479,7 +479,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                     } ${
                       !isRead
                         ? 'bg-[#0E7C5B]/[0.05] dark:bg-[#0E7C5B]/15 hover:bg-[#0E7C5B]/[0.09] dark:hover:bg-[#0E7C5B]/20'
-                        : 'bg-white dark:bg-[#12291F] hover:bg-[#F3F7F1] dark:hover:bg-[#1D3A2C]'
+                        : 'bg-white dark:bg-[#162E6B] hover:bg-[#EEF2FB] dark:hover:bg-[#22386B]'
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -501,7 +501,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
                             <h3
                               className={`text-xs sm:text-[13px] leading-snug ${
                                 !isRead
-                                  ? 'font-bold text-[#0B1F18] dark:text-white'
+                                  ? 'font-bold text-[#11255E] dark:text-white'
                                   : 'font-semibold text-slate-700 dark:text-slate-300'
                               }`}
                             >
@@ -583,7 +583,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           </div>
 
           {/* Footer: Foreground vs Push explanation + Audit Integrity Notice (Zero Delete) */}
-          <div className="px-4 py-2.5 border-t border-[#D9E8DD] dark:border-[#234534] bg-[#F3F7F1] dark:bg-[#0F261E] space-y-1 text-[10px] text-slate-500 dark:text-slate-400">
+          <div className="px-4 py-2.5 border-t border-[#D7E0F2] dark:border-[#2A3F73] bg-[#EEF2FB] dark:bg-[#0D1E4A] space-y-1 text-[10px] text-slate-500 dark:text-slate-400">
             <p className="leading-relaxed">{t('notifNoDeleteHint')}</p>
             {browserCap.supported && browserCap.permission !== 'granted' && (
               <p className="leading-relaxed text-slate-400">{t('notifBrowserAlertsHint')}</p>

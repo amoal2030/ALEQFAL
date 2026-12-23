@@ -37,7 +37,7 @@ export const CalculatorSimulator: React.FC = () => {
   return (
     <section
       id="simulator"
-      className="py-20 bg-[#F3F7F1] dark:bg-[#0B1F18] border-b border-[#DFEBE0] dark:border-[#214636] transition-colors"
+      className="py-20 bg-[#EEF2FB] dark:bg-[#11255E] border-b border-[#DDE6F5] dark:border-[#214636] transition-colors"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
@@ -45,10 +45,10 @@ export const CalculatorSimulator: React.FC = () => {
           <p className="text-xs font-bold text-[#0E7C5B] dark:text-[#8FE0BE] tracking-wide">
             {t('navSimulator')}
           </p>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0B1F18] dark:text-white tracking-tight text-balance">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#11255E] dark:text-white tracking-tight text-balance">
             {t('simTitle')}
           </h2>
-          <p className="text-sm sm:text-base text-[#55705F] dark:text-slate-300">
+          <p className="text-sm sm:text-base text-[#4C5B7D] dark:text-slate-300">
             {t('simSubtitle')}
           </p>
 
@@ -65,7 +65,7 @@ export const CalculatorSimulator: React.FC = () => {
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#0B1F18] dark:text-slate-200 bg-white dark:bg-[#12291F] border border-[#D9E8DD] dark:border-[#2A5240] hover:bg-[#E7F2E9] dark:hover:bg-[#1C3D2E] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-[#11255E] dark:text-slate-200 bg-white dark:bg-[#162E6B] border border-[#D7E0F2] dark:border-[#2A5240] hover:bg-[#E3EBFA] dark:hover:bg-[#1E3570] transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{t('simReset')}</span>
@@ -77,15 +77,15 @@ export const CalculatorSimulator: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Input Cards: 5 Cols */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="bg-white dark:bg-[#12291F] rounded-2xl p-6 border border-[#DFEBE0] dark:border-[#234534] shadow-xs space-y-5">
-              <div className="flex items-center justify-between pb-3 border-b border-[#EAF2EA] dark:border-[#214636]">
-                <span className="text-sm font-extrabold text-[#0B1F18] dark:text-white">
+            <div className="bg-white dark:bg-[#162E6B] rounded-2xl p-6 border border-[#DDE6F5] dark:border-[#2A3F73] shadow-xs space-y-5">
+              <div className="flex items-center justify-between pb-3 border-b border-[#E6EDF9] dark:border-[#214636]">
+                <span className="text-sm font-extrabold text-[#11255E] dark:text-white">
                   {t('simInputsTitle')}
                 </span>
                 <select
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-[#F3F7F1] dark:bg-[#0F261E] text-[#0B1F18] dark:text-white border border-[#D9E8DD] dark:border-[#2A5240] focus:outline-none focus:border-[#0E7C5B]"
+                  className="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-[#EEF2FB] dark:bg-[#0D1E4A] text-[#11255E] dark:text-white border border-[#D7E0F2] dark:border-[#2A5240] focus:outline-none focus:border-[#0E7C5B]"
                 >
                   <option value="SAR">SAR (ر.س)</option>
                   <option value="AED">AED (د.إ)</option>
@@ -97,12 +97,12 @@ export const CalculatorSimulator: React.FC = () => {
 
               {/* Cash Sales Input */}
               <div className="space-y-1.5">
-                <label className="flex items-center justify-between text-xs font-bold text-[#0B1F18] dark:text-slate-200">
+                <label className="flex items-center justify-between text-xs font-bold text-[#11255E] dark:text-slate-200">
                   <span className="flex items-center gap-1.5">
                     <Coins className="w-4 h-4 text-[#0E7C5B] dark:text-[#8FE0BE]" />
                     {t('simCash')}
                   </span>
-                  <span className="text-[11px] font-medium text-[#6B8574] dark:text-slate-400">
+                  <span className="text-[11px] font-medium text-[#66779C] dark:text-slate-400">
                     {t('simCashHint')}
                   </span>
                 </label>
@@ -114,9 +114,9 @@ export const CalculatorSimulator: React.FC = () => {
                     value={cash}
                     onChange={(e) => setCash(e.target.value)}
                     placeholder="0.00"
-                    className="w-full px-4 py-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#2A5240] focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20 text-[#0B1F18] dark:text-white font-mono-num text-base font-bold transition-all"
+                    className="w-full px-4 py-3 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A5240] focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20 text-[#11255E] dark:text-white font-mono-num text-base font-bold transition-all"
                   />
-                  <span className="absolute end-3 top-3.5 text-xs font-semibold text-[#6B8574] dark:text-slate-400">
+                  <span className="absolute end-3 top-3.5 text-xs font-semibold text-[#66779C] dark:text-slate-400">
                     {currency}
                   </span>
                 </div>
@@ -124,12 +124,12 @@ export const CalculatorSimulator: React.FC = () => {
 
               {/* Card Sales Input */}
               <div className="space-y-1.5">
-                <label className="flex items-center justify-between text-xs font-bold text-[#0B1F18] dark:text-slate-200">
+                <label className="flex items-center justify-between text-xs font-bold text-[#11255E] dark:text-slate-200">
                   <span className="flex items-center gap-1.5">
                     <CreditCard className="w-4 h-4 text-[#08C99B]" />
                     {t('simCard')}
                   </span>
-                  <span className="text-[11px] font-medium text-[#6B8574] dark:text-slate-400">
+                  <span className="text-[11px] font-medium text-[#66779C] dark:text-slate-400">
                     {t('simCardHint')}
                   </span>
                 </label>
@@ -141,9 +141,9 @@ export const CalculatorSimulator: React.FC = () => {
                     value={card}
                     onChange={(e) => setCard(e.target.value)}
                     placeholder="0.00"
-                    className="w-full px-4 py-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#2A5240] focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20 text-[#0B1F18] dark:text-white font-mono-num text-base font-bold transition-all"
+                    className="w-full px-4 py-3 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A5240] focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20 text-[#11255E] dark:text-white font-mono-num text-base font-bold transition-all"
                   />
-                  <span className="absolute end-3 top-3.5 text-xs font-semibold text-[#6B8574] dark:text-slate-400">
+                  <span className="absolute end-3 top-3.5 text-xs font-semibold text-[#66779C] dark:text-slate-400">
                     {currency}
                   </span>
                 </div>
@@ -151,12 +151,12 @@ export const CalculatorSimulator: React.FC = () => {
 
               {/* Expenses Input */}
               <div className="space-y-1.5">
-                <label className="flex items-center justify-between text-xs font-bold text-[#0B1F18] dark:text-slate-200">
+                <label className="flex items-center justify-between text-xs font-bold text-[#11255E] dark:text-slate-200">
                   <span className="flex items-center gap-1.5">
                     <ShoppingBag className="w-4 h-4 text-rose-500" />
                     {t('simExpenses')}
                   </span>
-                  <span className="text-[11px] font-medium text-[#6B8574] dark:text-slate-400">
+                  <span className="text-[11px] font-medium text-[#66779C] dark:text-slate-400">
                     {t('simExpensesHint')}
                   </span>
                 </label>
@@ -168,9 +168,9 @@ export const CalculatorSimulator: React.FC = () => {
                     value={expenses}
                     onChange={(e) => setExpenses(e.target.value)}
                     placeholder="0.00"
-                    className="w-full px-4 py-3 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#D9E8DD] dark:border-[#2A5240] focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20 text-[#0B1F18] dark:text-white font-mono-num text-base font-bold transition-all"
+                    className="w-full px-4 py-3 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#D7E0F2] dark:border-[#2A5240] focus:outline-none focus:border-[#0E7C5B] focus:ring-2 focus:ring-[#0E7C5B]/20 text-[#11255E] dark:text-white font-mono-num text-base font-bold transition-all"
                   />
-                  <span className="absolute end-3 top-3.5 text-xs font-semibold text-[#6B8574] dark:text-slate-400">
+                  <span className="absolute end-3 top-3.5 text-xs font-semibold text-[#66779C] dark:text-slate-400">
                     {currency}
                   </span>
                 </div>
@@ -191,11 +191,11 @@ export const CalculatorSimulator: React.FC = () => {
             {/* Output Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {/* Total Sales */}
-              <div className="bg-white dark:bg-[#12291F] rounded-2xl p-5 border border-[#DFEBE0] dark:border-[#234534] shadow-xs">
-                <span className="text-xs font-bold text-[#55705F] dark:text-slate-300 block mb-1">
+              <div className="bg-white dark:bg-[#162E6B] rounded-2xl p-5 border border-[#DDE6F5] dark:border-[#2A3F73] shadow-xs">
+                <span className="text-xs font-bold text-[#4C5B7D] dark:text-slate-300 block mb-1">
                   {t('simTotalSales')}
                 </span>
-                <div className="text-2xl font-extrabold text-[#0B1F18] dark:text-white font-mono-num tracking-tight">
+                <div className="text-2xl font-extrabold text-[#11255E] dark:text-white font-mono-num tracking-tight">
                   {formatCurrency(calculations.totalSales, currency, language)}
                 </div>
                 <div className="mt-2.5 text-[11px] font-bold text-[#0E7C5B] dark:text-[#8FE0BE]">
@@ -204,11 +204,11 @@ export const CalculatorSimulator: React.FC = () => {
               </div>
 
               {/* Remaining in Box */}
-              <div className="bg-white dark:bg-[#12291F] rounded-2xl p-5 border border-[#DFEBE0] dark:border-[#234534] shadow-xs">
-                <span className="text-xs font-bold text-[#55705F] dark:text-slate-300 block mb-1">
+              <div className="bg-white dark:bg-[#162E6B] rounded-2xl p-5 border border-[#DDE6F5] dark:border-[#2A3F73] shadow-xs">
+                <span className="text-xs font-bold text-[#4C5B7D] dark:text-slate-300 block mb-1">
                   {t('simRemainingInBox')}
                 </span>
-                <div className="text-2xl font-extrabold text-[#0B1F18] dark:text-white font-mono-num tracking-tight">
+                <div className="text-2xl font-extrabold text-[#11255E] dark:text-white font-mono-num tracking-tight">
                   {formatCurrency(calculations.remainingInBox, currency, language)}
                 </div>
                 <div className="mt-2.5 text-[11px] font-bold text-[#0A6649] dark:text-[#3CE0B9]">
@@ -217,7 +217,7 @@ export const CalculatorSimulator: React.FC = () => {
               </div>
 
               {/* Net Period */}
-              <div className="bg-[#0B1F18] dark:bg-[#0E7C5B] rounded-2xl p-5 border border-[#214636] dark:border-[#4A8BFF] shadow-xs text-white">
+              <div className="bg-[#11255E] dark:bg-[#0E7C5B] rounded-2xl p-5 border border-[#214636] dark:border-[#4A8BFF] shadow-xs text-white">
                 <span className="text-xs font-bold text-blue-100/90 block mb-1">
                   {t('simNetPeriod')}
                 </span>
@@ -231,15 +231,15 @@ export const CalculatorSimulator: React.FC = () => {
             </div>
 
             {/* Live Formula Walkthrough Card */}
-            <div className="bg-white dark:bg-[#12291F] rounded-2xl p-6 border border-[#DFEBE0] dark:border-[#234534] shadow-xs space-y-4">
-              <h3 className="text-sm font-extrabold text-[#0B1F18] dark:text-white flex items-center gap-2">
+            <div className="bg-white dark:bg-[#162E6B] rounded-2xl p-6 border border-[#DDE6F5] dark:border-[#2A3F73] shadow-xs space-y-4">
+              <h3 className="text-sm font-extrabold text-[#11255E] dark:text-white flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#08C99B]" />
                 <span>{t('simWalkthroughTitle')}</span>
               </h3>
 
               <div className="space-y-3 text-xs sm:text-sm">
                 {/* 1. Total Sales */}
-                <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#DFEBE0] dark:border-[#234534] flex flex-wrap items-center justify-between gap-2">
+                <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#DDE6F5] dark:border-[#2A3F73] flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="w-6 h-6 rounded-lg bg-[#0E7C5B] text-white font-bold flex items-center justify-center text-xs">
                       1
@@ -248,7 +248,7 @@ export const CalculatorSimulator: React.FC = () => {
                       {t('simRow1')}
                     </span>
                   </div>
-                  <div className="text-[#0B1F18] dark:text-white font-bold font-mono-num">
+                  <div className="text-[#11255E] dark:text-white font-bold font-mono-num">
                     {formatCurrency(calculations.cashSales, currency, language)} +{' '}
                     {formatCurrency(calculations.cardSales, currency, language)} ={' '}
                     <span className="text-[#0E7C5B] dark:text-[#8FE0BE]">
@@ -258,16 +258,16 @@ export const CalculatorSimulator: React.FC = () => {
                 </div>
 
                 {/* 2. Remaining in Box */}
-                <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#DFEBE0] dark:border-[#234534] flex flex-wrap items-center justify-between gap-2">
+                <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#DDE6F5] dark:border-[#2A3F73] flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-[#08C99B] text-[#0B1F18] font-bold flex items-center justify-center text-xs">
+                    <span className="w-6 h-6 rounded-lg bg-[#08C99B] text-[#11255E] font-bold flex items-center justify-center text-xs">
                       2
                     </span>
                     <span className="text-[#243958] dark:text-slate-200 font-semibold">
                       {t('simRow2')}
                     </span>
                   </div>
-                  <div className="text-[#0B1F18] dark:text-white font-bold font-mono-num">
+                  <div className="text-[#11255E] dark:text-white font-bold font-mono-num">
                     {formatCurrency(calculations.cashSales, currency, language)} −{' '}
                     {formatCurrency(calculations.expenses, currency, language)} ={' '}
                     <span className="text-[#0A6649] dark:text-[#3CE0B9]">
@@ -277,16 +277,16 @@ export const CalculatorSimulator: React.FC = () => {
                 </div>
 
                 {/* 3. Net Period */}
-                <div className="p-3.5 rounded-xl bg-[#F3F7F1] dark:bg-[#0F261E] border border-[#DFEBE0] dark:border-[#234534] flex flex-wrap items-center justify-between gap-2">
+                <div className="p-3.5 rounded-xl bg-[#EEF2FB] dark:bg-[#0D1E4A] border border-[#DDE6F5] dark:border-[#2A3F73] flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="w-6 h-6 rounded-lg bg-[#0B1F18] dark:bg-[#0E7C5B] text-white font-bold flex items-center justify-center text-xs">
+                    <span className="w-6 h-6 rounded-lg bg-[#11255E] dark:bg-[#0E7C5B] text-white font-bold flex items-center justify-center text-xs">
                       3
                     </span>
                     <span className="text-[#243958] dark:text-slate-200 font-semibold">
                       {t('simRow3')}
                     </span>
                   </div>
-                  <div className="text-[#0B1F18] dark:text-white font-bold font-mono-num">
+                  <div className="text-[#11255E] dark:text-white font-bold font-mono-num">
                     {formatCurrency(calculations.totalSales, currency, language)} −{' '}
                     {formatCurrency(calculations.expenses, currency, language)} ={' '}
                     <span className="text-[#0A6649] dark:text-[#3CE0B9]">
@@ -297,7 +297,7 @@ export const CalculatorSimulator: React.FC = () => {
               </div>
 
               {/* Status Footer */}
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#55705F] dark:text-slate-300">
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4C5B7D] dark:text-slate-300">
                 <span>{t('simStatusBalanced')}</span>
                 <span className="font-bold text-[#0A6649] dark:text-[#3CE0B9]">
                   {t('simStatusZeroDiff')}

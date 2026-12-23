@@ -1,8 +1,7 @@
 import React from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
-import logoDark from '../../assets/brand/logo-dark.png';
-import logoLight from '../../assets/brand/logo-light.png';
+import logoMark from '../../assets/brand/logo.svg';
 
 export type BrandLogoSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -23,8 +22,9 @@ const SIZE_CLASSES: Record<BrandLogoSize, string> = {
 };
 
 /**
- * Official AL EQFAL Brand Logo
- * Uses the exact untouched light/dark brand assets and preserves original aspect ratio
+ * Official AL EQFAL Brand Logo (2026 refresh)
+ * Navy rounded square with green/blue/orange arcs around a white
+ * padlock and check, matching the HR app style. Vector asset and preserves original aspect ratio
  * without cropping, stretching, backgrounds, or frames.
  */
 export const BrandLogo: React.FC<BrandLogoProps> = ({
@@ -35,8 +35,9 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const { theme } = useTheme();
   const { t } = useLanguage();
 
-  const resolvedMode = variant === 'auto' ? theme : variant;
-  const src = resolvedMode === 'dark' ? logoDark : logoLight;
+  void variant;
+  void theme;
+  const src = logoMark;
   const altText = `${t('brandName')} | ${t('brandSub')}`;
 
   return (

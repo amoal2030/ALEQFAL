@@ -551,7 +551,7 @@ export async function fetchOrganizationPurchasesForReport(
   assertManagerOrgScope(userProfile, orgId);
   const fromDate = options?.fromDate;
   const cacheKey = `purchases:report:${orgId}:${fromDate || 'all'}`;
-  const cached = getSessionCached<Purchase[]>(cacheKey, 300_000);
+  const cached = getSessionCached<Purchase[]>(cacheKey, 900_000);
   if (cached) return cached;
   try {
     // Optional date window (overview) protects the daily read quota;
@@ -596,7 +596,7 @@ export async function fetchOrganizationSuppliersForReport(
 ): Promise<Supplier[]> {
   assertManagerOrgScope(userProfile, orgId);
   const cacheKey = `suppliers:report:${orgId}`;
-  const cached = getSessionCached<Supplier[]>(cacheKey, 300_000);
+  const cached = getSessionCached<Supplier[]>(cacheKey, 900_000);
   if (cached) return cached;
   try {
     const q = query(collection(db, 'suppliers'), where('orgId', '==', orgId));
