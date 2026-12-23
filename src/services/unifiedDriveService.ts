@@ -692,6 +692,48 @@ async function listDriveFoldersByQuery(params: {
 }
 
 /**
+ * Deterministically picks one folder among same-name/same-properties
+ * duplicates (e.g. two "06" day folders created by a past race) instead of
+ * failing archival. Candidates whose appProperties conflict with the
+ * expected org/branch/role/documentType/date are excluded (isolation is
+ * never weakened); among the rest the oldest by createdTime wins, with
+ * fileId as the stable tie-break. Nothing is deleted, merged, or moved —
+ * the other duplicates stay in Drive untouched.
+ */
+export function pickDeterministicDuplicateFolder(
+  candidates: UnifiedDriveRemoteFileMetadata[],
+  expected: Record<string, string | undefined>
+): UnifiedDriveRemoteFileMetadata | null {
+  const conflictKeys = [
+    'orgId',
+    'branchId',
+    'role',
+    'documentType',
+    'year',
+    'month',
+    'yearMonth',
+    'day',
+    'date',
+  ];
+  const eligible = candidates.filter((c) => {
+    if (c.trashed || c.mimeType !== DRIVE_FOLDER_MIME) return false;
+    for (const key of conflictKeys) {
+      const want = expected[key];
+      const have = c.appProperties?.[key];
+      if (want && have && have !== want) return false;
+    }
+    return true;
+  });
+  if (eligible.length === 0) return null;
+  return [...eligible].sort((a, b) => {
+    const ta = a.createdTime || '9999-12-31T23:59:59.999Z';
+    const tb = b.createdTime || '9999-12-31T23:59:59.999Z';
+    if (ta !== tb) return ta < tb ? -1 : 1;
+    return a.fileId < b.fileId ? -1 : a.fileId > b.fileId ? 1 : 0;
+  })[0];
+}
+
+/**
  * Idempotently locates, verifies, or creates a unified folder node in Google Drive.
  * Guarantees:
  * - In-flight deduplication prevents race-condition duplicates.
@@ -865,18 +907,28 @@ async function ensureUnifiedFolder(params: {
       operation: `search_folder_by_props:${params.role}`,
     });
 
-    if (byProps.length > 1) {
-      throw new UnifiedDriveError(
-        'DUPLICATE_CONFLICT',
-        `تم العثور على (${byProps.length}) مجلدات متطابقة لـ "${params.folderName}" في Google Drive (${byProps
-          .map((f) => f.fileId)
-          .join(', ')}). تم إيقاف الإنشاء لمنع التكرار.`,
-        { details: { duplicateFolderIds: byProps.map((f) => f.fileId) } }
-      );
-    }
-
-    if (byProps.length === 1) {
-      const found = byProps[0];
+    if (byProps.length >= 1) {
+      const found = pickDeterministicDuplicateFolder(byProps, {
+        ...params.appProperties,
+        orgId: params.orgId,
+        role: params.role,
+      });
+      if (!found) {
+        throw new UnifiedDriveError(
+          'DUPLICATE_CONFLICT',
+          `تم العثور على (${byProps.length}) مجلدات متطابقة لـ "${params.folderName}" في Google Drive لكنها كلها تتعارض مع المؤسسة أو الفرع الحالي. تم إيقاف الإنشاء دون حذف أي مجلد.`,
+          { details: { duplicateFolderIds: byProps.map((f) => f.fileId) } }
+        );
+      }
+      if (byProps.length > 1) {
+        recordDiagnostic({
+          orgId: params.orgId,
+          operation: `duplicate_folder_picked:${params.role}`,
+          status: 'ok',
+          message: `وُجدت (${byProps.length}) مجلدات متطابقة لـ "${params.folderName}"، واختير الأقدم (${found.fileId}) وتابعت الأرشفة دون حذف أي مجلد.`,
+          folderId: found.fileId,
+        });
+      }
       const node: UnifiedDriveFolderNode = {
         folderId: found.fileId,
         folderName: found.fileName,
@@ -901,16 +953,29 @@ async function ensureUnifiedFolder(params: {
         operation: `search_folder_by_name:${params.role}`,
       });
 
-      if (byName.length > 1) {
-        throw new UnifiedDriveError(
-          'DUPLICATE_CONFLICT',
-          `تم العثور على (${byName.length}) مجلدات تحمل الاسم "${params.folderName}" داخل نفس المجلد الأب. تم إيقاف الإنشاء لمنع التكرار.`,
-          { details: { duplicateFolderIds: byName.map((f) => f.fileId) } }
-        );
-      }
-
-      if (byName.length === 1) {
-        const found = byName[0];
+      if (byName.length >= 1) {
+        const picked = pickDeterministicDuplicateFolder(byName, {
+          ...params.appProperties,
+          orgId: params.orgId,
+          role: params.role,
+        });
+        if (!picked) {
+          throw new UnifiedDriveError(
+            'DUPLICATE_CONFLICT',
+            `تم العثور على (${byName.length}) مجلدات تحمل الاسم "${params.folderName}" داخل نفس المجلد الأب لكنها كلها تتعارض مع المؤسسة أو الفرع الحالي. تم إيقاف الإنشاء دون حذف أي مجلد.`,
+            { details: { duplicateFolderIds: byName.map((f) => f.fileId) } }
+          );
+        }
+        if (byName.length > 1) {
+          recordDiagnostic({
+            orgId: params.orgId,
+            operation: `duplicate_folder_picked:${params.role}`,
+            status: 'ok',
+            message: `وُجدت (${byName.length}) مجلدات باسم "${params.folderName}"، واختير الأقدم (${picked.fileId}) وتابعت الأرشفة دون حذف أي مجلد.`,
+            folderId: picked.fileId,
+          });
+        }
+        const found = picked;
         const foundProps = found.appProperties;
         const expectedDate = params.appProperties.date;
         const expectedYear =
