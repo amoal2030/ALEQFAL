@@ -85,3 +85,30 @@ test('itemless invoice archive parses to no items', async () => {
   const { bytes } = await generatePurchaseReportExcel({ report });
   assert.deepEqual(await parseArchivedPurchaseItems(bytes), []);
 });
+
+test('manager report totals from Drive-synced items match the original report', async () => {
+  const items = [
+    { id: 'item_0', name: 'طماطم', quantity: 2, unitPrice: 50, total: 100 },
+    { id: 'item_1', name: 'بصل', quantity: 1, unitPrice: 50, total: 50 },
+  ];
+  const branches = [{ id: 'br_1', orgId: 'org_1', name: 'فرع' } as any];
+  const original = computePurchaseReport({
+    purchases: [purchase], branches, suppliers: [],
+    filters: DEFAULT_PURCHASE_REPORT_FILTERS,
+    itemsByPurchaseId: { pur_1: items },
+  });
+  const { bytes } = await generatePurchaseReportExcel({ report: original });
+  const synced = await parseArchivedPurchaseItems(bytes);
+  // After purge the summary doc remains and items come from Drive.
+  const fromArchive = computePurchaseReport({
+    purchases: [{ ...purchase, items: [] }], branches, suppliers: [],
+    filters: DEFAULT_PURCHASE_REPORT_FILTERS,
+    itemsByPurchaseId: { pur_1: synced },
+  });
+  assert.equal(fromArchive.summary.totalAmount, original.summary.totalAmount);
+  assert.equal(fromArchive.summary.invoiceCount, original.summary.invoiceCount);
+  assert.deepEqual(
+    fromArchive.invoices[0].items.map((i) => [i.name, i.quantity, i.total]),
+    original.invoices[0].items.map((i) => [i.name, i.quantity, i.total])
+  );
+});

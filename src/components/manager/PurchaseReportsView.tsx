@@ -649,6 +649,15 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
     setExportError(null);
     try {
       const fullItemsCache = await loadAllInvoiceItemsForExport(report.invoices, itemsCache);
+      // Reports must work on archived data: items purged from Firestore
+      // sync back from Drive so PDF/Excel reports stay complete.
+      for (const inv of report.invoices) {
+        if ((fullItemsCache[inv.id] || []).length === 0) {
+          fullItemsCache[inv.id] = await loadInvoiceItems(inv.purchase).catch(
+            () => fullItemsCache[inv.id] || []
+          );
+        }
+      }
       setItemsCache(fullItemsCache);
       const exportReport = computePurchaseReport({
         purchases,
