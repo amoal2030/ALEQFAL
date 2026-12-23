@@ -74,6 +74,15 @@
   .modal { background: #fff; border-radius: 18px; padding: 22px; max-width: 420px; width: 100%; }
   .modal p { font-size: 19px; line-height: 1.8; margin: 0 0 8px; font-weight: 700; }
   #printArea { display: none; }
+
+  .food-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    max-height: 55vh; overflow-y: auto; padding: 4px; }
+  .food-cell { background: #fff; border: 1px solid #d7e5db; border-radius: 12px;
+    padding: 8px 4px; text-align: center; cursor: pointer; }
+  .food-cell img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
+  .food-cell .fname { font-size: 13px; line-height: 1.35; margin-top: 6px;
+    word-break: break-word; }
+  #selectedFood { color: #08542d; font-weight: bold; margin: 8px 2px; }
   @media print {
     body { background: #fff; padding: 0; }
     main, #toast, .modal-back { display: none !important; }
@@ -92,8 +101,8 @@
 <body>
 <main>
   <header>
-    <h1 id="headTitle">متطلبات الخضروات والفواكه</h1>
-    <p id="headSub">كل فرع يسجّل متطلباته بنفسه قبل الشراء، برمزه الخاص.<br>خضروات وفواكه فقط، بدون مبلغ.</p>
+    <h1 id="headTitle">متطلبات الفروع</h1>
+    <p id="headSub">كل فرع يسجّل متطلباته بنفسه قبل الشراء، برمزه الخاص.<br>خضروات وفواكه ومواد غذائية، بدون مبلغ.</p>
   </header>
 
   <section class="card" id="installCard" hidden>
@@ -118,9 +127,16 @@
       <select id="sectionSel">
         <option value="خضروات">خضروات</option>
         <option value="فواكه">فواكه</option>
+        <option value="مواد غذائية">مواد غذائية</option>
       </select>
-      <label for="itemInput">اسم الصنف *</label>
-      <input id="itemInput" type="text" maxlength="120" placeholder="مثال: طماط">
+      <div id="itemWrap">
+        <label for="itemInput">اسم الصنف *</label>
+        <input id="itemInput" type="text" maxlength="120" placeholder="مثال: طماط">
+      </div>
+      <div id="foodWrap" hidden>
+        <button id="pickFoodBtn" type="button">اختر صنف المواد الغذائية</button>
+        <div id="selectedFood">لم يُختر صنف بعد</div>
+      </div>
       <label for="qtyInput">الكمية</label>
       <input id="qtyInput" type="text" maxlength="60" placeholder="مثال: 5 سلة">
       <label for="needInput">تاريخ الحاجة (اختياري)</label>
@@ -139,6 +155,15 @@
   </section>
 </main>
 
+
+<div class="modal-back" id="foodBack">
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:560px;width:94%">
+    <h2 style="margin-top:0;color:#08542d">اختر صنف المواد الغذائية</h2>
+    <input id="foodSearch" type="text" placeholder="ابحث عن صنف…">
+    <div class="food-grid" id="foodGrid"></div>
+    <button id="foodClose" type="button">إلغاء</button>
+  </div>
+</div>
 <div id="printArea" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
@@ -155,9 +180,9 @@
 <script>
 "use strict";
 // تطبيق «المشتريات» للعامل: نفس بيانات تطبيق الجوال وقاعدة صاحب المحلات.
-// العامل يسجّل خضروات وفواكه فقط دون مبلغ؛ السعر يسجّله صاحب المحلات
+// العامل يسجّل خضروات وفواكه ومواد غذائية دون مبلغ؛ السعر يسجّله صاحب المحلات
 // ويظهر للعامل بعد الشراء في الفاتورة فقط.
-var API_KEY = "AIzaSyANxbAqHx294xsODa5NioFjnarWmFYM0Zc";
+var API_KEY = "AIzaSyD6pCdhVnE1hZCT5AQY3TuM2uehiORM2Bw";
 var PROJECT = "idarat-alamileen";
 var FS = "https://firestore.googleapis.com/v1/projects/" + PROJECT +
          "/databases/(default)/documents";
@@ -400,15 +425,15 @@ function formatSar(halalas) { return (halalas / 100).toFixed(2); }
 function showLogin(msg) {
   $("loginCard").hidden = false;
   $("workerArea").hidden = true;
-  $("headTitle").textContent = "متطلبات الخضروات والفواكه";
-  $("headSub").innerHTML = "كل فرع يسجّل متطلباته بنفسه قبل الشراء، برمزه الخاص.<br>خضروات وفواكه فقط، بدون مبلغ.";
+  $("headTitle").textContent = "متطلبات الفروع";
+  $("headSub").innerHTML = "كل فرع يسجّل متطلباته بنفسه قبل الشراء، برمزه الخاص.<br>خضروات وفواكه ومواد غذائية، بدون مبلغ.";
   if (msg) setStatus("loginStatus", msg, true);
 }
 function showWorker() {
   $("loginCard").hidden = true;
   $("workerArea").hidden = false;
   $("headTitle").textContent = branchName || "فرعي";
-  $("headSub").textContent = "سجّل الخضروات والفواكه بدون مبلغ، والسعر يسجّله صاحب المحلات ويظهر لك بعد الشراء";
+  $("headSub").textContent = "سجّل الخضروات والفواكه والمواد الغذائية بدون مبلغ، والسعر يسجّله صاحب المحلات ويظهر لك بعد الشراء";
 }
 function logout() {
   localStorage.removeItem("purchases.branchKey");
@@ -550,7 +575,9 @@ function renderList(pending, bought, amountById) {
       var r = pending.filter(function (x) { return x._id === btn.getAttribute("data-edit"); })[0];
       if (!r) return;
       editingId = r._id;
-      $("sectionSel").value = r.section === "فواكه" ? "فواكه" : "خضروات";
+      $("sectionSel").value = ["خضروات","فواكه","مواد غذائية"].indexOf(r.section) >= 0 ? r.section : "خضروات";
+      syncSection();
+      $("selectedFood").textContent = "الصنف المختار: " + (r.item || "");
       $("itemInput").value = r.item || "";
       $("qtyInput").value = r.qty || "";
       $("needInput").value = r.needDate || "";
@@ -576,10 +603,62 @@ function renderList(pending, bought, amountById) {
   if (printBtn) printBtn.addEventListener("click", printInvoice);
 }
 
+
+// ---------- منتقي أصناف المواد الغذائية بالصور ----------
+var foodLoaded = false;
+function syncSection() {
+  var food = $("sectionSel").value === "مواد غذائية";
+  $("itemWrap").hidden = food;
+  $("foodWrap").hidden = !food;
+}
+$("sectionSel").addEventListener("change", syncSection);
+function loadFoodItems() {
+  return new Promise(function (resolve, reject) {
+    if (window.FOOD_ITEMS) { resolve(window.FOOD_ITEMS); return; }
+    var sc = document.createElement("script");
+    sc.src = "purchases-food.js";
+    sc.onload = function () { resolve(window.FOOD_ITEMS || []); };
+    sc.onerror = function () { reject(new Error("AR:تعذر تحميل أصناف المواد الغذائية، تأكد من الاتصال وحاول مرة ثانية.")); };
+    document.head.appendChild(sc);
+  });
+}
+function renderFoodGrid(q) {
+  var items = window.FOOD_ITEMS || [];
+  var h = "";
+  items.forEach(function (it, i) {
+    if (q && it.n.indexOf(q) < 0) return;
+    h += '<div class="food-cell" data-food="' + i + '"><img loading="lazy" alt="" src="' +
+         (it.img || window.FOOD_PLACEHOLDER) + '"><div class="fname">' + esc(it.n) + "</div></div>";
+  });
+  $("foodGrid").innerHTML = h || '<div class="hint">لا أصناف مطابقة للبحث.</div>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-food]"), function (cell) {
+    cell.addEventListener("click", function () {
+      var it = items[parseInt(cell.getAttribute("data-food"), 10)];
+      $("itemInput").value = it.n;
+      $("selectedFood").textContent = "الصنف المختار: " + it.n;
+      $("foodBack").classList.remove("show");
+    });
+  });
+}
+$("pickFoodBtn").addEventListener("click", function () {
+  loadFoodItems().then(function () {
+    $("foodSearch").value = "";
+    renderFoodGrid("");
+    $("foodBack").classList.add("show");
+  }).catch(function (e) { setStatus("formStatus", arabicError(e), true); });
+});
+$("foodSearch").addEventListener("input", function () {
+  renderFoodGrid($("foodSearch").value.trim());
+});
+$("foodClose").addEventListener("click", function () {
+  $("foodBack").classList.remove("show");
+});
+
 // ---------- تسجيل / تعديل طلب ----------
 function resetForm() {
   editingId = null;
   $("itemInput").value = ""; $("qtyInput").value = "";
+  $("selectedFood").textContent = "لم يُختر صنف بعد";
   $("needInput").value = ""; $("noteInput").value = "";
   $("saveBtn").textContent = "تسجيل الطلب";
   $("cancelEditBtn").hidden = true;
@@ -593,7 +672,7 @@ $("reqForm").addEventListener("submit", function (e) {
   e.preventDefault();
   var item = $("itemInput").value.trim();
   if (!item) {
-    setStatus("formStatus", "اكتب اسم الصنف أولًا.", true);
+    setStatus("formStatus", $("sectionSel").value === "مواد غذائية" ? "اختر صنف المواد الغذائية أولًا." : "اكتب اسم الصنف أولًا.", true);
     return;
   }
   setStatus("formStatus", "جارٍ الحفظ…", false);
