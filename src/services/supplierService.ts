@@ -786,7 +786,7 @@ export async function fetchOrgSuppliersForManagement(
   }
 
   const cacheKey = `suppliers:management:${orgId}`;
-  const cached = getSessionCached<Supplier[]>(cacheKey, 300_000);
+  const cached = getSessionCached<Supplier[]>(cacheKey, 900_000);
   if (cached) return cached;
   try {
     const q = query(collection(db, 'suppliers'), where('orgId', '==', orgId));

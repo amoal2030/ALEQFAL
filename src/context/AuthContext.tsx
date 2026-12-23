@@ -595,6 +595,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const purchaseArchivesScopeRef = useRef<ReturnType<typeof where>[] | null>(null);
   const archiveWindowLoadedRef = useRef({ closing: false, purchase: false });
   const archivesFullLoadedRef = useRef({ closing: false, purchase: false });
+  // Earliest closing date already read this session ('' = full history).
+  // A dated report load (e.g. current year) must not re-read thousands
+  // of closings on every filter toggle or screen remount.
+  const closingsLoadedFromRef = useRef<string | null>(null);
+  const closingsLoadInFlightRef = useRef<Promise<void> | null>(null);
+  const archivesLoadInFlightRef = useRef<{ closing: Promise<void> | null; purchase: Promise<void> | null }>({
+    closing: null,
+    purchase: null,
+  });
   const auditLogsLoadedAtRef = useRef(0);
   const auditLogsInFlightRef = useRef<Promise<void> | null>(null);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
@@ -675,6 +684,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setArchivesHistoryLoaded(false);
     archiveWindowLoadedRef.current = { closing: false, purchase: false };
     archivesFullLoadedRef.current = { closing: false, purchase: false };
+    closingsLoadedFromRef.current = null;
+    closingsLoadInFlightRef.current = null;
+    archivesLoadInFlightRef.current = { closing: null, purchase: null };
     auditLogsLoadedAtRef.current = 0;
     setAuditLogs([]);
     setTenantNotifications([]);
@@ -1174,18 +1186,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const loadOlderClosings = async (fromDate?: string): Promise<void> => {
     const scope = closingsScopeRef.current;
     if (!scope || closingsHistoryLoaded) return;
-    // A dated report (e.g. current year) reads only its window instead of
-    // the full closing history; no fromDate keeps the full-history load.
-    const snap = fromDate
-      ? await getDocs(
-          query(collection(db, 'closings'), ...scope, where('date', '>=', fromDate))
-        )
-      : await getDocs(query(collection(db, 'closings'), ...scope));
-    const loaded: ShiftClosing[] = [];
-    snap.forEach((d) => loaded.push(d.data() as ShiftClosing));
-    loaded.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    setClosings(loaded);
-    if (!fromDate) setClosingsHistoryLoaded(true);
+    // Already read back to (or beyond) the requested date this session:
+    // re-reading a whole year of closings on every report-filter toggle
+    // or screen remount was spending thousands of quota reads. The live
+    // 30-day listener keeps recent closings fresh meanwhile.
+    const loadedFrom = closingsLoadedFromRef.current;
+    if (loadedFrom !== null && (!fromDate ? loadedFrom === '' : loadedFrom <= fromDate)) {
+      return;
+    }
+    if (closingsLoadInFlightRef.current) return closingsLoadInFlightRef.current;
+    closingsLoadInFlightRef.current = (async () => {
+      // A dated report (e.g. current year) reads only its window instead of
+      // the full closing history; no fromDate keeps the full-history load.
+      const snap = fromDate
+        ? await getDocs(
+            query(collection(db, 'closings'), ...scope, where('date', '>=', fromDate))
+          )
+        : await getDocs(query(collection(db, 'closings'), ...scope));
+      const loaded: ShiftClosing[] = [];
+      snap.forEach((d) => loaded.push(d.data() as ShiftClosing));
+      loaded.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      setClosings(loaded);
+      closingsLoadedFromRef.current = fromDate || '';
+      if (!fromDate) setClosingsHistoryLoaded(true);
+    })().finally(() => {
+      closingsLoadInFlightRef.current = null;
+    });
+    return closingsLoadInFlightRef.current;
   };
 
   // Audit logs are read only when a screen that shows them opens
@@ -1193,7 +1220,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // of a live listener spending reads on every manager sign-in.
   const loadAuditLogs = async (): Promise<void> => {
     if (!currentOrg?.id || userProfile?.role !== 'manager') return;
-    if (Date.now() - auditLogsLoadedAtRef.current < 300_000) return;
+    if (Date.now() - auditLogsLoadedAtRef.current < 900_000) return;
     if (auditLogsInFlightRef.current) return auditLogsInFlightRef.current;
     const orgId = currentOrg.id;
     auditLogsInFlightRef.current = (async () => {
@@ -1267,29 +1294,44 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const jobs: Promise<void>[] = [];
     const closingScope = closingArchivesScopeRef.current;
     if (closingScope && kind !== 'purchase' && !archivesFullLoadedRef.current.closing) {
-      jobs.push(
-        getDocs(query(collection(db, 'closingArchives'), ...closingScope)).then((snap) => {
-          const loaded: ClosingArchiveRecord[] = [];
-          snap.forEach((d) => loaded.push(d.data() as ClosingArchiveRecord));
-          setClosingArchives(loaded);
-          result.closing = loaded;
-          archivesFullLoadedRef.current.closing = true;
-          archiveWindowLoadedRef.current.closing = true;
-        })
-      );
+      // Two screens opening together share one full-history read.
+      if (!archivesLoadInFlightRef.current.closing) {
+        archivesLoadInFlightRef.current.closing = getDocs(
+          query(collection(db, 'closingArchives'), ...closingScope)
+        )
+          .then((snap) => {
+            const loaded: ClosingArchiveRecord[] = [];
+            snap.forEach((d) => loaded.push(d.data() as ClosingArchiveRecord));
+            setClosingArchives(loaded);
+            result.closing = loaded;
+            archivesFullLoadedRef.current.closing = true;
+            archiveWindowLoadedRef.current.closing = true;
+          })
+          .finally(() => {
+            archivesLoadInFlightRef.current.closing = null;
+          });
+      }
+      jobs.push(archivesLoadInFlightRef.current.closing);
     }
     const purchaseScope = purchaseArchivesScopeRef.current;
     if (purchaseScope && kind !== 'closing' && !archivesFullLoadedRef.current.purchase) {
-      jobs.push(
-        getDocs(query(collection(db, 'purchaseArchives'), ...purchaseScope)).then((snap) => {
-          const loaded: PurchaseArchiveRecord[] = [];
-          snap.forEach((d) => loaded.push(d.data() as PurchaseArchiveRecord));
-          setPurchaseArchives(loaded);
-          result.purchase = loaded;
-          archivesFullLoadedRef.current.purchase = true;
-          archiveWindowLoadedRef.current.purchase = true;
-        })
-      );
+      if (!archivesLoadInFlightRef.current.purchase) {
+        archivesLoadInFlightRef.current.purchase = getDocs(
+          query(collection(db, 'purchaseArchives'), ...purchaseScope)
+        )
+          .then((snap) => {
+            const loaded: PurchaseArchiveRecord[] = [];
+            snap.forEach((d) => loaded.push(d.data() as PurchaseArchiveRecord));
+            setPurchaseArchives(loaded);
+            result.purchase = loaded;
+            archivesFullLoadedRef.current.purchase = true;
+            archiveWindowLoadedRef.current.purchase = true;
+          })
+          .finally(() => {
+            archivesLoadInFlightRef.current.purchase = null;
+          });
+      }
+      jobs.push(archivesLoadInFlightRef.current.purchase);
     }
     await Promise.all(jobs);
     if (archivesFullLoadedRef.current.closing && archivesFullLoadedRef.current.purchase) {
@@ -4549,7 +4591,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       options?.force === false &&
       cache &&
       cache.uid === auth.currentUser?.uid &&
-      Date.now() - cache.loadedAt < 120_000
+      Date.now() - cache.loadedAt < 600_000
     ) {
       return;
     }
