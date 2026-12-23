@@ -114,20 +114,377 @@ export const buildGoogleDriveFolderUrl = (
 export const isAndroidWebViewUserAgent = (userAgent: string): boolean =>
   /;\s*wv\)/.test(userAgent);
 
+export interface GoogleDriveOpenMessages {
+  title: string;
+  copied: string;
+  copyFailed: string;
+  copy: string;
+  copiedShort?: string;
+  close: string;
+  dir?: 'rtl' | 'ltr';
+}
+
+export type GoogleDriveOpenResult =
+  | 'opened'
+  | 'opening'
+  | 'copied'
+  | 'copy-failed';
+
+const DEFAULT_DRIVE_OPEN_MESSAGES: Required<GoogleDriveOpenMessages> = {
+  title: 'رابط Google Drive',
+  copied:
+    'تم نسخ الرابط. الصقه في تطبيق Google Drive أو في المتصفح لفتح المجلد أو الملف.',
+  copyFailed:
+    'تعذّر النسخ التلقائي. انسخ الرابط التالي يدويًا، ثم الصقه في تطبيق Google Drive أو في المتصفح.',
+  copy: 'نسخ الرابط',
+  copiedShort: 'تم نسخ الرابط',
+  close: 'إغلاق',
+  dir: 'rtl',
+};
+
+interface ClipboardWriter {
+  writeText: (text: string) => Promise<void>;
+}
+
 /**
- * Opens a Google Drive URL. Inside the Android app (WebView) a
- * target="_blank" link silently does nothing because the wrapper has no
- * multiple-window support, so navigate the current view instead and let
- * the wrapper hand the Drive URL to the Drive app / browser (the Android
- * back button returns to ALEQFAL). In a real browser keep the new tab.
+ * Copies text from a user tap. The legacy textarea path runs first because
+ * it is synchronous and therefore keeps the tap's user activation inside
+ * Android WebViews; the async Clipboard API is the fallback.
  */
-export const openGoogleDriveUrl = (url: string): void => {
-  if (typeof window === 'undefined') return;
-  if (isAndroidWebViewUserAgent(window.navigator.userAgent || '')) {
-    window.location.href = url;
-    return;
+export const copyTextToClipboard = async (
+  text: string,
+  doc: Document = document,
+  clipboard: ClipboardWriter | undefined =
+    typeof navigator === 'undefined' ? undefined : navigator.clipboard
+): Promise<boolean> => {
+  try {
+    const textarea = doc.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    textarea.style.pointerEvents = 'none';
+    doc.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, textarea.value.length);
+    const copied = doc.execCommand('copy');
+    textarea.remove();
+    if (copied) return true;
+  } catch {
+    // Fall through to the Clipboard API below.
   }
-  window.open(url, '_blank', 'noopener,noreferrer');
+
+  try {
+    if (!clipboard?.writeText) return false;
+    await clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const showGoogleDriveLinkCopyDialog = (
+  url: string,
+  copied: boolean,
+  messages: Required<GoogleDriveOpenMessages>
+): void => {
+  document.getElementById('aleqfal-drive-link-dialog')?.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = 'aleqfal-drive-link-dialog';
+  overlay.dir = messages.dir;
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', messages.title);
+  Object.assign(overlay.style, {
+    position: 'fixed',
+    inset: '0',
+    zIndex: '2147483647',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '20px',
+    background: 'rgba(2, 44, 34, 0.62)',
+    boxSizing: 'border-box',
+  });
+
+  const card = document.createElement('div');
+  Object.assign(card.style, {
+    width: '100%',
+    maxWidth: '520px',
+    background: '#ffffff',
+    color: '#064e3b',
+    borderRadius: '20px',
+    padding: '22px',
+    boxShadow: '0 24px 70px rgba(0, 0, 0, 0.35)',
+    boxSizing: 'border-box',
+    fontFamily: 'inherit',
+  });
+
+  const title = document.createElement('h2');
+  title.textContent = messages.title;
+  Object.assign(title.style, {
+    margin: '0 0 10px',
+    fontSize: '20px',
+    lineHeight: '1.4',
+  });
+
+  const notice = document.createElement('p');
+  notice.textContent = copied ? messages.copied : messages.copyFailed;
+  Object.assign(notice.style, {
+    margin: '0 0 14px',
+    fontSize: '15px',
+    lineHeight: '1.8',
+  });
+
+  const linkBox = document.createElement('textarea');
+  linkBox.value = url;
+  linkBox.readOnly = true;
+  linkBox.rows = 3;
+  linkBox.dir = 'ltr';
+  linkBox.setAttribute('aria-label', messages.title);
+  Object.assign(linkBox.style, {
+    width: '100%',
+    boxSizing: 'border-box',
+    border: '1px solid #a7d8c3',
+    borderRadius: '12px',
+    background: '#ecfdf5',
+    color: '#064e3b',
+    padding: '12px',
+    fontSize: '13px',
+    lineHeight: '1.5',
+    resize: 'none',
+    wordBreak: 'break-all',
+  });
+  linkBox.addEventListener('focus', () => linkBox.select());
+  linkBox.addEventListener('click', () => linkBox.select());
+
+  const actions = document.createElement('div');
+  Object.assign(actions.style, {
+    display: 'flex',
+    gap: '10px',
+    marginTop: '16px',
+  });
+
+  const copyButton = document.createElement('button');
+  copyButton.type = 'button';
+  copyButton.textContent = messages.copy;
+  Object.assign(copyButton.style, {
+    flex: '1',
+    border: '0',
+    borderRadius: '12px',
+    background: '#047857',
+    color: '#ffffff',
+    padding: '13px 16px',
+    fontSize: '15px',
+    fontWeight: '700',
+    cursor: 'pointer',
+  });
+  copyButton.addEventListener('click', async () => {
+    const copiedAgain = await copyTextToClipboard(url);
+    notice.textContent = copiedAgain ? messages.copied : messages.copyFailed;
+    if (!copiedAgain) {
+      linkBox.focus();
+      linkBox.select();
+    }
+  });
+
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.textContent = messages.close;
+  Object.assign(closeButton.style, {
+    flex: '1',
+    border: '1px solid #a7d8c3',
+    borderRadius: '12px',
+    background: '#ffffff',
+    color: '#064e3b',
+    padding: '13px 16px',
+    fontSize: '15px',
+    fontWeight: '700',
+    cursor: 'pointer',
+  });
+
+  const close = () => {
+    document.removeEventListener('keydown', onKeyDown);
+    overlay.remove();
+  };
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') close();
+  };
+  closeButton.addEventListener('click', close);
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) close();
+  });
+  document.addEventListener('keydown', onKeyDown);
+
+  actions.append(copyButton, closeButton);
+  card.append(title, notice, linkBox, actions);
+  overlay.appendChild(card);
+  document.body.appendChild(overlay);
+  linkBox.focus();
+  linkBox.select();
+};
+
+const showGoogleDriveCopyToast = (
+  text: string,
+  dir: 'rtl' | 'ltr'
+): void => {
+  document.getElementById('aleqfal-drive-copy-toast')?.remove();
+  const toast = document.createElement('div');
+  toast.id = 'aleqfal-drive-copy-toast';
+  toast.dir = dir;
+  toast.setAttribute('role', 'status');
+  toast.textContent = text;
+  Object.assign(toast.style, {
+    position: 'fixed',
+    left: '50%',
+    bottom: '28px',
+    transform: 'translateX(-50%)',
+    zIndex: '2147483647',
+    maxWidth: 'calc(100vw - 40px)',
+    background: '#064e3b',
+    color: '#ffffff',
+    borderRadius: '999px',
+    padding: '12px 20px',
+    fontSize: '15px',
+    fontWeight: '700',
+    lineHeight: '1.5',
+    textAlign: 'center',
+    boxShadow: '0 16px 45px rgba(0, 0, 0, 0.32)',
+    boxSizing: 'border-box',
+  });
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 2600);
+};
+
+/**
+ * Explicit "نسخ الرابط" action: copies the Drive URL and confirms it with a
+ * toast. If automatic copying is refused, the link is shown in a dialog so
+ * it can still be copied manually.
+ */
+export const copyGoogleDriveUrl = async (
+  url: string,
+  messages: GoogleDriveOpenMessages = DEFAULT_DRIVE_OPEN_MESSAGES
+): Promise<boolean> => {
+  if (typeof window === 'undefined') return false;
+  const resolvedMessages: Required<GoogleDriveOpenMessages> = {
+    ...DEFAULT_DRIVE_OPEN_MESSAGES,
+    ...messages,
+    dir: messages.dir || DEFAULT_DRIVE_OPEN_MESSAGES.dir,
+  };
+  const copied = await copyTextToClipboard(url);
+  if (copied) {
+    showGoogleDriveCopyToast(
+      resolvedMessages.copiedShort || resolvedMessages.copied,
+      resolvedMessages.dir
+    );
+  } else {
+    showGoogleDriveLinkCopyDialog(url, false, resolvedMessages);
+  }
+  return copied;
+};
+
+/**
+ * Builds the Android intent URI that asks the Google Drive app
+ * (com.google.android.apps.docs) to open this Drive/Docs URL. Chromium
+ * WebView supports intent:// only for top-level navigation, which is how
+ * openGoogleDriveUrl invokes it.
+ */
+export const buildAndroidGoogleDriveIntentUrl = (url: string): string | null => {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+    const scheme = parsed.protocol.slice(0, -1);
+    const target = `${parsed.host}${parsed.pathname}${parsed.search}`;
+    return (
+      `intent://${target}#Intent;` +
+      `scheme=${scheme};` +
+      'action=android.intent.action.VIEW;' +
+      'category=android.intent.category.DEFAULT;' +
+      'category=android.intent.category.BROWSABLE;' +
+      'package=com.google.android.apps.docs;' +
+      `S.browser_fallback_url=${encodeURIComponent(url)};end`
+    );
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Opens a Google Drive URL in a real browser. Inside the AI Studio Android
+ * wrapper, ordinary https navigation outside the ALEQFAL site is blocked,
+ * so first try a top-level Android intent aimed at the Google Drive app.
+ * The plain URL is copied at the same time; if this page is still visible
+ * shortly afterwards (the wrapper intercepted the intent too), an in-app
+ * dialog shows the copied link for pasting into Drive or a browser.
+ */
+export const openGoogleDriveUrl = async (
+  url: string,
+  messages: GoogleDriveOpenMessages = DEFAULT_DRIVE_OPEN_MESSAGES
+): Promise<GoogleDriveOpenResult> => {
+  if (typeof window === 'undefined') return 'copy-failed';
+
+  const resolvedMessages: Required<GoogleDriveOpenMessages> = {
+    ...DEFAULT_DRIVE_OPEN_MESSAGES,
+    ...messages,
+    dir: messages.dir || DEFAULT_DRIVE_OPEN_MESSAGES.dir,
+  };
+
+  if (!isAndroidWebViewUserAgent(window.navigator.userAgent || '')) {
+    const opened = window.open(url, '_blank', 'noopener,noreferrer');
+    if (opened) return 'opened';
+    const copied = await copyTextToClipboard(url);
+    showGoogleDriveLinkCopyDialog(url, copied, resolvedMessages);
+    return copied ? 'copied' : 'copy-failed';
+  }
+
+  // Start copying synchronously (legacy path) without awaiting it, so the
+  // intent navigation below still happens inside the tap's user activation.
+  const copiedPromise = copyTextToClipboard(url);
+  const intentUrl = buildAndroidGoogleDriveIntentUrl(url);
+
+  if (!intentUrl) {
+    const copied = await copiedPromise;
+    showGoogleDriveLinkCopyDialog(url, copied, resolvedMessages);
+    return copied ? 'copied' : 'copy-failed';
+  }
+
+  let leftPage = false;
+  let fallbackTimer: ReturnType<typeof setTimeout> | undefined;
+  const cleanup = () => {
+    if (fallbackTimer) clearTimeout(fallbackTimer);
+    document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('pagehide', onLeave);
+    window.removeEventListener('blur', onLeave);
+  };
+  const onLeave = () => {
+    leftPage = true;
+    cleanup();
+  };
+  const onVisibilityChange = () => {
+    if (document.visibilityState === 'hidden') onLeave();
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('pagehide', onLeave);
+  window.addEventListener('blur', onLeave);
+
+  fallbackTimer = setTimeout(async () => {
+    cleanup();
+    if (leftPage || document.visibilityState !== 'visible') return;
+    const copied = await copiedPromise;
+    showGoogleDriveLinkCopyDialog(url, copied, resolvedMessages);
+  }, 1800);
+
+  try {
+    window.location.href = intentUrl;
+  } catch {
+    cleanup();
+    const copied = await copiedPromise;
+    showGoogleDriveLinkCopyDialog(url, copied, resolvedMessages);
+    return copied ? 'copied' : 'copy-failed';
+  }
+  return 'opening';
 };
 
 /**

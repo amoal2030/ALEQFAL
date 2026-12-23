@@ -1,28 +1,34 @@
 /**
- * Drive folder URL + Android WebView detection tests — AL EQFAL
- * Branch folder "فتح" buttons must build a valid Drive URL and must be
- * recognised as same-window navigation inside the Android app WebView,
- * where target="_blank" silently does nothing.
+ * Drive folder URL + Android WebView tests — AL EQFAL
+ * Branch folder "فتح" buttons must build a valid Drive URL, an Android
+ * intent aimed at the Google Drive app for use inside the app WebView
+ * (whose wrapper blocks ordinary external https navigation), and a
+ * clipboard copy as the fallback if the wrapper intercepts the intent too.
  */
 import assert from 'node:assert/strict';
 import {
+  buildAndroidGoogleDriveIntentUrl,
   buildGoogleDriveFolderUrl,
+  copyTextToClipboard,
   isAndroidWebViewUserAgent,
 } from '../services/driveService';
 
 let passed = 0;
 let failed = 0;
 
-function runTest(name: string, fn: () => void) {
-  try {
-    fn();
+const pending: Promise<void>[] = [];
+
+function runTest(name: string, fn: () => void | Promise<void>) {
+  const done = (async () => {
+    await fn();
     passed += 1;
     console.log(`  ✓ ${name}`);
-  } catch (err) {
+  })().catch((err) => {
     failed += 1;
     console.error(`  ✗ ${name}`);
     console.error(err);
-  }
+  });
+  pending.push(done);
 }
 
 runTest('fallback URL from folder id', () => {
@@ -62,5 +68,81 @@ runTest('chrome android user agent is not webview', () => {
   );
 });
 
+runTest('android intent targets Google Drive app and preserves folder URL', () => {
+  const url =
+    'https://drive.google.com/drive/folders/abc123?authuser=amoal2030%40gmail.com';
+  const intent = buildAndroidGoogleDriveIntentUrl(url);
+  assert.ok(intent);
+  assert.ok(
+    intent.startsWith(
+      'intent://drive.google.com/drive/folders/abc123?authuser=amoal2030%40gmail.com#Intent;'
+    )
+  );
+  assert.ok(intent.includes('scheme=https;'));
+  assert.ok(intent.includes('action=android.intent.action.VIEW;'));
+  assert.ok(intent.includes('category=android.intent.category.BROWSABLE;'));
+  assert.ok(intent.includes('package=com.google.android.apps.docs;'));
+  assert.ok(
+    intent.includes(`S.browser_fallback_url=${encodeURIComponent(url)};end`)
+  );
+});
+
+runTest('android intent rejects non-http URLs', () => {
+  assert.equal(buildAndroidGoogleDriveIntentUrl('javascript:alert(1)'), null);
+  assert.equal(buildAndroidGoogleDriveIntentUrl('not a url'), null);
+});
+
+const fakeDocument = (legacyCopyResult: boolean) => {
+  const textarea: any = {
+    value: '',
+    style: {},
+    setAttribute() {},
+    focus() {},
+    select() {},
+    setSelectionRange() {},
+    remove() {},
+  };
+  return {
+    textarea,
+    doc: {
+      createElement: () => textarea,
+      body: { appendChild() {} },
+      execCommand: () => legacyCopyResult,
+    } as any,
+  };
+};
+
+runTest('clipboard legacy path copies synchronously in WebView', async () => {
+  const { doc, textarea } = fakeDocument(true);
+  assert.equal(
+    await copyTextToClipboard('https://drive.google.com/drive/folders/abc', doc, undefined),
+    true
+  );
+  assert.equal(textarea.value, 'https://drive.google.com/drive/folders/abc');
+});
+
+runTest('clipboard API fallback when legacy copy is refused', async () => {
+  const { doc } = fakeDocument(false);
+  let written = '';
+  const copied = await copyTextToClipboard('https://example.com/folder', doc, {
+    writeText: async (text: string) => {
+      written = text;
+    },
+  });
+  assert.equal(copied, true);
+  assert.equal(written, 'https://example.com/folder');
+});
+
+runTest('clipboard reports failure when both paths are refused', async () => {
+  const { doc } = fakeDocument(false);
+  const copied = await copyTextToClipboard('https://example.com/folder', doc, {
+    writeText: async () => {
+      throw new Error('denied');
+    },
+  });
+  assert.equal(copied, false);
+});
+
+await Promise.all(pending);
 console.log(`\ndriveFolderUrl: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

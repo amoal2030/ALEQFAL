@@ -5,7 +5,7 @@ import type { Purchase, PurchaseArchiveRecord, PurchaseLineItem, Supplier } from
 import { formatCurrency } from '../../utils/accounting';
 import { normalizeToIsoTimestamp } from '../../utils/subscription';
 import { downloadXlsxBytes } from '../../services/excelReportService';
-import { openGoogleDriveUrl } from '../../services/driveService';
+import { copyGoogleDriveUrl, openGoogleDriveUrl } from '../../services/driveService';
 import {
   computePurchaseReport,
   DEFAULT_PURCHASE_REPORT_FILTERS,
@@ -31,6 +31,7 @@ import {
   ChevronDown,
   ChevronUp,
   CloudUpload,
+  Copy,
   Download,
   FileSpreadsheet,
   FileText,
@@ -1787,6 +1788,23 @@ const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
   tr,
   archive,
 }) => {
+  const driveOpenMessages = {
+    title: tr('رابط Google Drive', 'Google Drive link', 'Google Drive لنک'),
+    copied: tr(
+      'تم نسخ الرابط. الصقه في تطبيق Google Drive أو في المتصفح لفتح المجلد أو الملف.',
+      'Link copied. Paste it into the Google Drive app or your browser to open the folder or file.',
+      'لنک کاپی ہو گیا ہے۔ فولڈر یا فائل کھولنے کے لیے اسے Google Drive ایپ یا براؤزر میں پیسٹ کریں۔'
+    ),
+    copyFailed: tr(
+      'تعذّر النسخ التلقائي. انسخ الرابط التالي يدويًا، ثم الصقه في تطبيق Google Drive أو في المتصفح.',
+      'Automatic copying failed. Copy the link below manually, then paste it into the Google Drive app or your browser.',
+      'خودکار کاپی ناکام ہو گئی۔ نیچے دیا گیا لنک خود کاپی کریں، پھر اسے Google Drive ایپ یا براؤزر میں پیسٹ کریں۔'
+    ),
+    copy: tr('نسخ الرابط', 'Copy link', 'لنک کاپی کریں'),
+    copiedShort: tr('تم نسخ الرابط', 'Link copied', 'لنک کاپی ہو گیا'),
+    close: tr('إغلاق', 'Close', 'بند کریں'),
+    dir: language === 'en' ? ('ltr' as const) : ('rtl' as const),
+  };
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 dark:text-slate-300">
@@ -1814,25 +1832,40 @@ const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
         {archive?.archiveStatus === 'archived' && (
           <>
             <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1 text-[#0A6649] dark:text-[#08C99B] font-semibold">
+            <span className="inline-flex flex-wrap items-center gap-1.5 text-[#0A6649] dark:text-[#08C99B] font-semibold">
               <CloudUpload className="w-3.5 h-3.5" />
               <span>
                 {tr('مؤرشفة في Google Drive', 'Archived in Google Drive', 'Google Drive میں آرکائیو شدہ')}
                 {archive.driveExcelFileName ? `: ${archive.driveExcelFileName}` : ''}
               </span>
               {archive.driveExcelWebViewLink && (
+                <>
                 <a
                   href={archive.driveExcelWebViewLink}
                   onClick={(e) => {
                     e.preventDefault();
-                    openGoogleDriveUrl(archive.driveExcelWebViewLink as string);
+                    void openGoogleDriveUrl(archive.driveExcelWebViewLink as string, driveOpenMessages);
                   }}
                   target="_blank"
                   rel="noreferrer"
                   className="underline hover:opacity-80"
                 >
-                  {tr('فتح في Drive', 'Open in Drive', 'Drive میں کھولیں')}
+                  {tr('فتح', 'Open', 'کھولیں')}
                 </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void copyGoogleDriveUrl(
+                      archive.driveExcelWebViewLink as string,
+                      driveOpenMessages
+                    );
+                  }}
+                  className="underline hover:opacity-80 inline-flex items-center gap-1"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>{tr('نسخ الرابط', 'Copy link', 'لنک کاپی کریں')}</span>
+                </button>
+                </>
               )}
             </span>
           </>

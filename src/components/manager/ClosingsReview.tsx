@@ -5,7 +5,7 @@ import { ShiftClosing, ClosingArchiveRecord } from '../../types';
 import { formatCurrency, calculateShiftTotals } from '../../utils/accounting';
 import { resolveEffectivePermissions } from '../../utils/permissions';
 import { runPostApprovalArchiveWorkflow } from '../../utils/shiftClosingGuards';
-import { openGoogleDriveUrl } from '../../services/driveService';
+import { copyGoogleDriveUrl, openGoogleDriveUrl } from '../../services/driveService';
 import {
   FileSpreadsheet,
   CheckCircle2,
@@ -18,6 +18,7 @@ import {
   History,
   CloudUpload,
   ExternalLink,
+  Copy,
   Download,
   RefreshCw,
   ShieldCheck
@@ -41,6 +42,23 @@ export const ClosingsReview: React.FC = () => {
     downloadArchivedExcelFromDrive,
   } = useAuth();
   const { language, tr } = useLanguage();
+  const driveOpenMessages = {
+    title: tr('رابط Google Drive', 'Google Drive link', 'Google Drive لنک'),
+    copied: tr(
+      'تم نسخ الرابط. الصقه في تطبيق Google Drive أو في المتصفح لفتح المجلد أو الملف.',
+      'Link copied. Paste it into the Google Drive app or your browser to open the folder or file.',
+      'لنک کاپی ہو گیا ہے۔ فولڈر یا فائل کھولنے کے لیے اسے Google Drive ایپ یا براؤزر میں پیسٹ کریں۔'
+    ),
+    copyFailed: tr(
+      'تعذّر النسخ التلقائي. انسخ الرابط التالي يدويًا، ثم الصقه في تطبيق Google Drive أو في المتصفح.',
+      'Automatic copying failed. Copy the link below manually, then paste it into the Google Drive app or your browser.',
+      'خودکار کاپی ناکام ہو گئی۔ نیچے دیا گیا لنک خود کاپی کریں، پھر اسے Google Drive ایپ یا براؤزر میں پیسٹ کریں۔'
+    ),
+    copy: tr('نسخ الرابط', 'Copy link', 'لنک کاپی کریں'),
+    copiedShort: tr('تم نسخ الرابط', 'Link copied', 'لنک کاپی ہو گیا'),
+    close: tr('إغلاق', 'Close', 'بند کریں'),
+    dir: language === 'en' ? ('ltr' as const) : ('rtl' as const),
+  };
   const effectivePerms = resolveEffectivePermissions(userProfile);
   const isManager = userProfile?.role === 'manager';
   const canApproveClosings = isManager || effectivePerms.canApproveClosings;
@@ -968,19 +986,31 @@ export const ClosingsReview: React.FC = () => {
                       )}
 
                       {driveUrl && (
+                        <>
                         <a
                           href={driveUrl}
                           onClick={(e) => {
                             e.preventDefault();
-                            openGoogleDriveUrl(driveUrl);
+                            void openGoogleDriveUrl(driveUrl, driveOpenMessages);
                           }}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="px-3.5 py-2 rounded-xl font-semibold text-xs bg-white dark:bg-[#0A5C44] hover:bg-[#ECFDF5] dark:hover:bg-[#0C6B4F] text-[#064E3B] dark:text-white border border-[#CDEBDD] dark:border-[#1F5C46] flex items-center gap-1.5 transition-colors"
                         >
                           <ExternalLink className="w-3.5 h-3.5 text-[#0A6649] dark:text-[#08C99B]" />
-                          <span>{tr('فتح في Google Drive', 'Open in Google Drive', 'Google Drive میں کھولیں')}</span>
+                          <span>{tr('فتح', 'Open', 'کھولیں')}</span>
                         </a>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void copyGoogleDriveUrl(driveUrl, driveOpenMessages);
+                          }}
+                          className="px-3.5 py-2 rounded-xl font-semibold text-xs bg-white dark:bg-[#0A5C44] hover:bg-[#ECFDF5] dark:hover:bg-[#0C6B4F] text-[#064E3B] dark:text-white border border-[#CDEBDD] dark:border-[#1F5C46] flex items-center gap-1.5 transition-colors"
+                        >
+                          <Copy className="w-3.5 h-3.5 text-[#0A6649] dark:text-[#08C99B]" />
+                          <span>{tr('نسخ الرابط', 'Copy link', 'لنک کاپی کریں')}</span>
+                        </button>
+                        </>
                       )}
                     </div>
 

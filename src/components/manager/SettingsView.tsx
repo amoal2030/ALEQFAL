@@ -14,6 +14,7 @@ import {
   CheckCircle2,
   Info,
   ExternalLink,
+  Copy,
   AlertCircle,
   Clock,
   FolderPlus,
@@ -38,6 +39,7 @@ import {
   isOAuthCancellationOrConfigError,
   buildGoogleDriveFolderUrl,
   openGoogleDriveUrl,
+  copyGoogleDriveUrl,
   DriveTokenSession,
   OrgDriveProvisionResult,
 } from '../../services/driveService';
@@ -69,6 +71,23 @@ export const SettingsView: React.FC = () => {
     loadAllArchives,
   } = useAuth();
   const { language, setLanguage, tr } = useLanguage();
+  const driveOpenMessages = {
+    title: tr('رابط Google Drive', 'Google Drive link', 'Google Drive لنک'),
+    copied: tr(
+      'تم نسخ الرابط. الصقه في تطبيق Google Drive أو في المتصفح لفتح المجلد أو الملف.',
+      'Link copied. Paste it into the Google Drive app or your browser to open the folder or file.',
+      'لنک کاپی ہو گیا ہے۔ فولڈر یا فائل کھولنے کے لیے اسے Google Drive ایپ یا براؤزر میں پیسٹ کریں۔'
+    ),
+    copyFailed: tr(
+      'تعذّر النسخ التلقائي. انسخ الرابط التالي يدويًا، ثم الصقه في تطبيق Google Drive أو في المتصفح.',
+      'Automatic copying failed. Copy the link below manually, then paste it into the Google Drive app or your browser.',
+      'خودکار کاپی ناکام ہو گئی۔ نیچے دیا گیا لنک خود کاپی کریں، پھر اسے Google Drive ایپ یا براؤزر میں پیسٹ کریں۔'
+    ),
+    copy: tr('نسخ الرابط', 'Copy link', 'لنک کاپی کریں'),
+    copiedShort: tr('تم نسخ الرابط', 'Link copied', 'لنک کاپی ہو گیا'),
+    close: tr('إغلاق', 'Close', 'بند کریں'),
+    dir: language === 'en' ? ('ltr' as const) : ('rtl' as const),
+  };
   const { theme, setTheme } = useTheme();
 
   const [savedNotice, setSavedNotice] = useState(false);
@@ -1279,6 +1298,7 @@ export const SettingsView: React.FC = () => {
                       </div>
 
                       {(currentOrg.driveFolderLink || currentOrg.driveFolderId) && (
+                        <div className="flex flex-wrap items-center gap-2">
                         <a
                           href={buildGoogleDriveFolderUrl(
                             currentOrg.driveFolderLink,
@@ -1287,21 +1307,40 @@ export const SettingsView: React.FC = () => {
                           )}
                           onClick={(e) => {
                             e.preventDefault();
-                            openGoogleDriveUrl(
+                            void openGoogleDriveUrl(
                               buildGoogleDriveFolderUrl(
                                 currentOrg.driveFolderLink,
                                 currentOrg.driveFolderId || '',
                                 linkedDriveEmail
-                              )
+                              ),
+                              driveOpenMessages
                             );
                           }}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="px-3 py-1.5 rounded-lg bg-[#0E7C5B]/10 hover:bg-[#0E7C5B]/20 text-[#0E7C5B] dark:text-[#6FD3AE] font-bold text-xs inline-flex items-center gap-1.5 transition-colors"
                         >
-                          <span>{tr('فتح في Google Drive', 'Open in Google Drive', 'Google Drive میں کھولیں')}</span>
+                          <span>{tr('فتح', 'Open', 'کھولیں')}</span>
                           <ExternalLink className="w-3.5 h-3.5" />
                         </a>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            void copyGoogleDriveUrl(
+                              buildGoogleDriveFolderUrl(
+                                currentOrg.driveFolderLink,
+                                currentOrg.driveFolderId || '',
+                                linkedDriveEmail
+                              ),
+                              driveOpenMessages
+                            );
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-white dark:bg-[#0A5C44] hover:bg-[#ECFDF5] dark:hover:bg-[#0C6B4F] text-[#0E7C5B] dark:text-[#6FD3AE] border border-[#CDEBDD] dark:border-[#1F5C46] font-bold text-xs inline-flex items-center gap-1.5 transition-colors"
+                        >
+                          <span>{tr('نسخ الرابط', 'Copy link', 'لنک کاپی کریں')}</span>
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
+                        </div>
                       )}
                     </div>
 
@@ -1366,6 +1405,7 @@ export const SettingsView: React.FC = () => {
                                   </div>
                                 </div>
                                 {targetFolderId && (
+                                  <div className="flex items-center gap-1.5 shrink-0">
                                   <a
                                     href={buildGoogleDriveFolderUrl(
                                       targetLink,
@@ -1374,12 +1414,13 @@ export const SettingsView: React.FC = () => {
                                     )}
                                     onClick={(e) => {
                                       e.preventDefault();
-                                      openGoogleDriveUrl(
+                                      void openGoogleDriveUrl(
                                         buildGoogleDriveFolderUrl(
                                           targetLink,
                                           targetFolderId,
                                           linkedDriveEmail
-                                        )
+                                        ),
+                                        driveOpenMessages
                                       );
                                     }}
                                     target="_blank"
@@ -1389,6 +1430,24 @@ export const SettingsView: React.FC = () => {
                                     <span>{tr('فتح', 'Open', 'کھولیں')}</span>
                                     <ExternalLink className="w-3 h-3" />
                                   </a>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      void copyGoogleDriveUrl(
+                                        buildGoogleDriveFolderUrl(
+                                          targetLink,
+                                          targetFolderId,
+                                          linkedDriveEmail
+                                        ),
+                                        driveOpenMessages
+                                      );
+                                    }}
+                                    className="px-2 py-1 rounded bg-white dark:bg-[#0A5C44] border border-[#CDEBDD] dark:border-[#1F5C46] hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] text-slate-600 dark:text-slate-300 text-[10px] font-bold shrink-0 inline-flex items-center gap-1"
+                                  >
+                                    <span>{tr('نسخ الرابط', 'Copy link', 'لنک کاپی کریں')}</span>
+                                    <Copy className="w-3 h-3" />
+                                  </button>
+                                  </div>
                                 )}
                               </div>
                             );
