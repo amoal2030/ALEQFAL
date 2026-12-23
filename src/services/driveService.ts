@@ -110,6 +110,26 @@ export const buildGoogleDriveFolderUrl = (
   }
 };
 
+/** Android WebView user agents carry the "; wv)" marker. */
+export const isAndroidWebViewUserAgent = (userAgent: string): boolean =>
+  /;\s*wv\)/.test(userAgent);
+
+/**
+ * Opens a Google Drive URL. Inside the Android app (WebView) a
+ * target="_blank" link silently does nothing because the wrapper has no
+ * multiple-window support, so navigate the current view instead and let
+ * the wrapper hand the Drive URL to the Drive app / browser (the Android
+ * back button returns to ALEQFAL). In a real browser keep the new tab.
+ */
+export const openGoogleDriveUrl = (url: string): void => {
+  if (typeof window === 'undefined') return;
+  if (isAndroidWebViewUserAgent(window.navigator.userAgent || '')) {
+    window.location.href = url;
+    return;
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+};
+
 /**
  * Resolves the configured Google OAuth Web Client ID strictly from VITE_GOOGLE_DRIVE_CLIENT_ID.
  * Never falls back to AI Studio preview OAuth or invents any Client ID.

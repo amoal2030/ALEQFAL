@@ -5,6 +5,7 @@ import type { Purchase, PurchaseArchiveRecord, PurchaseLineItem, Supplier } from
 import { formatCurrency } from '../../utils/accounting';
 import { normalizeToIsoTimestamp } from '../../utils/subscription';
 import { downloadXlsxBytes } from '../../services/excelReportService';
+import { openGoogleDriveUrl } from '../../services/driveService';
 import {
   computePurchaseReport,
   DEFAULT_PURCHASE_REPORT_FILTERS,
@@ -1822,6 +1823,10 @@ const InvoiceDetailsPanel: React.FC<InvoiceDetailsPanelProps> = ({
               {archive.driveExcelWebViewLink && (
                 <a
                   href={archive.driveExcelWebViewLink}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    openGoogleDriveUrl(archive.driveExcelWebViewLink as string);
+                  }}
                   target="_blank"
                   rel="noreferrer"
                   className="underline hover:opacity-80"

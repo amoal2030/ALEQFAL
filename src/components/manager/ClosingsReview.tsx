@@ -5,6 +5,7 @@ import { ShiftClosing, ClosingArchiveRecord } from '../../types';
 import { formatCurrency, calculateShiftTotals } from '../../utils/accounting';
 import { resolveEffectivePermissions } from '../../utils/permissions';
 import { runPostApprovalArchiveWorkflow } from '../../utils/shiftClosingGuards';
+import { openGoogleDriveUrl } from '../../services/driveService';
 import {
   FileSpreadsheet,
   CheckCircle2,
@@ -969,6 +970,10 @@ export const ClosingsReview: React.FC = () => {
                       {driveUrl && (
                         <a
                           href={driveUrl}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            openGoogleDriveUrl(driveUrl);
+                          }}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="px-3.5 py-2 rounded-xl font-semibold text-xs bg-white dark:bg-[#0A5C44] hover:bg-[#ECFDF5] dark:hover:bg-[#0C6B4F] text-[#064E3B] dark:text-white border border-[#CDEBDD] dark:border-[#1F5C46] flex items-center gap-1.5 transition-colors"

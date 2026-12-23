@@ -37,6 +37,7 @@ import {
   isBranchActiveForDriveLink,
   isOAuthCancellationOrConfigError,
   buildGoogleDriveFolderUrl,
+  openGoogleDriveUrl,
   DriveTokenSession,
   OrgDriveProvisionResult,
 } from '../../services/driveService';
@@ -1284,6 +1285,16 @@ export const SettingsView: React.FC = () => {
                             currentOrg.driveFolderId,
                             linkedDriveEmail
                           )}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            openGoogleDriveUrl(
+                              buildGoogleDriveFolderUrl(
+                                currentOrg.driveFolderLink,
+                                currentOrg.driveFolderId || '',
+                                linkedDriveEmail
+                              )
+                            );
+                          }}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="px-3 py-1.5 rounded-lg bg-[#0E7C5B]/10 hover:bg-[#0E7C5B]/20 text-[#0E7C5B] dark:text-[#6FD3AE] font-bold text-xs inline-flex items-center gap-1.5 transition-colors"
@@ -1297,6 +1308,16 @@ export const SettingsView: React.FC = () => {
                     <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate select-all" dir="ltr">
                       Folder ID: {currentOrg.driveFolderId}
                     </div>
+
+                    {linkedDriveEmail && (
+                      <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                        {tr(
+                          `المجلدات في Google Drive الخاص بحساب ${linkedDriveEmail}. إذا طلب Drive صلاحية عند الفتح، بدّل حساب Google في Drive إلى هذا الحساب.`,
+                          `Folders live in the Google Drive of ${linkedDriveEmail}. If Drive asks for access, switch the Google account in Drive to this account.`,
+                          `فولڈرز ${linkedDriveEmail} کے Google Drive میں ہیں۔ اگر Drive رسائی مانگے تو Drive میں Google اکاؤنٹ اسی اکاؤنٹ پر بدلیں۔`
+                        )}
+                      </p>
+                    )}
 
                     {branches.length > 0 && (
                       <div className="pt-2 border-t border-[#CDEBDD] dark:border-[#1F5C46] space-y-2">
@@ -1351,6 +1372,16 @@ export const SettingsView: React.FC = () => {
                                       targetFolderId,
                                       linkedDriveEmail
                                     )}
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      openGoogleDriveUrl(
+                                        buildGoogleDriveFolderUrl(
+                                          targetLink,
+                                          targetFolderId,
+                                          linkedDriveEmail
+                                        )
+                                      );
+                                    }}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="px-2 py-1 rounded bg-[#ECFDF5] dark:bg-[#053F30] hover:text-[#0E7C5B] dark:hover:text-[#6FD3AE] text-slate-600 dark:text-slate-300 text-[10px] font-bold shrink-0 inline-flex items-center gap-1"
