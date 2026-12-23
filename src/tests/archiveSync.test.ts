@@ -112,3 +112,43 @@ test('manager report totals from Drive-synced items match the original report', 
     original.invoices[0].items.map((i) => [i.name, i.quantity, i.total])
   );
 });
+
+test('bulk purge verifies each invoice, skips failures with reasons, and can stop', async () => {
+  const { purgeArchivedPurchasesBulk, summarizeBulkPurgeSkips } = await import(
+    '../services/archiveSyncService'
+  );
+  const progress: number[] = [];
+  const outcome = await purgeArchivedPurchasesBulk(
+    ['a', 'b', 'c', 'd'],
+    async (id) => {
+      if (id === 'b') throw new Error('بصمة ملف Drive لا تطابق؛ لم يُحذف شيء.');
+      if (id === 'd') throw new Error('لا توجد أصناف في قاعدة البيانات لحذفها؛ التفاصيل مؤرشفة أصلًا.');
+      return { deletedItems: id === 'a' ? 3 : 1 };
+    },
+    { onProgress: (done) => progress.push(done) }
+  );
+  assert.deepEqual(outcome.succeeded, [
+    { purchaseId: 'a', deletedItems: 3 },
+    { purchaseId: 'c', deletedItems: 1 },
+  ]);
+  assert.equal(outcome.skipped.length, 2);
+  assert.equal(outcome.stopped, false);
+  assert.deepEqual(progress, [1, 2, 3, 4]);
+  assert.deepEqual(summarizeBulkPurgeSkips(outcome.skipped), [
+    { reason: 'بصمة ملف Drive لا تطابق؛ لم يُحذف شيء.', count: 1 },
+    { reason: 'لا توجد أصناف في قاعدة البيانات لحذفها؛ التفاصيل مؤرشفة أصلًا.', count: 1 },
+  ]);
+
+  let calls = 0;
+  const stopped = await purgeArchivedPurchasesBulk(
+    ['a', 'b', 'c'],
+    async () => {
+      calls += 1;
+      return { deletedItems: 1 };
+    },
+    { shouldStop: () => calls >= 1 }
+  );
+  assert.equal(stopped.stopped, true);
+  assert.equal(stopped.succeeded.length, 1);
+  assert.equal(calls, 1);
+});

@@ -104,3 +104,60 @@ export function archivedItemsMatchOriginal(
     );
   });
 }
+
+export interface BulkPurgeOutcome {
+  succeeded: Array<{ purchaseId: string; deletedItems: number }>;
+  skipped: Array<{ purchaseId: string; reason: string }>;
+  /** True when the manager stopped the run before every invoice was tried. */
+  stopped: boolean;
+}
+
+/**
+ * Bulk version of the one-invoice purge: runs the exact same verified
+ * purge per invoice, sequentially (Drive downloads + Firestore reads stay
+ * gentle on the daily quota), skipping any invoice whose verification
+ * fails and reporting why. Summaries/totals are untouched by the purge
+ * itself; already-purged invoices surface as skips, never as deletions.
+ */
+export async function purgeArchivedPurchasesBulk(
+  purchaseIds: string[],
+  purgeOne: (purchaseId: string) => Promise<{ deletedItems: number }>,
+  options?: {
+    onProgress?: (done: number, total: number, outcome: BulkPurgeOutcome) => void;
+    shouldStop?: () => boolean;
+  }
+): Promise<BulkPurgeOutcome> {
+  const outcome: BulkPurgeOutcome = { succeeded: [], skipped: [], stopped: false };
+  let done = 0;
+  for (const purchaseId of purchaseIds) {
+    if (options?.shouldStop?.()) {
+      outcome.stopped = true;
+      break;
+    }
+    try {
+      const result = await purgeOne(purchaseId);
+      outcome.succeeded.push({ purchaseId, deletedItems: result.deletedItems });
+    } catch (err: any) {
+      outcome.skipped.push({
+        purchaseId,
+        reason: err?.message || 'تعذر حذف التفاصيل بعد الأرشفة.',
+      });
+    }
+    done += 1;
+    options?.onProgress?.(done, purchaseIds.length, outcome);
+  }
+  return outcome;
+}
+
+/** Group skip reasons with counts, most frequent first, for the report. */
+export function summarizeBulkPurgeSkips(
+  skipped: BulkPurgeOutcome['skipped']
+): Array<{ reason: string; count: number }> {
+  const counts = new Map<string, number>();
+  for (const entry of skipped) {
+    counts.set(entry.reason, (counts.get(entry.reason) || 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([reason, count]) => ({ reason, count }))
+    .sort((a, b) => b.count - a.count);
+}

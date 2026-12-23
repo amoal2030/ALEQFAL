@@ -6,7 +6,12 @@ import { formatCurrency } from '../../utils/accounting';
 import { normalizeToIsoTimestamp } from '../../utils/subscription';
 import { downloadXlsxBytes } from '../../services/excelReportService';
 import { copyGoogleDriveUrl, openGoogleDriveUrl } from '../../services/driveService';
-import { isPurchaseArchiveCurrent } from '../../services/archiveSyncService';
+import {
+  isPurchaseArchiveCurrent,
+  purgeArchivedPurchasesBulk,
+  summarizeBulkPurgeSkips,
+  type BulkPurgeOutcome,
+} from '../../services/archiveSyncService';
 import { classifyArchiveFailure } from '../../services/archiveFailure';
 import {
   computePurchaseReport,
@@ -132,6 +137,20 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
   const [purgingPurchase, setPurgingPurchase] = useState<Purchase | null>(null);
   const [purgeBusy, setPurgeBusy] = useState(false);
   const [purgeError, setPurgeError] = useState<string | null>(null);
+  // Bulk purge («حذف تفاصيل الكل»): ids already purged (or found already
+  // purged) in this session leave the eligible count so a re-run does not
+  // re-read their Drive files and item subcollections for nothing.
+  const [bulkPurgeOpen, setBulkPurgeOpen] = useState(false);
+  const [bulkPurgeBusy, setBulkPurgeBusy] = useState(false);
+  const [bulkPurgeProgress, setBulkPurgeProgress] = useState<{
+    done: number;
+    total: number;
+    succeeded: number;
+    skipped: number;
+  } | null>(null);
+  const [bulkPurgeResult, setBulkPurgeResult] = useState<BulkPurgeOutcome | null>(null);
+  const [purgedIds, setPurgedIds] = useState<Record<string, boolean>>({});
+  const bulkPurgeStopRef = useRef(false);
   const [driveSyncedIds, setDriveSyncedIds] = useState<Record<string, boolean>>({});
   const [deletingPurchase, setDeletingPurchase] = useState<Purchase | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
@@ -286,6 +305,18 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
   const pendingArchivePurchases = useMemo(
     () => purchases.filter((purchase) => needsPurchaseArchive(purchase)),
     [purchases, needsPurchaseArchive]
+  );
+
+  // Invoices whose Drive archive matches their current version: the only
+  // ones eligible for purging details, one by one or all at once.
+  const purgeablePurchases = useMemo(
+    () =>
+      purchases.filter(
+        (purchase) =>
+          !purgedIds[purchase.id] &&
+          isPurchaseArchiveCurrent(purchase, purchaseArchiveMap.get(purchase.id))
+      ),
+    [purchases, purchaseArchiveMap, purgedIds]
   );
 
   const getPurchaseArchiveBadge = (purchase: Purchase) => {
@@ -581,6 +612,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
         delete next[purgingPurchase.id];
         return next;
       });
+      setPurgedIds((prev) => ({ ...prev, [purgingPurchase.id]: true }));
       setPurgingPurchase(null);
       setArchiveFeedback({
         type: 'success',
@@ -597,6 +629,77 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
       );
     } finally {
       setPurgeBusy(false);
+    }
+  };
+
+  const handleConfirmBulkPurge = async () => {
+    if (bulkPurgeBusy || purgeablePurchases.length === 0) return;
+    const targets = [...purgeablePurchases];
+    bulkPurgeStopRef.current = false;
+    setBulkPurgeBusy(true);
+    setBulkPurgeResult(null);
+    setBulkPurgeProgress({ done: 0, total: targets.length, succeeded: 0, skipped: 0 });
+    try {
+      const outcome = await purgeArchivedPurchasesBulk(
+        targets.map((purchase) => purchase.id),
+        async (purchaseId) => {
+          const purchase = targets.find((candidate) => candidate.id === purchaseId)!;
+          return purgeArchivedPurchaseDetails(purchaseId, {
+            knownPurchase: purchase,
+            knownArchive: purchaseArchiveMap.get(purchaseId) ?? null,
+          });
+        },
+        {
+          shouldStop: () => bulkPurgeStopRef.current,
+          onProgress: (done, total, partial) =>
+            setBulkPurgeProgress({
+              done,
+              total,
+              succeeded: partial.succeeded.length,
+              skipped: partial.skipped.length,
+            }),
+        }
+      );
+      const succeededIds = new Set(outcome.succeeded.map((entry) => entry.purchaseId));
+      // Already-purged invoices leave the eligible count too: retrying
+      // them would only re-read Drive and Firestore for the same answer.
+      const alreadyPurgedIds = outcome.skipped
+        .filter((entry) => entry.reason.includes('لا توجد أصناف'))
+        .map((entry) => entry.purchaseId);
+      setPurgedIds((prev) => {
+        const next = { ...prev };
+        succeededIds.forEach((id) => { next[id] = true; });
+        alreadyPurgedIds.forEach((id) => { next[id] = true; });
+        return next;
+      });
+      if (succeededIds.size > 0) {
+        setPurchases((prev) =>
+          prev.map((purchase) =>
+            succeededIds.has(purchase.id) ? { ...purchase, items: [] } : purchase
+          )
+        );
+        setItemsCache((prev) => {
+          const next = { ...prev };
+          succeededIds.forEach((id) => { delete next[id]; });
+          return next;
+        });
+      }
+      setBulkPurgeResult(outcome);
+      const deletedItems = outcome.succeeded.reduce(
+        (sum, entry) => sum + entry.deletedItems,
+        0
+      );
+      setArchiveFeedback({
+        type: outcome.skipped.length === 0 && !outcome.stopped ? 'success' : 'warning',
+        message: tr(
+          `حذف تفاصيل الكل: نجحت (${outcome.succeeded.length}) فاتورة وحُذف (${deletedItems}) صنف، وتُخطيت (${outcome.skipped.length}) فاتورة${outcome.stopped ? '، وأُوقف قبل الباقي' : ''}. ملخصات الفواتير والمجاميع باقية.`,
+          `Bulk purge: (${outcome.succeeded.length}) invoice(s) purged, (${deletedItems}) item(s) deleted, (${outcome.skipped.length}) skipped${outcome.stopped ? ', stopped before the rest' : ''}. Summaries and totals remain.`,
+          `سب کی تفصیل حذف: (${outcome.succeeded.length}) کامیاب، (${outcome.skipped.length}) چھوڑی گئیں۔ خلاصے اور مجموعے باقی ہیں۔`
+        ),
+      });
+    } finally {
+      setBulkPurgeBusy(false);
+      setBulkPurgeProgress(null);
     }
   };
 
@@ -851,6 +954,48 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                     )
                   : tr('جاري رفع والتحقق من الملفات...', 'Uploading & verifying files...', 'فائلیں اپ لوڈ اور تصدیق ہو رہی ہیں...')
                 : tr('أرشفة الكل في Google Drive', 'Archive All to Google Drive', 'سب کو Google Drive میں آرکائیو کریں')}
+            </span>
+          </button>
+        </div>
+      )}
+
+      {/* Bulk purge of archived details (manager only) */}
+      {purgeablePurchases.length > 0 && (
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-3 text-xs no-print">
+          <div className="flex items-center gap-2.5 text-amber-800 dark:text-amber-200">
+            <Trash2 className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
+            <div>
+              <span className="font-bold block">
+                {tr(
+                  `يوجد (${purgeablePurchases.length}) فاتورة مشتريات مؤرشفة في Google Drive يمكن حذف تفاصيلها من قاعدة البيانات`,
+                  `(${purgeablePurchases.length}) archived purchase invoice(s) can have their details purged from the database`,
+                  `Google Drive میں آرکائیو شدہ (${purgeablePurchases.length}) خریداری انوائسز کی تفصیل ڈیٹا بیس سے حذف ہو سکتی ہے`
+                )}
+              </span>
+              <span className="text-[11px] opacity-85">
+                {tr(
+                  'يتحقق البرنامج من ملف Drive وبصمته ومطابقة الأصناف لكل فاتورة قبل حذف أصنافها فقط، وتبقى ملخصات الفواتير والمجاميع، وتظهر الأصناف بالمزامنة من Drive عند فتح التفاصيل.',
+                  'Each invoice is verified against its Drive file, hash and items before only its items are deleted; summaries and totals remain, and items sync back from Drive.',
+                  'ہر انوائس کی Drive فائل کی تصدیق کے بعد صرف اشیاء حذف ہوں گی؛ خلاصے اور مجموعے باقی رہیں گے۔'
+                )}
+              </span>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => { setBulkPurgeResult(null); setBulkPurgeOpen(true); }}
+            disabled={bulkPurgeBusy}
+            className="px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-sm flex items-center gap-1.5 disabled:opacity-50 transition-colors"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>
+              {bulkPurgeBusy && bulkPurgeProgress
+                ? tr(
+                    `جاري التحقق والحذف... ${bulkPurgeProgress.done} من ${bulkPurgeProgress.total}`,
+                    `Verifying and purging... ${bulkPurgeProgress.done} of ${bulkPurgeProgress.total}`,
+                    `تصدیق اور حذف جاری ہے... ${bulkPurgeProgress.done} / ${bulkPurgeProgress.total}`
+                  )
+                : tr('حذف تفاصيل الكل من القاعدة', 'Purge All Details from Database', 'سب کی تفصیل ڈیٹا بیس سے حذف کریں')}
             </span>
           </button>
         </div>
@@ -1874,6 +2019,94 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
               </button>
               <button type="button" onClick={() => setPurgingPurchase(null)} disabled={purgeBusy} className="flex-1 min-h-[44px] rounded-xl border border-[#CDEBDD] dark:border-[#1F5C46] text-sm font-bold text-slate-700 dark:text-slate-200 disabled:opacity-50">
                 {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {bulkPurgeOpen && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-3" role="dialog" aria-modal="true">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#0A5C44] border border-[#CDEBDD] dark:border-[#1F5C46] p-5 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold text-amber-700 dark:text-amber-300">
+                {tr('حذف تفاصيل الكل من قاعدة البيانات', 'Purge All Details from Database', 'سب کی تفصیل ڈیٹا بیس سے حذف کریں')}
+              </h3>
+              <button type="button" onClick={() => setBulkPurgeOpen(false)} disabled={bulkPurgeBusy} className="p-1.5 rounded-lg hover:bg-[#ECFDF5] dark:hover:bg-[#0C6B4F] text-slate-500 disabled:opacity-50" aria-label={tr('إغلاق', 'Close', 'بند کریں')}>
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {!bulkPurgeResult && (
+              <p className="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                {tr(
+                  `سيمر البرنامج على (${purgeablePurchases.length}) فاتورة مشتريات مؤرشفة واحدة واحدة: يتحقق من ملف كل فاتورة في Google Drive وبصمته ومطابقة أصنافه، ثم يحذف الأصناف فقط من قاعدة البيانات لتوفير المساحة. ملخصات الفواتير والمجاميع والتقارير تبقى كما هي، والأصناف تظهر بالمزامنة من Drive عند فتح التفاصيل أو التصدير. أي فاتورة يفشل تحققها تُتخطى دون حذف ويظهر سببها في التقرير. قد يأخذ وقتًا بحسب العدد، فابقَ في هذه الشاشة حتى ينتهي.`,
+                  `The app will go through (${purgeablePurchases.length}) archived purchase invoice(s) one by one: verify each Drive file, its hash and its items, then delete only the items from the database. Summaries, totals and reports stay as they are, and items sync back from Drive. Any invoice that fails verification is skipped with its reason reported. This may take a while; stay on this screen until it finishes.`,
+                  'ہر آرکائیو شدہ انوائس کی Drive فائل کی تصدیق کے بعد صرف اشیاء حذف ہوں گی؛ خلاصے، مجموعے اور رپورٹس باقی رہیں گے۔'
+                )}
+              </p>
+            )}
+            {bulkPurgeBusy && bulkPurgeProgress && (
+              <div className="space-y-2">
+                <div className="h-2.5 rounded-full bg-amber-500/15 overflow-hidden">
+                  <div
+                    className="h-full bg-amber-600 transition-all"
+                    style={{ width: `${bulkPurgeProgress.total ? Math.round((bulkPurgeProgress.done / bulkPurgeProgress.total) * 100) : 0}%` }}
+                  />
+                </div>
+                <p className="text-xs font-bold text-amber-800 dark:text-amber-200">
+                  {tr(
+                    `جاري التحقق والحذف: ${bulkPurgeProgress.done} من ${bulkPurgeProgress.total} · نجحت (${bulkPurgeProgress.succeeded}) · تُخطيت (${bulkPurgeProgress.skipped})`,
+                    `Verifying and purging: ${bulkPurgeProgress.done} of ${bulkPurgeProgress.total} · succeeded (${bulkPurgeProgress.succeeded}) · skipped (${bulkPurgeProgress.skipped})`,
+                    `تصدیق اور حذف: ${bulkPurgeProgress.done} / ${bulkPurgeProgress.total}`
+                  )}
+                </p>
+              </div>
+            )}
+            {bulkPurgeResult && (
+              <div className="space-y-2 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                <p className="font-bold">
+                  {tr(
+                    `انتهى حذف تفاصيل الكل: نجحت (${bulkPurgeResult.succeeded.length}) فاتورة وحُذف (${bulkPurgeResult.succeeded.reduce((sum, entry) => sum + entry.deletedItems, 0)}) صنف، وتُخطيت (${bulkPurgeResult.skipped.length}) فاتورة${bulkPurgeResult.stopped ? '، وأُوقف قبل الباقي' : ''}.`,
+                    `Bulk purge finished: (${bulkPurgeResult.succeeded.length}) invoice(s) purged, (${bulkPurgeResult.succeeded.reduce((sum, entry) => sum + entry.deletedItems, 0)}) item(s) deleted, (${bulkPurgeResult.skipped.length}) skipped${bulkPurgeResult.stopped ? ', stopped before the rest' : ''}.`,
+                    `مکمل: (${bulkPurgeResult.succeeded.length}) کامیاب، (${bulkPurgeResult.skipped.length}) چھوڑی گئیں۔`
+                  )}
+                </p>
+                {summarizeBulkPurgeSkips(bulkPurgeResult.skipped).map((group) => (
+                  <p key={group.reason} className="text-xs rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2">
+                    {tr(
+                      `تُخطيت (${group.count}): ${group.reason}`,
+                      `Skipped (${group.count}): ${group.reason}`,
+                      `چھوڑی گئیں (${group.count}): ${group.reason}`
+                    )}
+                  </p>
+                ))}
+                <p className="text-xs opacity-85">
+                  {tr(
+                    'ملخصات الفواتير والمجاميع باقية، والأصناف المحذوفة تظهر بالمزامنة من Google Drive عند فتح التفاصيل أو تصدير التقارير.',
+                    'Summaries and totals remain; purged items sync back from Google Drive when details open or reports export.',
+                    'خلاصے اور مجموعے باقی ہیں؛ اشیاء Drive سے واپس آ جائیں گی۔'
+                  )}
+                </p>
+              </div>
+            )}
+            <div className="flex items-center gap-2">
+              {!bulkPurgeResult && !bulkPurgeBusy && (
+                <button type="button" onClick={() => void handleConfirmBulkPurge()} disabled={purgeablePurchases.length === 0} className="flex-1 min-h-[44px] rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold disabled:opacity-50">
+                  {tr(
+                    `نعم، تحقق واحذف تفاصيل (${purgeablePurchases.length}) فاتورة`,
+                    `Yes, Verify and Purge (${purgeablePurchases.length}) Invoice(s)`,
+                    'ہاں، تصدیق کر کے سب کی تفصیل حذف کریں'
+                  )}
+                </button>
+              )}
+              {bulkPurgeBusy && (
+                <button type="button" onClick={() => { bulkPurgeStopRef.current = true; }} className="flex-1 min-h-[44px] rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold">
+                  {tr('إيقاف بعد الفاتورة الحالية', 'Stop After Current Invoice', 'موجودہ انوائس کے بعد روکیں')}
+                </button>
+              )}
+              <button type="button" onClick={() => setBulkPurgeOpen(false)} disabled={bulkPurgeBusy} className="flex-1 min-h-[44px] rounded-xl border border-[#CDEBDD] dark:border-[#1F5C46] text-sm font-bold text-slate-700 dark:text-slate-200 disabled:opacity-50">
+                {bulkPurgeResult
+                  ? tr('إغلاق', 'Close', 'بند کریں')
+                  : tr('إلغاء', 'Cancel', 'منسوخ کریں')}
               </button>
             </div>
           </div>
