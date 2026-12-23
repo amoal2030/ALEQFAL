@@ -193,6 +193,7 @@ import {
   isPurchaseArchiveCurrent,
   parseArchivedPurchaseItems,
 } from '../services/archiveSyncService';
+import { isDriveSessionFailure } from '../services/archiveFailure';
 import {
   computePurchaseReport,
   DEFAULT_PURCHASE_REPORT_FILTERS,
@@ -4333,8 +4334,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const fileName = `AL_EQFAL_purchase_${purchase.date}_${safeInvoiceTag}_v${targetRevision}.xlsx`;
 
       // 2. Upload to the unified daily hierarchy under مشتريات اليوم.
-      const uploadResult = await uploadUnifiedDriveFile({
-        token: session.accessToken,
+      // An expired Drive session mid-upload is retried once after a fresh
+      // interactive authorization instead of failing the invoice outright.
+      const attemptUpload = (accessToken: string) =>
+        uploadUnifiedDriveFile({
+        token: accessToken,
         actor: {
           uid: targetUserUid,
           orgId: targetOrgId,
@@ -4352,9 +4356,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         fileName,
         mimeType: CLOSING_XLSX_MIME,
         bytes,
-        revision: targetRevision,
-        updateIfExists: false,
-      });
+          revision: targetRevision,
+          updateIfExists: false,
+        });
+      let uploadResult;
+      try {
+        uploadResult = await attemptUpload(session.accessToken);
+      } catch (uploadErr: any) {
+        if (!interactiveAuthIfNeeded || !isDriveSessionFailure(uploadErr)) throw uploadErr;
+        session = await requestDriveAuthorization({
+          orgId: targetOrgId,
+          googleUid: eligibility.googleUid,
+          email: eligibility.ownerEmail,
+          linkedAccount: eligibility.linkedAccount,
+        });
+        uploadResult = await attemptUpload(session.accessToken);
+      }
 
       if (activeOrgIdRef.current !== targetOrgId || activeUserUidRef.current !== targetUserUid) {
         throw new Error('تم تبديل المؤسسة أثناء الرفع؛ تم إيقاف تحديث Firestore.');

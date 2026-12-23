@@ -7,6 +7,7 @@ import { normalizeToIsoTimestamp } from '../../utils/subscription';
 import { downloadXlsxBytes } from '../../services/excelReportService';
 import { copyGoogleDriveUrl, openGoogleDriveUrl } from '../../services/driveService';
 import { isPurchaseArchiveCurrent } from '../../services/archiveSyncService';
+import { classifyArchiveFailure } from '../../services/archiveFailure';
 import {
   computePurchaseReport,
   DEFAULT_PURCHASE_REPORT_FILTERS,
@@ -113,6 +114,10 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
   const [loadingItemsId, setLoadingItemsId] = useState<string | null>(null);
 
   const [archiveBusyId, setArchiveBusyId] = useState<string | null>(null);
+  // Last archival failure per invoice, shown inside its card (the top
+  // feedback banner is easy to miss on mobile). Falls back to the stored
+  // archiveError so an old «فشل الأرشفة» badge also explains itself.
+  const [archiveErrorById, setArchiveErrorById] = useState<Record<string, string>>({});
   const [batchArchiveLoading, setBatchArchiveLoading] = useState(false);
   const [batchArchiveProgress, setBatchArchiveProgress] = useState<{ done: number; total: number } | null>(null);
   const [archiveFeedback, setArchiveFeedback] = useState<{
@@ -318,9 +323,23 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
     };
   };
 
+  const getArchiveFailureText = (purchase: Purchase): string | null => {
+    const local = archiveErrorById[purchase.id];
+    const arch = purchaseArchiveMap.get(purchase.id);
+    const raw = local || (arch?.archiveStatus === 'failed' ? arch.archiveError : null);
+    if (!raw) return null;
+    const desc = classifyArchiveFailure(raw);
+    return tr(desc.ar, desc.en, desc.ur);
+  };
+
   const handleArchiveSinglePurchase = async (purchaseId: string) => {
     setArchiveBusyId(purchaseId);
     setArchiveFeedback(null);
+    setArchiveErrorById((prev) => {
+      const next = { ...prev };
+      delete next[purchaseId];
+      return next;
+    });
     try {
       const knownPurchase = purchases.find((p) => p.id === purchaseId);
       const saved = await archivePurchaseToDrive(purchaseId, {
@@ -336,15 +355,11 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
         ),
       });
     } catch (err: any) {
+      const desc = classifyArchiveFailure(err);
+      setArchiveErrorById((prev) => ({ ...prev, [purchaseId]: desc.raw || desc.ar }));
       setArchiveFeedback({
         type: 'error',
-        message:
-          err?.message ||
-          tr(
-            'فشل أرشفة ملف Excel في Google Drive.',
-            'Failed to archive Excel file to Google Drive.',
-            'Google Drive میں Excel فائل آرکائیو نہیں ہو سکی۔'
-          ),
+        message: tr(desc.ar, desc.en, desc.ur),
       });
     } finally {
       setArchiveBusyId(null);
@@ -382,7 +397,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
         setArchiveFeedback({
           type: 'warning',
           message: tr(
-            `تمت أرشفة (${result.succeeded.length}) فواتير، وفشل (${result.failed.length}): ${result.failed[0].error}`,
+            `تمت أرشفة (${result.succeeded.length}) فواتير، وفشل (${result.failed.length}). ${classifyArchiveFailure(result.failed[0].error).ar}`,
             `Archived (${result.succeeded.length}) invoice(s), failed (${result.failed.length}): ${result.failed[0].error}`,
             `(${result.succeeded.length}) آرکائیو ہو گئیں، (${result.failed.length}) ناکام: ${result.failed[0].error}`
           ),
@@ -1500,6 +1515,11 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                                     </button>
                                   )}
                                 </div>
+                                {getArchiveFailureText(inv.purchase) && (
+                                  <div className="mt-1.5 max-w-[260px] text-start p-2 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-[10px] leading-relaxed whitespace-normal">
+                                    {getArchiveFailureText(inv.purchase)}
+                                  </div>
+                                )}
                               </td>
                               <td className="py-3.5 px-3 text-center">
                                 <div
@@ -1644,7 +1664,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#0E7C5B] hover:bg-[#0A6649] text-white disabled:opacity-50"
                             >
                               <CloudUpload className={`w-3.5 h-3.5 ${archiveBusyId === inv.id ? 'animate-pulse' : ''}`} />
-                              <span>{tr('أرشفة في Google Drive', 'Archive to Google Drive', 'Google Drive میں آرکائیو کریں')}</span>
+                              <span>{purchaseArchiveMap.get(inv.id)?.archiveStatus === 'failed' ? tr('إعادة الأرشفة في Google Drive', 'Retry Archiving to Google Drive', 'Google Drive میں دوبارہ آرکائیو کریں') : tr('أرشفة في Google Drive', 'Archive to Google Drive', 'Google Drive میں آرکائیو کریں')}</span>
                             </button>
                           ) : (
                             <button
@@ -1668,6 +1688,12 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                             </button>
                           )}
                         </div>
+
+                        {getArchiveFailureText(inv.purchase) && (
+                          <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-[11px] leading-relaxed">
+                            {getArchiveFailureText(inv.purchase)}
+                          </div>
+                        )}
 
                         <div className="flex items-center gap-2">
                           <button
