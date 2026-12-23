@@ -565,7 +565,8 @@ function renderList(pending, bought, amountById) {
     if (unpriced > 0)
       h += '<div class="hint">المجموع للأصناف المسجل سعرها فقط، وبقيت أصناف بلا سعر: ' +
            unpriced + "</div>";
-    h += '<button class="primary" type="button" id="printBtn">طباعة الفاتورة</button></div>';
+    h += '<div class="row"><button class="primary" type="button" id="printBtn">طباعة الفاتورة</button>' +
+         '<button type="button" id="saveBtn2">حفظ الفاتورة</button></div></div>';
     currentTotal = total; currentUnpriced = unpriced;
   }
   $("listBox").innerHTML = h;
@@ -601,6 +602,8 @@ function renderList(pending, bought, amountById) {
   });
   var printBtn = $("printBtn");
   if (printBtn) printBtn.addEventListener("click", printInvoice);
+  var saveBtn2 = $("saveBtn2");
+  if (saveBtn2) saveBtn2.addEventListener("click", saveInvoice);
 }
 
 
@@ -758,7 +761,142 @@ function printInvoice() {
   }, 1200);
   window.print();
 }
-function archivePrinted(printed) {
+// ---------- حفظ الفاتورة صورة ثم الأرشفة بعد تأكيد العامل ----------
+function wrapLines(ctx, text, maxWidth) {
+  var words = String(text || "").split(/\s+/).filter(Boolean);
+  if (!words.length) return [""];
+  var lines = [], line = words[0];
+  for (var i = 1; i < words.length; i++) {
+    var test = line + " " + words[i];
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line); line = words[i];
+    } else line = test;
+  }
+  lines.push(line);
+  return lines;
+}
+function drawInvoiceCanvas(items) {
+  var width = 1080, pad = 48, textWidth = width - pad * 2;
+  var priceWidth = 230, qtyWidth = 140, colGap = 24;
+  var nameWidth = textWidth - priceWidth - qtyWidth - colGap * 2;
+  var nameRight = width - pad;
+  var qtyCenter = nameRight - nameWidth - colGap - qtyWidth / 2;
+  var priceCenter = pad + priceWidth / 2;
+  var cv = document.createElement("canvas");
+  var ctx = cv.getContext("2d");
+  var font = function (size, bold) {
+    return (bold ? "bold " : "") + size + "px -apple-system, Tahoma, Arial, sans-serif";
+  };
+  ctx.font = font(40, false);
+  var rows = items.map(function (r) {
+    var amount = currentAmounts[r._id], price = "غير مسجل بعد";
+    if (amount !== undefined && amount !== "") {
+      var halalas = parseInt(amount, 10);
+      if (!isNaN(halalas)) price = formatSar(halalas) + " ريال";
+    }
+    var meta = [];
+    if (r.needDate) meta.push("تاريخ الحاجة: " + r.needDate);
+    if (r.note) meta.push("ملاحظة: " + r.note);
+    ctx.font = font(40, false);
+    var nameLines = wrapLines(ctx, r.item || "", nameWidth);
+    ctx.font = font(30, false);
+    var metaLines = meta.length ? wrapLines(ctx, meta.join(" — "), nameWidth) : [];
+    var h = nameLines.length * 52 + metaLines.length * 40;
+    return { r: r, price: price, nameLines: nameLines, metaLines: metaLines,
+             h: Math.max(h, 52) };
+  });
+  var gap = 26;
+  var height = pad + 68 + 14 + 48 + gap + 50 + gap;
+  rows.forEach(function (row) { height += row.h + gap; });
+  height += 60 + gap + (currentUnpriced > 0 ? 54 : 0) + pad - gap;
+  cv.width = width; cv.height = height;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, width, height);
+  ctx.direction = "rtl";
+  var y = pad;
+  ctx.fillStyle = "#0b5a30"; ctx.font = font(56, true); ctx.textAlign = "center";
+  ctx.fillText("فاتورة المشتريات", width / 2, y + 56);
+  y += 68 + 14;
+  var d = new Date(), pp = function (n) { return (n < 10 ? "0" : "") + n; };
+  ctx.fillStyle = "#5a5a5a"; ctx.font = font(36, false);
+  ctx.fillText(branchName + " — " + d.getFullYear() + "/" + pp(d.getMonth() + 1) +
+               "/" + pp(d.getDate()), width / 2, y + 40);
+  y += 48 + gap / 2;
+  ctx.strokeStyle = "#c8dccd"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(width - pad, y); ctx.stroke();
+  y += gap / 2;
+  ctx.fillStyle = "#0b5a30"; ctx.font = font(38, true);
+  ctx.textAlign = "right"; ctx.fillText("الصنف", nameRight, y + 42);
+  ctx.textAlign = "center"; ctx.fillText("الكمية", qtyCenter, y + 42);
+  ctx.fillText("السعر", priceCenter, y + 42);
+  y += 50 + gap / 2;
+  ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(width - pad, y); ctx.stroke();
+  y += gap / 2;
+  rows.forEach(function (row) {
+    var ly = y;
+    ctx.fillStyle = "#111"; ctx.font = font(40, false); ctx.textAlign = "right";
+    row.nameLines.forEach(function (ln) { ctx.fillText(ln, nameRight, ly + 42); ly += 52; });
+    if (row.metaLines.length) {
+      ctx.fillStyle = "#5a5a5a"; ctx.font = font(30, false);
+      row.metaLines.forEach(function (ln) { ctx.fillText(ln, nameRight, ly + 34); ly += 40; });
+    }
+    ctx.fillStyle = "#111"; ctx.font = font(40, false); ctx.textAlign = "center";
+    ctx.fillText(row.r.qty || "", qtyCenter, y + 42);
+    ctx.fillText(row.price, priceCenter, y + 42);
+    y += row.h + gap / 2;
+    ctx.strokeStyle = "#c8dccd";
+    ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(width - pad, y); ctx.stroke();
+    y += gap / 2;
+  });
+  ctx.fillStyle = "#0b5a30"; ctx.font = font(46, true); ctx.textAlign = "right";
+  ctx.fillText("المجموع: " + formatSar(currentTotal) + " ريال", nameRight, y + 50);
+  y += 60 + 14;
+  if (currentUnpriced > 0) {
+    ctx.fillStyle = "#5a5a5a"; ctx.font = font(30, false);
+    ctx.fillText("المجموع للأصناف المسجل سعرها فقط، وبقيت أصناف بلا سعر: " +
+                 currentUnpriced, nameRight, y + 34);
+  }
+  return cv;
+}
+function saveInvoice() {
+  if (!currentBought.length) return;
+  var items = currentBought.map(function (r) {
+    var c = {}; Object.keys(r).forEach(function (k) { c[k] = r[k]; }); return c;
+  });
+  confirmDialog("ستُفتح مشاركة صورة الفاتورة لحفظها في جوالك، وبعد تأكيد اكتمال الحفظ تختفي الفاتورة من عندك. هل تريد الحفظ؟",
+                "نعم، احفظ", "لا").then(function (yes) {
+    if (!yes) return;
+    var cv;
+    try { cv = drawInvoiceCanvas(items); }
+    catch (e) { toast("تعذّر تجهيز صورة الفاتورة، فبقيت كما هي"); return; }
+    cv.toBlob(function (blob) {
+      if (!blob) { toast("تعذّر تجهيز صورة الفاتورة، فبقيت كما هي"); return; }
+      var fileName = "فاتورة-مشتريات.png";
+      var askSaved = function () {
+        confirmDialog("هل اكتمل حفظ الفاتورة في جوالك؟ إذا نعم تختفي الفاتورة من عندك.",
+                      "نعم، اكتمل الحفظ", "لا، لم يكتمل").then(function (done) {
+          if (!done) { toast("بقيت الفاتورة كما هي"); return; }
+          archivePrinted(items, "تم حفظ الفاتورة واختفت من عندك");
+        });
+      };
+      var file = null;
+      try { file = new File([blob], fileName, { type: "image/png" }); } catch (e) {}
+      if (file && navigator.share && navigator.canShare &&
+          navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: "فاتورة المشتريات" })
+          .then(askSaved)
+          .catch(function () { toast("بقيت الفاتورة كما هي"); });
+      } else {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = fileName;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        setTimeout(askSaved, 600);
+      }
+    }, "image/png");
+  });
+}
+function archivePrinted(printed, doneMsg) {
   toast("جارٍ إخفاء الفاتورة…");
   var chain = Promise.resolve();
   printed.forEach(function (r) {
@@ -772,7 +910,7 @@ function archivePrinted(printed) {
     });
   });
   chain.then(function () {
-    toast("تمت الطباعة واختفت الفاتورة");
+    toast(doneMsg || "تمت الطباعة واختفت الفاتورة");
     loadList(false);
   }).catch(function (e) {
     toast(arabicError(e));
