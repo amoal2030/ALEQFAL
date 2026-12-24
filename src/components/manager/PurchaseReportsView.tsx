@@ -8,7 +8,9 @@ import { downloadXlsxBytes } from '../../services/excelReportService';
 import { copyGoogleDriveUrl, openGoogleDriveUrl } from '../../services/driveService';
 import {
   isPurchaseArchiveCurrent,
+  purchaseNeedsDetailsPresenceCheck,
   purgeArchivedPurchasesBulk,
+  selectPurgeablePurchases,
   summarizeBulkPurgeSkips,
   type BulkPurgeOutcome,
 } from '../../services/archiveSyncService';
@@ -20,6 +22,7 @@ import {
   EnrichedPurchaseInvoice,
   fetchOrganizationPurchasesForReport,
   fetchOrganizationSuppliersForReport,
+  fetchPurchaseDetailsPresence,
   fetchPurchaseItemsForInvoice,
   generatePurchaseReportExcel,
   generatePurchaseReportPdf,
@@ -150,6 +153,13 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
   } | null>(null);
   const [bulkPurgeResult, setBulkPurgeResult] = useState<BulkPurgeOutcome | null>(null);
   const [purgedIds, setPurgedIds] = useState<Record<string, boolean>>({});
+  // Which archived invoices still have item documents in the database.
+  // Invoices purged before the `items: []` marker existed look identical
+  // to unpurged ones in the loaded summaries, so presence is checked
+  // once (limit(1) per invoice, session-cached) before counting them.
+  const [detailsPresence, setDetailsPresence] = useState<Record<string, boolean>>({});
+  const [detailsPresenceChecking, setDetailsPresenceChecking] = useState(false);
+  const detailsPresenceCheckedRef = useRef<Set<string>>(new Set());
   const bulkPurgeStopRef = useRef(false);
   const [driveSyncedIds, setDriveSyncedIds] = useState<Record<string, boolean>>({});
   const [deletingPurchase, setDeletingPurchase] = useState<Purchase | null>(null);
@@ -307,17 +317,55 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
     [purchases, needsPurchaseArchive]
   );
 
-  // Invoices whose Drive archive matches their current version: the only
-  // ones eligible for purging details, one by one or all at once.
+  // Invoices whose Drive archive matches their current version AND whose
+  // details are still in the database: the only ones eligible for
+  // purging details, one by one or all at once. Already-purged invoices
+  // (marker or empty items subcollection) never inflate the count.
   const purgeablePurchases = useMemo(
     () =>
-      purchases.filter(
-        (purchase) =>
-          !purgedIds[purchase.id] &&
-          isPurchaseArchiveCurrent(purchase, purchaseArchiveMap.get(purchase.id))
+      selectPurgeablePurchases(purchases, purchaseArchiveMap, detailsPresence).filter(
+        (purchase) => !purgedIds[purchase.id]
       ),
-    [purchases, purchaseArchiveMap, purgedIds]
+    [purchases, purchaseArchiveMap, detailsPresence, purgedIds]
   );
+
+  const uncheckedDetailsIds = useMemo(
+    () =>
+      purchases
+        .filter(
+          (purchase) =>
+            purchaseNeedsDetailsPresenceCheck(
+              purchase,
+              purchaseArchiveMap.get(purchase.id)
+            ) && detailsPresence[purchase.id] === undefined
+        )
+        .map((purchase) => purchase.id),
+    [purchases, purchaseArchiveMap, detailsPresence]
+  );
+
+  useEffect(() => {
+    if (!currentOrg?.id || uncheckedDetailsIds.length === 0) return;
+    const toCheck = uncheckedDetailsIds.filter(
+      (id) => !detailsPresenceCheckedRef.current.has(id)
+    );
+    if (toCheck.length === 0) return;
+    toCheck.forEach((id) => detailsPresenceCheckedRef.current.add(id));
+    let cancelled = false;
+    setDetailsPresenceChecking(true);
+    void fetchPurchaseDetailsPresence(toCheck, currentOrg.id)
+      .then(({ presence }) => {
+        if (!cancelled) {
+          setDetailsPresence((prev) => ({ ...prev, ...presence }));
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setDetailsPresenceChecking(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentOrg?.id, uncheckedDetailsIds]);
 
   const getPurchaseArchiveBadge = (purchase: Purchase) => {
     const arch = purchaseArchiveMap.get(purchase.id);
@@ -692,7 +740,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
       setArchiveFeedback({
         type: outcome.skipped.length === 0 && !outcome.stopped ? 'success' : 'warning',
         message: tr(
-          `حذف تفاصيل الكل: نجحت (${outcome.succeeded.length}) فاتورة وحُذف (${deletedItems}) صنف، وتُخطيت (${outcome.skipped.length}) فاتورة${outcome.stopped ? '، وأُوقف قبل الباقي' : ''}. ملخصات الفواتير والمجاميع باقية.`,
+          `حذف تفاصيل الكل: نجحت (${outcome.succeeded.length}) فاتورة وحُذف (${deletedItems}) صنف، منها (${outcome.succeeded.filter((e) => e.repaired).length}) أُعيدت أرشفتها لإصلاح نسخة Drive قبل الحذف، وتُخطيت (${outcome.skipped.length}) فاتورة${outcome.stopped ? '، وأُوقف قبل الباقي' : ''}. ملخصات الفواتير والمجاميع باقية.`,
           `Bulk purge: (${outcome.succeeded.length}) invoice(s) purged, (${deletedItems}) item(s) deleted, (${outcome.skipped.length}) skipped${outcome.stopped ? ', stopped before the rest' : ''}. Summaries and totals remain.`,
           `سب کی تفصیل حذف: (${outcome.succeeded.length}) کامیاب، (${outcome.skipped.length}) چھوڑی گئیں۔ خلاصے اور مجموعے باقی ہیں۔`
         ),
@@ -960,17 +1008,23 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
       )}
 
       {/* Bulk purge of archived details (manager only) */}
-      {purgeablePurchases.length > 0 && (
+      {(purgeablePurchases.length > 0 || uncheckedDetailsIds.length > 0) && (
         <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-3 text-xs no-print">
           <div className="flex items-center gap-2.5 text-amber-800 dark:text-amber-200">
             <Trash2 className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
             <div>
               <span className="font-bold block">
-                {tr(
-                  `يوجد (${purgeablePurchases.length}) فاتورة مشتريات مؤرشفة في Google Drive يمكن حذف تفاصيلها من قاعدة البيانات`,
-                  `(${purgeablePurchases.length}) archived purchase invoice(s) can have their details purged from the database`,
-                  `Google Drive میں آرکائیو شدہ (${purgeablePurchases.length}) خریداری انوائسز کی تفصیل ڈیٹا بیس سے حذف ہو سکتی ہے`
-                )}
+                {uncheckedDetailsIds.length > 0
+                  ? tr(
+                      'جارٍ فحص الفواتير المؤرشفة التي ما تزال تفاصيلها في قاعدة البيانات...',
+                      'Checking which archived invoices still have details in the database...',
+                      'جانچ جاری ہے کہ کن آرکائیو شدہ انوائسز کی تفصیل اب بھی ڈیٹا بیس میں ہے...'
+                    )
+                  : tr(
+                      `يوجد (${purgeablePurchases.length}) فاتورة مشتريات مؤرشفة في Google Drive يمكن حذف تفاصيلها من قاعدة البيانات`,
+                      `(${purgeablePurchases.length}) archived purchase invoice(s) can have their details purged from the database`,
+                      `Google Drive میں آرکائیو شدہ (${purgeablePurchases.length}) خریداری انوائسز کی تفصیل ڈیٹا بیس سے حذف ہو سکتی ہے`
+                    )}
               </span>
               <span className="text-[11px] opacity-85">
                 {tr(
@@ -984,7 +1038,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
           <button
             type="button"
             onClick={() => { setBulkPurgeResult(null); setBulkPurgeOpen(true); }}
-            disabled={bulkPurgeBusy}
+            disabled={bulkPurgeBusy || detailsPresenceChecking || uncheckedDetailsIds.length > 0 || purgeablePurchases.length === 0}
             className="px-4 py-2.5 min-h-[44px] rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-sm flex items-center gap-1.5 disabled:opacity-50 transition-colors"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -1648,7 +1702,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                                       />
                                     </button>
                                   )}
-                                  {!needsPurchaseArchive(inv.purchase) && (
+                                  {!needsPurchaseArchive(inv.purchase) && !purgedIds[inv.id] && !(Array.isArray(inv.purchase.items) && inv.purchase.items.length === 0) && detailsPresence[inv.id] !== false && (
                                     <button
                                       type="button"
                                       onClick={() => { setPurgingPurchase(inv.purchase); setPurgeError(null); }}
@@ -1822,7 +1876,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
                               <span>{tr('تنزيل ملف الأرشيف', 'Download Archived File', 'آرکائیو فائل ڈاؤن لوڈ کریں')}</span>
                             </button>
                           )}
-                          {!needsPurchaseArchive(inv.purchase) && (
+                          {!needsPurchaseArchive(inv.purchase) && !purgedIds[inv.id] && !(Array.isArray(inv.purchase.items) && inv.purchase.items.length === 0) && detailsPresence[inv.id] !== false && (
                             <button
                               type="button"
                               onClick={() => { setPurgingPurchase(inv.purchase); setPurgeError(null); }}
@@ -2065,7 +2119,7 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
               <div className="space-y-2 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
                 <p className="font-bold">
                   {tr(
-                    `انتهى حذف تفاصيل الكل: نجحت (${bulkPurgeResult.succeeded.length}) فاتورة وحُذف (${bulkPurgeResult.succeeded.reduce((sum, entry) => sum + entry.deletedItems, 0)}) صنف، وتُخطيت (${bulkPurgeResult.skipped.length}) فاتورة${bulkPurgeResult.stopped ? '، وأُوقف قبل الباقي' : ''}.`,
+                    `انتهى حذف تفاصيل الكل: نجحت (${bulkPurgeResult.succeeded.length}) فاتورة وحُذف (${bulkPurgeResult.succeeded.reduce((sum, entry) => sum + entry.deletedItems, 0)}) صنف، منها (${bulkPurgeResult.succeeded.filter((e) => e.repaired).length}) أُعيدت أرشفتها لإصلاح نسخة Drive قبل الحذف، وتُخطيت (${bulkPurgeResult.skipped.length}) فاتورة${bulkPurgeResult.stopped ? '، وأُوقف قبل الباقي' : ''}.`,
                     `Bulk purge finished: (${bulkPurgeResult.succeeded.length}) invoice(s) purged, (${bulkPurgeResult.succeeded.reduce((sum, entry) => sum + entry.deletedItems, 0)}) item(s) deleted, (${bulkPurgeResult.skipped.length}) skipped${bulkPurgeResult.stopped ? ', stopped before the rest' : ''}.`,
                     `مکمل: (${bulkPurgeResult.succeeded.length}) کامیاب، (${bulkPurgeResult.skipped.length}) چھوڑی گئیں۔`
                   )}

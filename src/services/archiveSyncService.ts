@@ -33,6 +33,50 @@ export function isPurchaseArchiveCurrent(
   );
 }
 
+/**
+ * Marker left on the purchase doc after its details were purged: the purge
+ * always writes `items: []` (an explicitly allowed field), while a purchase
+ * whose items still live in the subcollection has no inline `items` field
+ * at all and a legacy inline invoice has a non-empty one. Invoices purged
+ * before this marker existed have no marker either, so their presence must
+ * be checked once against the items subcollection (see
+ * purchaseNeedsDetailsPresenceCheck).
+ */
+export function isPurchaseDetailsPurged(purchase: Purchase): boolean {
+  return Array.isArray(purchase.items) && purchase.items.length === 0;
+}
+
+/** Archived-current invoice whose remaining details are not yet known. */
+export function purchaseNeedsDetailsPresenceCheck(
+  purchase: Purchase,
+  archive: PurchaseArchiveRecord | null | undefined
+): boolean {
+  return (
+    isPurchaseArchiveCurrent(purchase, archive) &&
+    purchase.items === undefined
+  );
+}
+
+/**
+ * Invoices eligible for the bulk purge banner/button: archive current AND
+ * details still in the database. `detailsPresence` maps purchaseId -> the
+ * items subcollection still has documents; invoices not yet checked are
+ * excluded so the banner never counts already-purged invoices.
+ */
+export function selectPurgeablePurchases(
+  purchases: readonly Purchase[],
+  archiveByPurchaseId: ReadonlyMap<string, PurchaseArchiveRecord>,
+  detailsPresence: Readonly<Record<string, boolean>>
+): Purchase[] {
+  return purchases.filter((purchase) => {
+    if (!isPurchaseArchiveCurrent(purchase, archiveByPurchaseId.get(purchase.id))) {
+      return false;
+    }
+    if (Array.isArray(purchase.items)) return purchase.items.length > 0;
+    return detailsPresence[purchase.id] === true;
+  });
+}
+
 function cellText(value: ExcelJS.CellValue): string {
   if (value == null) return '';
   if (typeof value === 'object') {
@@ -106,7 +150,7 @@ export function archivedItemsMatchOriginal(
 }
 
 export interface BulkPurgeOutcome {
-  succeeded: Array<{ purchaseId: string; deletedItems: number }>;
+  succeeded: Array<{ purchaseId: string; deletedItems: number; repaired?: boolean }>;
   skipped: Array<{ purchaseId: string; reason: string }>;
   /** True when the manager stopped the run before every invoice was tried. */
   stopped: boolean;
@@ -121,7 +165,7 @@ export interface BulkPurgeOutcome {
  */
 export async function purgeArchivedPurchasesBulk(
   purchaseIds: string[],
-  purgeOne: (purchaseId: string) => Promise<{ deletedItems: number }>,
+  purgeOne: (purchaseId: string) => Promise<{ deletedItems: number; repaired?: boolean }>,
   options?: {
     onProgress?: (done: number, total: number, outcome: BulkPurgeOutcome) => void;
     shouldStop?: () => boolean;
@@ -136,7 +180,11 @@ export async function purgeArchivedPurchasesBulk(
     }
     try {
       const result = await purgeOne(purchaseId);
-      outcome.succeeded.push({ purchaseId, deletedItems: result.deletedItems });
+      outcome.succeeded.push({
+        purchaseId,
+        deletedItems: result.deletedItems,
+        ...(result.repaired ? { repaired: true } : {}),
+      });
     } catch (err: any) {
       outcome.skipped.push({
         purchaseId,

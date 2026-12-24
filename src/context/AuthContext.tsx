@@ -353,7 +353,12 @@ interface AuthContextType {
   ) => Promise<{ fileName: string; revision: number }>;
   archivePurchaseToDrive: (
     purchaseId: string,
-    options?: { interactiveAuthIfNeeded?: boolean } & PurchaseArchiveKnownData
+    options?: {
+      interactiveAuthIfNeeded?: boolean;
+      /** Re-archive as a new revision even when the archive looks current
+       *  (repairs an archive whose Drive copy fails verification). */
+      forceReArchive?: boolean;
+    } & PurchaseArchiveKnownData
   ) => Promise<PurchaseArchiveRecord>;
   archivePendingPurchasesToDrive: (
     purchaseIds: string[],
@@ -372,7 +377,7 @@ interface AuthContextType {
   purgeArchivedPurchaseDetails: (
     purchaseId: string,
     options?: PurchaseArchiveKnownData
-  ) => Promise<{ deletedItems: number; fileName: string }>;
+  ) => Promise<{ deletedItems: number; fileName: string; repaired?: boolean }>;
   fetchArchivedPurchaseItemsFromDrive: (
     purchaseId: string
   ) => Promise<import('../types').PurchaseLineItem[]>;
@@ -4152,7 +4157,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
    */
   const archivePurchaseToDrive = async (
     purchaseId: string,
-    options?: { interactiveAuthIfNeeded?: boolean } & PurchaseArchiveKnownData
+    options?: {
+      interactiveAuthIfNeeded?: boolean;
+      forceReArchive?: boolean;
+    } & PurchaseArchiveKnownData
   ): Promise<PurchaseArchiveRecord> => {
     const interactiveAuthIfNeeded = options?.interactiveAuthIfNeeded ?? true;
 
@@ -4259,6 +4267,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Already archived cleanly for the current purchase version -> idempotent return
     // (compare normalized ISO: purchase.updatedAt may be a Firestore Timestamp)
     if (
+      !options?.forceReArchive &&
       prevArchive &&
       prevArchive.archiveStatus === 'archived' &&
       normalizeToIsoTimestamp(prevArchive.sourceUpdatedAt) ===
@@ -4309,8 +4318,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const itemsMemoKey = `${purchase.id}:${normalizeToIsoTimestamp(purchase.updatedAt) || ''}`;
       let items =
         options?.knownItems ?? purchaseItemsMemoRef.current.get(itemsMemoKey) ?? null;
-      if (!items) {
-        items = await fetchPurchaseItemsForInvoice(purchase);
+      if (!items || items.length === 0) {
+        // An empty list may mean the earlier items read failed (quota)
+        // rather than a truly itemless invoice; archiving that empty
+        // copy records a "current" archive with only the fallback row,
+        // whose details can then never be purged. Re-read strictly and
+        // fail the archival instead of recording a hollow archive.
+        items = await fetchPurchaseItemsForInvoice(purchase, { throwOnError: true });
         purchaseItemsMemoRef.current.set(itemsMemoKey, items);
       }
       const report = computePurchaseReport({
@@ -4357,7 +4371,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         mimeType: CLOSING_XLSX_MIME,
         bytes,
           revision: targetRevision,
-          updateIfExists: false,
+          // Same-revision retry (record write failed after a first
+          // upload): patch the existing file with these exact bytes.
+          // Reusing it untouched stored the hash of bytes that were
+          // never uploaded, so purge verification always failed.
+          updateIfExists: true,
         });
       let uploadResult;
       try {
@@ -4521,7 +4539,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
    * download, purge-verification and Drive-sync paths.
    */
   const fetchArchivedPurchaseExcelBytes = async (
-    purchaseId: string
+    purchaseId: string,
+    archiveOverride?: PurchaseArchiveRecord
   ): Promise<{ bytes: Uint8Array; archiveRecord: PurchaseArchiveRecord }> => {
     const targetOrg = currentOrg;
     const targetOrgId = currentOrg?.id;
@@ -4538,9 +4557,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const archiveDocRef = doc(db, 'purchaseArchives', purchaseId);
     let archiveRecord: PurchaseArchiveRecord | null =
-      purchaseArchives.find(
-        (a) => a.purchaseId === purchaseId && (!targetOrgId || a.orgId === targetOrgId)
-      ) || null;
+      archiveOverride && archiveOverride.purchaseId === purchaseId
+        ? archiveOverride
+        : purchaseArchives.find(
+            (a) => a.purchaseId === purchaseId && (!targetOrgId || a.orgId === targetOrgId)
+          ) || null;
     if (!archiveRecord) {
       const cachedSnap = await getDocFromCache(archiveDocRef).catch(() => null);
       const archiveSnap =
@@ -4633,7 +4654,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const purgeArchivedPurchaseDetails = async (
     purchaseId: string,
     options?: PurchaseArchiveKnownData
-  ): Promise<{ deletedItems: number; fileName: string }> => {
+  ): Promise<{ deletedItems: number; fileName: string; repaired?: boolean }> => {
     if (!currentOrg || !currentUser || userProfile?.role !== 'manager') {
       throw new Error('حذف تفاصيل الفاتورة بعد الأرشفة متاح لمدير المؤسسة فقط.');
     }
@@ -4644,7 +4665,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!purchase || purchase.orgId !== currentOrg.id) {
       throw new Error('بيانات الفاتورة غير متوفرة للحذف الآمن.');
     }
-    const archive =
+    let archive =
       options && 'knownArchive' in options
         ? options.knownArchive
         : purchaseArchives.find((a) => a.purchaseId === purchaseId) || null;
@@ -4652,34 +4673,73 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw new Error('أرشف الفاتورة في Google Drive أولًا، ولا حذف قبل أرشفة مطابقة لنسختها الحالية.');
     }
 
-    // 1) Verify the Drive copy: download it back and match its hash.
-    const { bytes } = await fetchArchivedPurchaseExcelBytes(purchaseId);
-    const hash = await sha256Hex(bytes);
-    if (hash !== archive!.drivePayloadHash) {
-      throw new Error('ملف الأرشيف في Google Drive لا يطابق بصمته المسجلة؛ لم يُحذف شيء.');
-    }
-    // 2) Verify the archived items equal the originals before deleting.
-    const archivedItems = await parseArchivedPurchaseItems(bytes);
     const itemsSnap = await getDocs(collection(db, 'purchases', purchaseId, 'items'));
     const subItems = itemsSnap.docs
       .map((d) => d.data() as any)
       .sort((a, b) => (a.lineIndex ?? 0) - (b.lineIndex ?? 0));
-    const originalItems =
-      subItems.length > 0 ? subItems : purchase.items || [];
-    if (!archivedItemsMatchOriginal(originalItems, archivedItems)) {
-      throw new Error('أصناف ملف الأرشيف لا تطابق أصناف الفاتورة الأصلية؛ لم يُحذف شيء.');
-    }
+    const originalItems: PurchaseLineItem[] =
+      subItems.length > 0
+        ? subItems.map((it) => ({
+            id: it.id,
+            name: it.name,
+            quantity: it.quantity,
+            unitPrice: it.unitPrice,
+            total: it.total,
+          }))
+        : purchase.items || [];
+
     if (originalItems.length === 0) {
+      // Already purged (or a truly itemless invoice): leave the
+      // `items: []` marker so the banner stops counting it, delete
+      // nothing else.
+      if (purchase.items === undefined) {
+        await updateDoc(doc(db, 'purchases', purchaseId), { items: [] });
+      }
       throw new Error('لا توجد أصناف في قاعدة البيانات لحذفها؛ التفاصيل مؤرشفة أصلًا.');
     }
 
-    // 3) Delete only the items; keep the light summary and archive index.
+    // Verify the Drive copy: download it back, match its hash, and match
+    // its items against the originals. Nothing is deleted on mismatch.
+    const verifyArchive = async (
+      record: PurchaseArchiveRecord
+    ): Promise<boolean> => {
+      const { bytes } = await fetchArchivedPurchaseExcelBytes(purchaseId, record);
+      const hash = await sha256Hex(bytes);
+      if (hash !== record.drivePayloadHash) return false;
+      const archivedItems = await parseArchivedPurchaseItems(bytes);
+      return archivedItemsMatchOriginal(originalItems, archivedItems);
+    };
+
+    let repaired = false;
+    if (!(await verifyArchive(archive!))) {
+      // The recorded archive is hollow or stale (archived while the
+      // items read failed, or a same-revision retry stored the hash of
+      // bytes never uploaded). Repair explicitly: re-archive the
+      // current originals as a new revision (previous Drive file is
+      // kept, hash updated), then verify the new copy the same way.
+      // Deletion still happens only after a verified match.
+      const saved = await archivePurchaseToDrive(purchaseId, {
+        interactiveAuthIfNeeded: true,
+        forceReArchive: true,
+        knownPurchase: purchase,
+        knownArchive: archive,
+        knownItems: originalItems,
+      });
+      archive = saved;
+      repaired = true;
+      if (!(await verifyArchive(saved))) {
+        throw new Error(
+          'أُعيدت أرشفة الفاتورة في Google Drive لكن التحقق من النسخة الجديدة لم يطابق الأصل؛ لم يُحذف شيء.'
+        );
+      }
+    }
+
+    // Delete only the items; keep the light summary and archive index.
+    // Always write the `items: []` marker (updatedAt unchanged so the
+    // archive stays current) so the banner stops counting this invoice.
     const batch = writeBatch(db);
     itemsSnap.docs.forEach((d) => batch.delete(d.ref));
-    if ((purchase.items || []).length > 0) {
-      // Keep updatedAt unchanged so the archive stays current.
-      batch.update(doc(db, 'purchases', purchaseId), { items: [] });
-    }
+    batch.update(doc(db, 'purchases', purchaseId), { items: [] });
     await batch.commit();
     purchaseItemsMemoRef.current.delete(
       `${purchase.id}:${normalizeToIsoTimestamp(purchase.updatedAt) || ''}`
@@ -4687,9 +4747,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return {
       deletedItems: originalItems.length,
       fileName: archive!.driveExcelFileName || '',
+      ...(repaired ? { repaired: true } : {}),
     };
   };
-
   const isSuperAdmin = isVerifiedSuperAdmin(currentUser);
 
   const loadSuperAdminOverview = async (options?: { force?: boolean }) => {

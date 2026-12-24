@@ -9,7 +9,7 @@
  * - Preserves full compatibility with both legacy inline `purchase.items` and Step 3 subcollection items
  */
 import ExcelJS from 'exceljs';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, getDocs, limit, query, where } from 'firebase/firestore';
 import { db, OperationType } from '../lib/firebase';
 import { getSessionCached, setSessionCached } from './sessionCache';
 import type {
@@ -618,7 +618,8 @@ export async function fetchOrganizationSuppliersForReport(
  * - Falls back seamlessly to legacy inline `purchase.items` when subcollection is empty
  */
 export async function fetchPurchaseItemsForInvoice(
-  purchase: Purchase
+  purchase: Purchase,
+  options?: { throwOnError?: boolean }
 ): Promise<PurchaseLineItem[]> {
   try {
     const snap = await getDocs(collection(db, 'purchases', purchase.id, 'items'));
@@ -635,10 +636,52 @@ export async function fetchPurchaseItemsForInvoice(
       }));
     }
   } catch (err) {
+    // Archiving must never swallow this: an archive built from a failed
+    // items read contains only the fallback row, yet is recorded as
+    // current, so its details can never pass purge verification.
+    if (options?.throwOnError) throw err;
     console.warn(`Unable to load subcollection items for purchase ${purchase.id}:`, err);
   }
 
   return Array.isArray(purchase.items) ? [...purchase.items] : [];
+}
+
+/**
+ * Which of these invoices still have item documents in the database.
+ * One limit(1) read per unchecked invoice, session-cached for 30 minutes;
+ * invoices purged before the `items: []` marker existed are identified
+ * here so the bulk-purge banner stops counting them. A failed check
+ * leaves the invoice unknown (excluded from the count) instead of
+ * guessing, and is reported in failedIds.
+ */
+export async function fetchPurchaseDetailsPresence(
+  purchaseIds: readonly string[],
+  orgId: string
+): Promise<{ presence: Record<string, boolean>; failedIds: string[] }> {
+  const cacheKey = `purge-details:${orgId}`;
+  const presence: Record<string, boolean> = {
+    ...(getSessionCached<Record<string, boolean>>(cacheKey, 1_800_000) || {}),
+  };
+  const unknown = purchaseIds.filter((id) => presence[id] === undefined);
+  const failedIds: string[] = [];
+  const CONCURRENCY = 8;
+  for (let i = 0; i < unknown.length; i += CONCURRENCY) {
+    const slice = unknown.slice(i, i + CONCURRENCY);
+    await Promise.all(
+      slice.map(async (id) => {
+        try {
+          const snap = await getDocs(
+            query(collection(db, 'purchases', id, 'items'), limit(1))
+          );
+          presence[id] = !snap.empty;
+        } catch {
+          failedIds.push(id);
+        }
+      })
+    );
+  }
+  if (unknown.length > failedIds.length) setSessionCached(cacheKey, presence);
+  return { presence, failedIds };
 }
 
 /**

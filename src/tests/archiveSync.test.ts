@@ -3,7 +3,10 @@ import test from 'node:test';
 import {
   archivedItemsMatchOriginal,
   isPurchaseArchiveCurrent,
+  isPurchaseDetailsPurged,
   parseArchivedPurchaseItems,
+  purchaseNeedsDetailsPresenceCheck,
+  selectPurgeablePurchases,
 } from '../services/archiveSyncService';
 import {
   computePurchaseReport,
@@ -151,4 +154,99 @@ test('bulk purge verifies each invoice, skips failures with reasons, and can sto
   assert.equal(stopped.stopped, true);
   assert.equal(stopped.succeeded.length, 1);
   assert.equal(calls, 1);
+});
+
+test('purgeable count excludes already-purged invoices', () => {
+  const mk = (id: string, items?: Purchase['items']) =>
+    ({ ...purchase, id, ...(items !== undefined ? { items } : {}) }) as Purchase;
+  const arch = (id: string) =>
+    ({ ...archive, purchaseId: id }) as PurchaseArchiveRecord;
+  const purchases = [
+    mk('still_there'), // subcollection items, presence checked true
+    mk('purged_before_marker'), // subcollection empty, presence false
+    mk('purged_with_marker', []), // items: [] marker
+    mk('inline_legacy', [
+      { id: 'item_0', name: 'طماطم', quantity: 1, unitPrice: 150, total: 150 },
+    ]),
+    mk('unchecked'), // presence unknown yet
+    mk('not_archived'),
+  ];
+  const archiveMap = new Map(
+    purchases
+      .filter((p) => p.id !== 'not_archived')
+      .map((p) => [p.id, arch(p.id)])
+  );
+  const presence = { still_there: true, purged_before_marker: false };
+
+  assert.deepEqual(
+    selectPurgeablePurchases(purchases, archiveMap, presence).map((p) => p.id),
+    ['still_there', 'inline_legacy']
+  );
+  assert.equal(isPurchaseDetailsPurged(mk('x', [])), true);
+  assert.equal(isPurchaseDetailsPurged(mk('x')), false);
+  assert.equal(
+    purchaseNeedsDetailsPresenceCheck(mk('unchecked'), arch('unchecked')),
+    true
+  );
+  assert.equal(
+    purchaseNeedsDetailsPresenceCheck(mk('x', []), arch('x')),
+    false
+  );
+});
+
+test('hollow archive (items read failed at archival) mismatches originals', async () => {
+  // Archiving while the items subcollection read failed produced an
+  // Excel with only the fallback row, recorded as current. Its parsed
+  // items are empty, so purge verification must refuse deletion until
+  // the invoice is re-archived from the real originals.
+  const originals = [
+    { id: 'item_0', name: 'طماطم', quantity: 2, unitPrice: 50, total: 100 },
+    { id: 'item_1', name: 'بصل', quantity: 1, unitPrice: 50, total: 50 },
+  ];
+  const hollowReport = computePurchaseReport({
+    purchases: [purchase],
+    branches: [{ id: 'br_1', orgId: 'org_1', name: 'فرع' } as any],
+    suppliers: [],
+    filters: DEFAULT_PURCHASE_REPORT_FILTERS,
+    itemsByPurchaseId: { pur_1: [] },
+  });
+  const { bytes: hollowBytes } = await generatePurchaseReportExcel({
+    report: hollowReport,
+  });
+  const hollowParsed = await parseArchivedPurchaseItems(hollowBytes);
+  assert.equal(archivedItemsMatchOriginal(originals, hollowParsed), false);
+
+  // Re-archiving from the originals produces a copy that matches.
+  const repairedReport = computePurchaseReport({
+    purchases: [purchase],
+    branches: [{ id: 'br_1', orgId: 'org_1', name: 'فرع' } as any],
+    suppliers: [],
+    filters: DEFAULT_PURCHASE_REPORT_FILTERS,
+    itemsByPurchaseId: { pur_1: originals },
+  });
+  const { bytes: repairedBytes } = await generatePurchaseReportExcel({
+    report: repairedReport,
+  });
+  assert.equal(
+    archivedItemsMatchOriginal(
+      originals,
+      await parseArchivedPurchaseItems(repairedBytes)
+    ),
+    true
+  );
+});
+
+test('bulk purge reports invoices repaired by re-archival', async () => {
+  const { purgeArchivedPurchasesBulk } = await import(
+    '../services/archiveSyncService'
+  );
+  const outcome = await purgeArchivedPurchasesBulk(['a', 'b'], async (id) =>
+    id === 'a'
+      ? { deletedItems: 2, repaired: true }
+      : { deletedItems: 1 }
+  );
+  assert.deepEqual(outcome.succeeded, [
+    { purchaseId: 'a', deletedItems: 2, repaired: true },
+    { purchaseId: 'b', deletedItems: 1 },
+  ]);
 });
