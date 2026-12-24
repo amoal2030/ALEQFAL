@@ -87,6 +87,23 @@
   button.section-square { margin-top: 0; padding: 14px 4px; font-size: 15px;
     background: #dceee2; color: #08542d; border-color: #b9d2c1; }
   button.section-square.selected { background: #0b6b3a; color: #fff; border-color: #0b6b3a; }
+  .worker-squares { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  button.worker-square { margin-top: 0; background: #fff; border: 1px solid #dce8df;
+    border-radius: 16px; min-height: 150px; padding: 18px 10px; display: flex;
+    flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    box-shadow: 0 1px 4px rgba(11,107,58,.07); }
+  .worker-square .sq-title { font-size: 17px; font-weight: 800; color: #08542d; }
+  .worker-square .sq-count { font-size: 26px; font-weight: 800; color: #0b6b3a; line-height: 1.2; }
+  .worker-square .sq-sub { font-size: 13px; font-weight: 400; color: #4c5b51; }
+  #workerArea .card h2 { font-size: 17px; }
+  #workerArea label { font-size: 15px; }
+  #workerArea input, #workerArea button { font-size: 15px; }
+  #workerArea .section-title { font-size: 17px; }
+  #workerArea .req-item { font-size: 15px; }
+  #workerArea .req-meta, #workerArea .hint { font-size: 13px; }
+  #workerArea .price { font-size: 15px; }
+  #workerArea .total { font-size: 17px; }
+  #workerArea .status { font-size: 14px; }
   @media print {
     body { background: #fff; padding: 0; }
     main, #toast, .modal-back { display: none !important; }
@@ -125,10 +142,29 @@
   </section>
 
   <section id="workerArea" hidden>
-    <form class="card" id="reqForm">
+    <div class="worker-squares" id="squaresBox">
+      <button type="button" class="worker-square" data-wtab="veg">
+        <span class="sq-title">خضروات</span>
+        <span class="sq-count" id="vegCount">…</span>
+        <span class="sq-sub">طلبًا بانتظار الشراء</span></button>
+      <button type="button" class="worker-square" data-wtab="fruit">
+        <span class="sq-title">فواكه</span>
+        <span class="sq-count" id="fruitCount">…</span>
+        <span class="sq-sub">طلبًا بانتظار الشراء</span></button>
+      <button type="button" class="worker-square" data-wtab="food">
+        <span class="sq-title">مواد غذائية</span>
+        <span class="sq-count" id="foodCount">…</span>
+        <span class="sq-sub">طلبًا بانتظار الشراء</span></button>
+      <button type="button" class="worker-square" data-wtab="invoice">
+        <span class="sq-title">فاتورة المشتريات</span>
+        <span class="sq-count" id="invoiceCount">…</span>
+        <span class="sq-sub">صنفًا مشترى</span></button>
+    </div>
+    <button id="backBtn" type="button" hidden>رجوع للمربعات</button>
+    <form class="card" id="reqForm" hidden>
       <h2 id="formTitle">طلب جديد</h2>
-      <label>القسم</label>
-      <div class="section-squares" id="sectionSquares">
+      <label id="sectionLabel" hidden>القسم</label>
+      <div class="section-squares" id="sectionSquares" hidden>
         <button type="button" class="section-square selected" data-section="خضروات" aria-pressed="true">خضروات</button>
         <button type="button" class="section-square" data-section="فواكه" aria-pressed="false">فواكه</button>
         <button type="button" class="section-square" data-section="مواد غذائية" aria-pressed="false">مواد غذائية</button>
@@ -152,7 +188,8 @@
       <button id="cancelEditBtn" type="button" hidden>إلغاء التعديل</button>
     </form>
 
-    <div id="listBox"></div>
+    <div id="pendingBox" hidden></div>
+    <div id="invoiceBox" hidden></div>
 
     <button id="refreshBtn" type="button">تحديث القائمة</button>
     <button id="logoutBtn" type="button">خروج</button>
@@ -433,9 +470,31 @@ function showLogin(msg) {
   $("headSub").innerHTML = "كل فرع يسجّل متطلباته بنفسه قبل الشراء، برمزه الخاص.<br>خضروات وفواكه ومواد غذائية، بدون مبلغ.";
   if (msg) setStatus("loginStatus", msg, true);
 }
+var workerTab = "home";
+var sectionTabs = { veg: "خضروات", fruit: "فواكه", food: "مواد غذائية" };
+var pendingData = [];
+function showWorkerTab(tab) {
+  workerTab = tab;
+  var isSection = !!sectionTabs[tab];
+  $("squaresBox").hidden = tab !== "home";
+  $("backBtn").hidden = tab === "home";
+  $("reqForm").hidden = !isSection;
+  $("pendingBox").hidden = !isSection;
+  $("invoiceBox").hidden = tab !== "invoice";
+  if (isSection) {
+    if (!editingId) $("formTitle").textContent = "طلب جديد — " + sectionTabs[tab];
+    setSection(sectionTabs[tab]);
+    renderPending();
+  }
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-wtab]"), function (b) {
+  b.addEventListener("click", function () { showWorkerTab(b.getAttribute("data-wtab")); });
+});
+$("backBtn").addEventListener("click", function () { showWorkerTab("home"); });
 function showWorker() {
   $("loginCard").hidden = true;
   $("workerArea").hidden = false;
+  showWorkerTab("home");
   $("headTitle").textContent = branchName || "فرعي";
   $("headSub").textContent = "سجّل الخضروات والفواكه والمواد الغذائية بدون مبلغ، والسعر يسجّله صاحب المحلات ويظهر لك بعد الشراء";
 }
@@ -528,9 +587,11 @@ function loadList(withToast) {
     }
   });
 }
-function renderList(pending, bought, amountById) {
-  var h = "";
-  h += '<h2 class="section-title">بانتظار الشراء (' + pending.length + ")</h2>";
+function renderPending() {
+  var section = sectionTabs[workerTab] || "خضروات";
+  var pending = pendingData.filter(function (r) { return r.section === section; });
+  var h = '<h2 class="section-title">بانتظار الشراء — ' + section +
+          " (" + pending.length + ")</h2>";
   if (!pending.length) h += '<div class="card hint">لا متطلبات مسجلة بعد.</div>';
   pending.forEach(function (r) {
     h += '<div class="card"><div class="req-item">' + esc(r.item || "") +
@@ -538,7 +599,50 @@ function renderList(pending, bought, amountById) {
       '<div class="row"><button type="button" data-edit="' + esc(r._id) + '">تعديل</button>' +
       '<button type="button" data-del="' + esc(r._id) + '">حذف</button></div></div>';
   });
+  $("pendingBox").innerHTML = h;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var r = pendingData.filter(function (x) { return x._id === btn.getAttribute("data-edit"); })[0];
+      if (!r) return;
+      editingId = r._id;
+      $("selectedFood").textContent = "الصنف المختار: " + (r.item || "");
+      $("itemInput").value = r.item || "";
+      $("qtyInput").value = r.qty || "";
+      $("needInput").value = r.needDate || "";
+      $("noteInput").value = r.note || "";
+      $("saveBtn").textContent = "حفظ التعديل";
+      $("cancelEditBtn").hidden = false;
+      $("formTitle").textContent = "تعديل الطلب — " + (r.section || "");
+      setStatus("formStatus", "عدّل ثم اضغط حفظ التعديل.", false);
+      showWorkerTab(r.section === "مواد غذائية" ? "food" :
+                    r.section === "فواكه" ? "fruit" : "veg");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-del]"), function (btn) {
+    btn.addEventListener("click", function () {
+      confirmDialog("حذف هذا الطلب؟", "نعم، احذف", "لا").then(function (yes) {
+        if (!yes) return;
+        deleteDoc("purchasesRequests/" + btn.getAttribute("data-del"))
+          .then(function () { toast("تم حذف الطلب"); loadList(false); })
+          .catch(function (e) { toast(arabicError(e)); });
+      });
+    });
+  });
+}
+function renderList(pending, bought, amountById) {
+  pendingData = pending;
+  $("vegCount").textContent =
+    pending.filter(function (r) { return r.section === "خضروات"; }).length;
+  $("fruitCount").textContent =
+    pending.filter(function (r) { return r.section === "فواكه"; }).length;
+  $("foodCount").textContent =
+    pending.filter(function (r) { return r.section === "مواد غذائية"; }).length;
+  $("invoiceCount").textContent = bought.length;
+  renderPending();
+  var h = "";
 
+  h = "";
   h += '<h2 class="section-title">تم شراؤها (' + bought.length + ")</h2>";
   if (!bought.length) {
     h += '<div class="card hint">لا أصناف مشتراة بعد.</div>';
@@ -573,36 +677,8 @@ function renderList(pending, bought, amountById) {
          '<button type="button" id="saveBtn2">حفظ الفاتورة</button></div></div>';
     currentTotal = total; currentUnpriced = unpriced;
   }
-  $("listBox").innerHTML = h;
+  $("invoiceBox").innerHTML = h;
 
-  Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"), function (btn) {
-    btn.addEventListener("click", function () {
-      var r = pending.filter(function (x) { return x._id === btn.getAttribute("data-edit"); })[0];
-      if (!r) return;
-      editingId = r._id;
-      setSection(["خضروات","فواكه","مواد غذائية"].indexOf(r.section) >= 0 ? r.section : "خضروات");
-      $("selectedFood").textContent = "الصنف المختار: " + (r.item || "");
-      $("itemInput").value = r.item || "";
-      $("qtyInput").value = r.qty || "";
-      $("needInput").value = r.needDate || "";
-      $("noteInput").value = r.note || "";
-      $("saveBtn").textContent = "حفظ التعديل";
-      $("cancelEditBtn").hidden = false;
-      $("formTitle").textContent = "تعديل الطلب";
-      setStatus("formStatus", "عدّل ثم اضغط حفظ التعديل.", false);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  });
-  Array.prototype.forEach.call(document.querySelectorAll("[data-del]"), function (btn) {
-    btn.addEventListener("click", function () {
-      confirmDialog("حذف هذا الطلب؟", "نعم، احذف", "لا").then(function (yes) {
-        if (!yes) return;
-        deleteDoc("purchasesRequests/" + btn.getAttribute("data-del"))
-          .then(function () { toast("تم حذف الطلب"); loadList(false); })
-          .catch(function (e) { toast(arabicError(e)); });
-      });
-    });
-  });
   var printBtn = $("printBtn");
   if (printBtn) printBtn.addEventListener("click", printInvoice);
   var saveBtn2 = $("saveBtn2");
@@ -680,7 +756,7 @@ function resetForm() {
   $("needInput").value = ""; $("noteInput").value = "";
   $("saveBtn").textContent = "تسجيل الطلب";
   $("cancelEditBtn").hidden = true;
-  $("formTitle").textContent = "طلب جديد";
+  $("formTitle").textContent = "طلب جديد — " + currentSection;
 }
 $("cancelEditBtn").addEventListener("click", function () {
   resetForm();
