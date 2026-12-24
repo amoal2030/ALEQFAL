@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المشتريات 4.2</title>
-<meta name="version" content="4.2">
+<title>المشتريات 4.3</title>
+<meta name="version" content="4.3">
 <meta name="theme-color" content="#0b6b3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -554,6 +554,7 @@ function syncInvSection(section) {
   $("invItemWrap").hidden = false;
   $("invFoodWrap").hidden = !food;
   $("invItemLabel").textContent = food ? "أو اكتب اسم الصنف يدويًا *" : "اسم الصنف *";
+  $("invItemInput").placeholder = food ? "مثال: ببسي" : "مثال: طماط";
 }
 Array.prototype.forEach.call(document.querySelectorAll("[data-wtab]"), function (b) {
   b.addEventListener("click", function () { showWorkerTab(b.getAttribute("data-wtab")); });
@@ -1436,6 +1437,7 @@ function syncSection() {
   $("itemWrap").hidden = false;
   $("foodWrap").hidden = !food;
   $("itemLabel").textContent = food ? "أو اكتب اسم الصنف يدويًا *" : "اسم الصنف *";
+  $("itemInput").placeholder = food ? "مثال: ببسي" : "مثال: طماط";
 }
 function setSection(v) {
   currentSection = v;
