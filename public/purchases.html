@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المشتريات 4.1</title>
-<meta name="version" content="4.1">
+<title>المشتريات 4.2</title>
+<meta name="version" content="4.2">
 <meta name="theme-color" content="#0b6b3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -181,13 +181,13 @@
         <button type="button" class="section-square selected" data-section="خضروات وفواكه" aria-pressed="true">خضروات وفواكه</button>
         <button type="button" class="section-square" data-section="مواد غذائية" aria-pressed="false">مواد غذائية</button>
       </div>
-      <div id="itemWrap">
-        <label for="itemInput">اسم الصنف *</label>
-        <input id="itemInput" type="text" maxlength="120" placeholder="مثال: طماط">
-      </div>
       <div id="foodWrap" hidden>
         <button id="pickFoodBtn" type="button">اختر صنف المواد الغذائية</button>
         <div id="selectedFood">لم يُختر صنف بعد</div>
+      </div>
+      <div id="itemWrap">
+        <label for="itemInput" id="itemLabel">اسم الصنف *</label>
+        <input id="itemInput" type="text" maxlength="120" placeholder="مثال: طماط">
       </div>
       <label for="qtyInput">الكمية</label>
       <input id="qtyInput" type="text" maxlength="60" placeholder="مثال: 5 سلة">
@@ -205,13 +205,13 @@
 
     <form class="card" id="invForm" hidden>
       <h2 id="invFormTitle">تسجيل جرد</h2>
-      <div id="invItemWrap">
-        <label for="invItemInput">اسم الصنف *</label>
-        <input id="invItemInput" type="text" maxlength="120" placeholder="مثال: طماط">
-      </div>
       <div id="invFoodWrap" hidden>
         <button id="pickInvFoodBtn" type="button">اختر صنف المواد الغذائية</button>
         <div id="selectedInvFood">لم يُختر صنف بعد</div>
+      </div>
+      <div id="invItemWrap">
+        <label for="invItemInput" id="invItemLabel">اسم الصنف *</label>
+        <input id="invItemInput" type="text" maxlength="120" placeholder="مثال: طماط">
       </div>
       <label for="invQtyInput">الكمية الموجودة</label>
       <input id="invQtyInput" type="text" maxlength="60" placeholder="مثال: 5 سلة">
@@ -551,8 +551,9 @@ function showWorkerTab(tab) {
 }
 function syncInvSection(section) {
   var food = section === "مواد غذائية";
-  $("invItemWrap").hidden = food;
+  $("invItemWrap").hidden = false;
   $("invFoodWrap").hidden = !food;
+  $("invItemLabel").textContent = food ? "أو اكتب اسم الصنف يدويًا *" : "اسم الصنف *";
 }
 Array.prototype.forEach.call(document.querySelectorAll("[data-wtab]"), function (b) {
   b.addEventListener("click", function () { showWorkerTab(b.getAttribute("data-wtab")); });
@@ -1384,7 +1385,7 @@ $("invForm").addEventListener("submit", function (e) {
   var item = $("invItemInput").value.trim();
   if (!item) {
     setStatus("invFormStatus", section === "مواد غذائية" ?
-      "اختر صنف المواد الغذائية أولًا." : "اكتب اسم الصنف أولًا.", true);
+      "اختر صنفًا جاهزًا أو اكتب اسمه يدويًا أولًا." : "اكتب اسم الصنف أولًا.", true);
     return;
   }
   // صنف جديد بنفس القسم والاسم موجود في جرد الفرع: حدّث سجله بدل التكرار.
@@ -1432,8 +1433,9 @@ var foodLoaded = false;
 var currentSection = "خضروات وفواكه";
 function syncSection() {
   var food = currentSection === "مواد غذائية";
-  $("itemWrap").hidden = food;
+  $("itemWrap").hidden = false;
   $("foodWrap").hidden = !food;
+  $("itemLabel").textContent = food ? "أو اكتب اسم الصنف يدويًا *" : "اسم الصنف *";
 }
 function setSection(v) {
   currentSection = v;
@@ -1492,6 +1494,15 @@ function openFoodPicker(target) {
   });
 }
 $("pickFoodBtn").addEventListener("click", function () { openFoodPicker("req"); });
+$("itemInput").addEventListener("input", function () {
+  if (currentSection === "مواد غذائية")
+    $("selectedFood").textContent = this.value.trim()
+      ? "إضافة يدوية: " + this.value.trim() : "لم يُختر صنف بعد";
+});
+$("invItemInput").addEventListener("input", function () {
+  $("selectedInvFood").textContent = this.value.trim()
+    ? "إضافة يدوية: " + this.value.trim() : "لم يُختر صنف بعد";
+});
 $("pickInvFoodBtn").addEventListener("click", function () { openFoodPicker("inv"); });
 $("foodSearch").addEventListener("input", function () {
   renderFoodGrid($("foodSearch").value.trim());
@@ -1519,7 +1530,7 @@ $("reqForm").addEventListener("submit", function (e) {
   e.preventDefault();
   var item = $("itemInput").value.trim();
   if (!item) {
-    setStatus("formStatus", currentSection === "مواد غذائية" ? "اختر صنف المواد الغذائية أولًا." : "اكتب اسم الصنف أولًا.", true);
+    setStatus("formStatus", currentSection === "مواد غذائية" ? "اختر صنفًا جاهزًا أو اكتب اسمه يدويًا أولًا." : "اكتب اسم الصنف أولًا.", true);
     return;
   }
   setStatus("formStatus", "جارٍ الحفظ…", false);
