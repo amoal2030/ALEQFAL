@@ -83,6 +83,10 @@
   .food-cell .fname { font-size: 13px; line-height: 1.35; margin-top: 6px;
     word-break: break-word; }
   #selectedFood { color: #08542d; font-weight: bold; margin: 8px 2px; }
+  .section-squares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+  button.section-square { margin-top: 0; padding: 14px 4px; font-size: 15px;
+    background: #dceee2; color: #08542d; border-color: #b9d2c1; }
+  button.section-square.selected { background: #0b6b3a; color: #fff; border-color: #0b6b3a; }
   @media print {
     body { background: #fff; padding: 0; }
     main, #toast, .modal-back { display: none !important; }
@@ -123,12 +127,12 @@
   <section id="workerArea" hidden>
     <form class="card" id="reqForm">
       <h2 id="formTitle">طلب جديد</h2>
-      <label for="sectionSel">القسم</label>
-      <select id="sectionSel">
-        <option value="خضروات">خضروات</option>
-        <option value="فواكه">فواكه</option>
-        <option value="مواد غذائية">مواد غذائية</option>
-      </select>
+      <label>القسم</label>
+      <div class="section-squares" id="sectionSquares">
+        <button type="button" class="section-square selected" data-section="خضروات" aria-pressed="true">خضروات</button>
+        <button type="button" class="section-square" data-section="فواكه" aria-pressed="false">فواكه</button>
+        <button type="button" class="section-square" data-section="مواد غذائية" aria-pressed="false">مواد غذائية</button>
+      </div>
       <div id="itemWrap">
         <label for="itemInput">اسم الصنف *</label>
         <input id="itemInput" type="text" maxlength="120" placeholder="مثال: طماط">
@@ -576,8 +580,7 @@ function renderList(pending, bought, amountById) {
       var r = pending.filter(function (x) { return x._id === btn.getAttribute("data-edit"); })[0];
       if (!r) return;
       editingId = r._id;
-      $("sectionSel").value = ["خضروات","فواكه","مواد غذائية"].indexOf(r.section) >= 0 ? r.section : "خضروات";
-      syncSection();
+      setSection(["خضروات","فواكه","مواد غذائية"].indexOf(r.section) >= 0 ? r.section : "خضروات");
       $("selectedFood").textContent = "الصنف المختار: " + (r.item || "");
       $("itemInput").value = r.item || "";
       $("qtyInput").value = r.qty || "";
@@ -609,12 +612,24 @@ function renderList(pending, bought, amountById) {
 
 // ---------- منتقي أصناف المواد الغذائية بالصور ----------
 var foodLoaded = false;
+var currentSection = "خضروات";
 function syncSection() {
-  var food = $("sectionSel").value === "مواد غذائية";
+  var food = currentSection === "مواد غذائية";
   $("itemWrap").hidden = food;
   $("foodWrap").hidden = !food;
 }
-$("sectionSel").addEventListener("change", syncSection);
+function setSection(v) {
+  currentSection = v;
+  Array.prototype.forEach.call(document.querySelectorAll(".section-square"), function (b) {
+    var sel = b.getAttribute("data-section") === v;
+    b.classList.toggle("selected", sel);
+    b.setAttribute("aria-pressed", sel ? "true" : "false");
+  });
+  syncSection();
+}
+Array.prototype.forEach.call(document.querySelectorAll(".section-square"), function (b) {
+  b.addEventListener("click", function () { setSection(b.getAttribute("data-section")); });
+});
 function loadFoodItems() {
   return new Promise(function (resolve, reject) {
     if (window.FOOD_ITEMS) { resolve(window.FOOD_ITEMS); return; }
@@ -675,7 +690,7 @@ $("reqForm").addEventListener("submit", function (e) {
   e.preventDefault();
   var item = $("itemInput").value.trim();
   if (!item) {
-    setStatus("formStatus", $("sectionSel").value === "مواد غذائية" ? "اختر صنف المواد الغذائية أولًا." : "اكتب اسم الصنف أولًا.", true);
+    setStatus("formStatus", currentSection === "مواد غذائية" ? "اختر صنف المواد الغذائية أولًا." : "اكتب اسم الصنف أولًا.", true);
     return;
   }
   setStatus("formStatus", "جارٍ الحفظ…", false);
@@ -683,7 +698,7 @@ $("reqForm").addEventListener("submit", function (e) {
   var data = {
     branchKey: branchKey,
     branchName: branchName,
-    section: $("sectionSel").value,
+    section: currentSection,
     item: item,
     qty: $("qtyInput").value.trim(),
     needDate: $("needInput").value.trim(),
