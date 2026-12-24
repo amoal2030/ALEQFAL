@@ -82,7 +82,7 @@
   .food-cell img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; }
   .food-cell .fname { font-size: 13px; line-height: 1.35; margin-top: 6px;
     word-break: break-word; }
-  #selectedFood { color: #08542d; font-weight: bold; margin: 8px 2px; }
+  #selectedFood, #selectedInvFood { color: #08542d; font-weight: bold; margin: 8px 2px; }
   .section-squares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
   button.section-square { margin-top: 0; padding: 14px 4px; font-size: 15px;
     background: #dceee2; color: #08542d; border-color: #b9d2c1; }
@@ -159,6 +159,24 @@
         <span class="sq-title">فاتورة المشتريات</span>
         <span class="sq-count" id="invoiceCount">…</span>
         <span class="sq-sub">صنفًا مشترى</span></button>
+      <button type="button" class="worker-square" data-wtab="inventory">
+        <span class="sq-title">جرد البضاعة</span>
+        <span class="sq-count" id="invCount">…</span>
+        <span class="sq-sub">صنفًا مسجلًا في الجرد</span></button>
+    </div>
+    <div class="worker-squares" id="invSquaresBox" hidden>
+      <button type="button" class="worker-square" data-invtab="inv-veg">
+        <span class="sq-title">خضروات</span>
+        <span class="sq-count" id="invVegCount">…</span>
+        <span class="sq-sub">صنفًا في الجرد</span></button>
+      <button type="button" class="worker-square" data-invtab="inv-fruit">
+        <span class="sq-title">فواكه</span>
+        <span class="sq-count" id="invFruitCount">…</span>
+        <span class="sq-sub">صنفًا في الجرد</span></button>
+      <button type="button" class="worker-square" data-invtab="inv-food">
+        <span class="sq-title">مواد غذائية</span>
+        <span class="sq-count" id="invFoodCount">…</span>
+        <span class="sq-sub">صنفًا في الجرد</span></button>
     </div>
     <button id="backBtn" type="button" hidden>رجوع للمربعات</button>
     <form class="card" id="reqForm" hidden>
@@ -190,6 +208,28 @@
 
     <div id="pendingBox" hidden></div>
     <div id="invoiceBox" hidden></div>
+
+    <form class="card" id="invForm" hidden>
+      <h2 id="invFormTitle">تسجيل جرد</h2>
+      <div id="invItemWrap">
+        <label for="invItemInput">اسم الصنف *</label>
+        <input id="invItemInput" type="text" maxlength="120" placeholder="مثال: طماط">
+      </div>
+      <div id="invFoodWrap" hidden>
+        <button id="pickInvFoodBtn" type="button">اختر صنف المواد الغذائية</button>
+        <div id="selectedInvFood">لم يُختر صنف بعد</div>
+      </div>
+      <label for="invQtyInput">الكمية الموجودة</label>
+      <input id="invQtyInput" type="text" maxlength="60" placeholder="مثال: 5 سلة">
+      <label for="invPriceInput">السعر (ريال)</label>
+      <input id="invPriceInput" type="text" inputmode="decimal" maxlength="30" placeholder="مثال: 12.50">
+      <label for="invNoteInput">ملاحظة (اختياري)</label>
+      <input id="invNoteInput" type="text" maxlength="200" placeholder="مثال: صغير الحجم">
+      <div class="status" id="invFormStatus" aria-live="polite"></div>
+      <button class="primary" id="invSaveBtn" type="submit">حفظ الجرد</button>
+      <button id="invCancelEditBtn" type="button" hidden>إلغاء التعديل</button>
+    </form>
+    <div id="invListBox" hidden></div>
 
     <button id="refreshBtn" type="button">تحديث القائمة</button>
     <button id="logoutBtn" type="button">خروج</button>
@@ -472,25 +512,48 @@ function showLogin(msg) {
 }
 var workerTab = "home";
 var sectionTabs = { veg: "خضروات", fruit: "فواكه", food: "مواد غذائية" };
+var invSectionTabs = { "inv-veg": "خضروات", "inv-fruit": "فواكه", "inv-food": "مواد غذائية" };
 var pendingData = [];
+var inventoryData = [];
+var editingInvId = null;
 function showWorkerTab(tab) {
   workerTab = tab;
   var isSection = !!sectionTabs[tab];
+  var isInvSection = !!invSectionTabs[tab];
   $("squaresBox").hidden = tab !== "home";
+  $("invSquaresBox").hidden = tab !== "inventory";
   $("backBtn").hidden = tab === "home";
+  $("backBtn").textContent = isInvSection ? "رجوع لأقسام الجرد" : "رجوع للمربعات";
   $("reqForm").hidden = !isSection;
   $("pendingBox").hidden = !isSection;
   $("invoiceBox").hidden = tab !== "invoice";
+  $("invForm").hidden = !isInvSection;
+  $("invListBox").hidden = !isInvSection;
   if (isSection) {
     if (!editingId) $("formTitle").textContent = "طلب جديد — " + sectionTabs[tab];
     setSection(sectionTabs[tab]);
     renderPending();
   }
+  if (isInvSection) {
+    if (!editingInvId) $("invFormTitle").textContent = "تسجيل جرد — " + invSectionTabs[tab];
+    syncInvSection(invSectionTabs[tab]);
+    renderInventory();
+  }
+}
+function syncInvSection(section) {
+  var food = section === "مواد غذائية";
+  $("invItemWrap").hidden = food;
+  $("invFoodWrap").hidden = !food;
 }
 Array.prototype.forEach.call(document.querySelectorAll("[data-wtab]"), function (b) {
   b.addEventListener("click", function () { showWorkerTab(b.getAttribute("data-wtab")); });
 });
-$("backBtn").addEventListener("click", function () { showWorkerTab("home"); });
+Array.prototype.forEach.call(document.querySelectorAll("[data-invtab]"), function (b) {
+  b.addEventListener("click", function () { showWorkerTab(b.getAttribute("data-invtab")); });
+});
+$("backBtn").addEventListener("click", function () {
+  showWorkerTab(invSectionTabs[workerTab] ? "inventory" : "home");
+});
 function showWorker() {
   $("loginCard").hidden = true;
   $("workerArea").hidden = false;
@@ -504,6 +567,7 @@ function logout() {
   localStorage.removeItem("purchases.refreshToken");
   localStorage.removeItem("purchases.uid");
   idToken = null; branchKey = ""; branchName = ""; editingId = null;
+  editingInvId = null; inventoryData = [];
   showLogin("");
 }
 
@@ -556,8 +620,11 @@ function loadList(withToast) {
   if (withToast) toast("جارٍ تحديث القائمة…");
   var amountsP = queryEq("purchasesAmounts", "branchKey", branchKey)
     .catch(function () { return []; });
+  // الجرد بمجموعة مستقلة؛ إن لم تُنشر قاعدتها بعد ترجع فارغة ولا تكسر القائمة.
+  var inventoryP = queryEq("purchasesInventory", "branchKey", branchKey)
+    .catch(function () { return []; });
   return Promise.all([
-    queryEq("purchasesRequests", "branchKey", branchKey), amountsP
+    queryEq("purchasesRequests", "branchKey", branchKey), amountsP, inventoryP
   ]).then(function (res) {
     var reqs = res[0], amountById = {};
     res[1].forEach(function (a) { amountById[a._id] = a.amountHalalas || ""; });
@@ -572,7 +639,13 @@ function loadList(withToast) {
     });
     currentBought = bought;
     currentAmounts = amountById;
+    inventoryData = res[2] || [];
+    inventoryData.sort(function (a, b) {
+      return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+    });
     renderList(pending, bought, amountById);
+    renderInventoryCounts();
+    renderInventory();
     if (withToast) toast("تم تحديث القائمة ✓");
   }).catch(function (e) {
     var msg = arabicError(e);
@@ -686,6 +759,144 @@ function renderList(pending, bought, amountById) {
 }
 
 
+// ---------- جرد البضاعة ----------
+function renderInventoryCounts() {
+  $("invCount").textContent = inventoryData.length;
+  $("invVegCount").textContent =
+    inventoryData.filter(function (r) { return r.section === "خضروات"; }).length;
+  $("invFruitCount").textContent =
+    inventoryData.filter(function (r) { return r.section === "فواكه"; }).length;
+  $("invFoodCount").textContent =
+    inventoryData.filter(function (r) { return r.section === "مواد غذائية"; }).length;
+}
+function inventoryValue(r) {
+  var qm = String(r.qty || "").match(/^\s*(\d+(?:\.\d+)?)/);
+  var price = String(r.price || "").trim();
+  if (!qm || !/^\d+(?:\.\d+)?$/.test(price)) return null;
+  return (parseFloat(qm[1]) * parseFloat(price)).toFixed(2);
+}
+function renderInventory() {
+  var section = invSectionTabs[workerTab];
+  if (!section) return;
+  var rows = inventoryData.filter(function (r) { return r.section === section; });
+  var h = '<h2 class="section-title">جرد ' + section + " (" + rows.length + ")</h2>";
+  if (!rows.length) h += '<div class="card hint">لا أصناف مسجلة في الجرد بعد.</div>';
+  rows.forEach(function (r) {
+    var meta = [];
+    if (r.qty) meta.push("الكمية الموجودة: " + esc(r.qty));
+    if (String(r.price || "").trim())
+      meta.push('<span class="price">السعر: ' + esc(String(r.price).trim()) + " ريال</span>");
+    var value = inventoryValue(r);
+    if (value !== null)
+      meta.push('<span class="price">القيمة: ' + value + " ريال</span>");
+    if (r.createdAt)
+      meta.push("تاريخ التسجيل: " + esc(String(r.createdAt).replace("T", " ").substring(0, 16)));
+    if (r.note) meta.push("ملاحظة: " + esc(r.note));
+    h += '<div class="card"><div class="req-item">' + esc(r.item || "") + "</div>" +
+      (meta.length ? '<div class="req-meta">' + meta.join("<br>") + "</div>" : "") +
+      '<div class="row"><button type="button" data-invedit="' + esc(r._id) + '">تعديل</button>' +
+      '<button type="button" data-invdel="' + esc(r._id) + '">حذف</button></div></div>';
+  });
+  $("invListBox").innerHTML = h;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-invedit]"), function (btn) {
+    btn.addEventListener("click", function () {
+      var r = inventoryData.filter(function (x) {
+        return x._id === btn.getAttribute("data-invedit");
+      })[0];
+      if (!r) return;
+      editingInvId = r._id;
+      $("selectedInvFood").textContent = "الصنف المختار: " + (r.item || "");
+      $("invItemInput").value = r.item || "";
+      $("invQtyInput").value = r.qty || "";
+      $("invPriceInput").value = r.price || "";
+      $("invNoteInput").value = r.note || "";
+      $("invSaveBtn").textContent = "حفظ التعديل";
+      $("invCancelEditBtn").hidden = false;
+      $("invFormTitle").textContent = "تعديل الجرد — " + (r.section || "");
+      setStatus("invFormStatus", "عدّل ثم اضغط حفظ التعديل.", false);
+      showWorkerTab(r.section === "مواد غذائية" ? "inv-food" :
+                    r.section === "فواكه" ? "inv-fruit" : "inv-veg");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-invdel]"), function (btn) {
+    btn.addEventListener("click", function () {
+      confirmDialog("حذف هذا الصنف من الجرد؟", "نعم، احذف", "لا").then(function (yes) {
+        if (!yes) return;
+        var id = btn.getAttribute("data-invdel");
+        deleteDoc("purchasesInventory/" + id)
+          .then(function () {
+            if (editingInvId === id) resetInvForm();
+            toast("تم حذف الصنف من الجرد");
+            loadList(false);
+          })
+          .catch(function (e) { toast(arabicError(e)); });
+      });
+    });
+  });
+}
+function resetInvForm() {
+  editingInvId = null;
+  $("invItemInput").value = ""; $("invQtyInput").value = "";
+  $("invPriceInput").value = ""; $("invNoteInput").value = "";
+  $("selectedInvFood").textContent = "لم يُختر صنف بعد";
+  $("invSaveBtn").textContent = "حفظ الجرد";
+  $("invCancelEditBtn").hidden = true;
+  var section = invSectionTabs[workerTab];
+  if (section) $("invFormTitle").textContent = "تسجيل جرد — " + section;
+}
+$("invCancelEditBtn").addEventListener("click", function () {
+  resetInvForm();
+  setStatus("invFormStatus", "", false);
+});
+$("invForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var section = invSectionTabs[workerTab];
+  if (!section) return;
+  var item = $("invItemInput").value.trim();
+  if (!item) {
+    setStatus("invFormStatus", section === "مواد غذائية" ?
+      "اختر صنف المواد الغذائية أولًا." : "اكتب اسم الصنف أولًا.", true);
+    return;
+  }
+  // صنف جديد بنفس القسم والاسم موجود في جرد الفرع: حدّث سجله بدل التكرار.
+  var existing = null;
+  if (editingInvId) {
+    existing = inventoryData.filter(function (x) { return x._id === editingInvId; })[0] || null;
+  } else {
+    existing = inventoryData.filter(function (x) {
+      return x.section === section && String(x.item || "").trim() === item;
+    })[0] || null;
+  }
+  var stamp = nowStamp();
+  var data = {
+    branchKey: branchKey,
+    branchName: branchName,
+    section: section,
+    item: item,
+    qty: $("invQtyInput").value.trim(),
+    price: $("invPriceInput").value.trim(),
+    note: $("invNoteInput").value.trim(),
+    createdAt: existing && existing.createdAt ? existing.createdAt : stamp,
+    updatedAt: stamp
+  };
+  var wasDuplicate = !!existing && !editingInvId;
+  setStatus("invFormStatus", "جارٍ الحفظ…", false);
+  $("invSaveBtn").disabled = true;
+  var op = existing
+    ? setDoc("purchasesInventory/" + existing._id, data)
+    : createDoc("purchasesInventory", newId(), data);
+  op.then(function () {
+    resetInvForm();
+    setStatus("invFormStatus", wasDuplicate ?
+      "كان " + item + " مسجلًا في الجرد من قبل، فحُدّثت كميته وسعره بدل تكراره ✓" :
+      "تم حفظ جرد " + item + " ✓", false);
+    loadList(false);
+  }).catch(function (err) {
+    setStatus("invFormStatus", arabicError(err), true);
+  }).then(function () { $("invSaveBtn").disabled = false; });
+});
+
 // ---------- منتقي أصناف المواد الغذائية بالصور ----------
 var foodLoaded = false;
 var currentSection = "خضروات";
@@ -728,19 +939,30 @@ function renderFoodGrid(q) {
   Array.prototype.forEach.call(document.querySelectorAll("[data-food]"), function (cell) {
     cell.addEventListener("click", function () {
       var it = items[parseInt(cell.getAttribute("data-food"), 10)];
-      $("itemInput").value = it.n;
-      $("selectedFood").textContent = "الصنف المختار: " + it.n;
+      if (foodPickerTarget === "inv") {
+        $("invItemInput").value = it.n;
+        $("selectedInvFood").textContent = "الصنف المختار: " + it.n;
+      } else {
+        $("itemInput").value = it.n;
+        $("selectedFood").textContent = "الصنف المختار: " + it.n;
+      }
       $("foodBack").classList.remove("show");
     });
   });
 }
-$("pickFoodBtn").addEventListener("click", function () {
+var foodPickerTarget = "req";
+function openFoodPicker(target) {
+  foodPickerTarget = target;
   loadFoodItems().then(function () {
     $("foodSearch").value = "";
     renderFoodGrid("");
     $("foodBack").classList.add("show");
-  }).catch(function (e) { setStatus("formStatus", arabicError(e), true); });
-});
+  }).catch(function (e) {
+    setStatus(target === "inv" ? "invFormStatus" : "formStatus", arabicError(e), true);
+  });
+}
+$("pickFoodBtn").addEventListener("click", function () { openFoodPicker("req"); });
+$("pickInvFoodBtn").addEventListener("click", function () { openFoodPicker("inv"); });
 $("foodSearch").addEventListener("input", function () {
   renderFoodGrid($("foodSearch").value.trim());
 });
