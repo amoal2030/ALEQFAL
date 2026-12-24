@@ -189,9 +189,14 @@ import {
   uploadUnifiedDriveFile,
 } from '../services/unifiedDriveService';
 import {
+  archivedClosingMatchesOriginal,
   archivedItemsMatchOriginal,
+  isClosingArchiveCurrent,
   isPurchaseArchiveCurrent,
+  parseArchivedClosingDetails,
   parseArchivedPurchaseItems,
+  presentClosingDetailFields,
+  type ArchivedClosingDetails,
 } from '../services/archiveSyncService';
 import { isDriveSessionFailure } from '../services/archiveFailure';
 import {
@@ -336,8 +341,20 @@ interface AuthContextType {
   disconnectDriveConnection: () => Promise<void>;
   archiveClosingToDrive: (
     closingId: string,
-    options?: { interactiveAuthIfNeeded?: boolean } & ClosingArchiveKnownData
+    options?: {
+      interactiveAuthIfNeeded?: boolean;
+      /** Re-archive as a new revision even when the archive looks current
+       *  (repairs an archive whose Drive copy fails verification). */
+      forceReArchive?: boolean;
+    } & ClosingArchiveKnownData
   ) => Promise<ClosingArchiveRecord>;
+  purgeArchivedClosingDetails: (
+    closingId: string,
+    options?: ClosingArchiveKnownData
+  ) => Promise<{ deletedFields: number; fileName: string; repaired?: boolean }>;
+  fetchArchivedClosingDetailsFromDrive: (
+    closingId: string
+  ) => Promise<ArchivedClosingDetails>;
   archivePendingClosingsToDrive: (
     closingIds: string[],
     options?: {
@@ -3655,7 +3672,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
    */
   const archiveClosingToDrive = async (
     closingId: string,
-    options?: { interactiveAuthIfNeeded?: boolean } & ClosingArchiveKnownData
+    options?: {
+      interactiveAuthIfNeeded?: boolean;
+      forceReArchive?: boolean;
+    } & ClosingArchiveKnownData
   ): Promise<ClosingArchiveRecord> => {
     const interactiveAuthIfNeeded = options?.interactiveAuthIfNeeded ?? true;
 
@@ -3766,7 +3786,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     // Already archived cleanly on current version -> safe idempotent return
+    // (unless forced: repairing an archive whose Drive copy failed the
+    // purge verification, where returning the same record fixes nothing).
     if (
+      !options?.forceReArchive &&
       prevArchive &&
       prevArchive.archiveStatus === 'archived' &&
       (!closing.correctedAt || prevArchive.sourceCorrectionAt === closing.correctedAt)
@@ -3778,7 +3801,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const targetRevision = isReArchive ? (prevArchive!.driveRevision || 1) + 1 : 1;
     const forbiddenPreviousFileId = isReArchive ? prevArchive!.driveExcelFileId : undefined;
 
-    if (isReArchive && !closing.correctedAt) {
+    if (isReArchive && !closing.correctedAt && !options?.forceReArchive) {
       throw new Error(
         'تعذر إعادة الأرشفة لعدم وجود طابع تصحيح إداري موثق (correctedAt) على الإقفال المعتمد.'
       );
@@ -4142,6 +4165,186 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return {
       fileName: downloaded.fileName,
       revision: downloaded.revision,
+    };
+  };
+
+  /**
+   * Fetches the archived closing Excel bytes from Google Drive after
+   * checking org isolation and Drive session ownership. Shared by the
+   * purge-verification and Drive-sync paths (mirrors the purchase one).
+   */
+  const fetchArchivedClosingExcelBytes = async (
+    closingId: string,
+    archiveOverride?: ClosingArchiveRecord
+  ): Promise<{ bytes: Uint8Array; archiveRecord: ClosingArchiveRecord }> => {
+    const targetOrg = currentOrg;
+    const targetOrgId = currentOrg?.id;
+    const targetUserUid = currentUser?.uid;
+    const googleProviderData = currentUser?.providerData.find((p) => p.providerId === 'google.com');
+    const eligibility = assertOrgDriveAuthorizationEligibility({
+      currentUserUid: targetUserUid,
+      userProfile,
+      org: targetOrg,
+      googleUid: googleProviderData?.uid,
+      ownerEmail: googleProviderData?.email || currentUser?.email || targetOrg?.ownerEmail || '',
+    });
+    let archiveRecord: ClosingArchiveRecord | null =
+      archiveOverride && archiveOverride.closingId === closingId
+        ? archiveOverride
+        : closingArchives.find(
+            (a) => a.closingId === closingId && (!targetOrgId || a.orgId === targetOrgId)
+          ) || null;
+    if (!archiveRecord) {
+      const archiveDocRef = doc(db, 'closingArchives', closingId);
+      const cachedSnap = await getDocFromCache(archiveDocRef).catch(() => null);
+      const archiveSnap =
+        cachedSnap && cachedSnap.exists() ? cachedSnap : await getDoc(archiveDocRef);
+      if (!archiveSnap.exists()) {
+        throw new Error('لا يوجد سجل أرشفة Google Drive لهذا الإقفال حتى الآن.');
+      }
+      archiveRecord = archiveSnap.data() as ClosingArchiveRecord;
+    }
+    if (!targetOrg || !targetOrgId || archiveRecord.orgId !== targetOrgId) {
+      throw new Error('لا يمكن تنزيل ملف أرشيف تابع لمؤسسة أخرى.');
+    }
+    if (!archiveRecord.driveExcelFileId) {
+      throw new Error('لم يتم رفع ملف Excel لهذا الإقفال إلى Google Drive بعد.');
+    }
+    let session = getActiveDriveSession(targetOrgId);
+    if (session) {
+      try {
+        session = assertDriveSessionMatchesAccount(session, {
+          orgId: targetOrgId,
+          googleUid: eligibility.googleUid,
+          email: eligibility.ownerEmail,
+          linkedSub: targetOrg.driveGoogleSub,
+          linkedEmail: targetOrg.driveAccountEmail,
+        });
+      } catch {
+        session = null;
+      }
+    }
+    if (!session) {
+      session = await requestDriveAuthorization({
+        orgId: targetOrgId,
+        googleUid: eligibility.googleUid,
+        email: eligibility.ownerEmail,
+        linkedAccount: eligibility.linkedAccount,
+      });
+    }
+    if (activeOrgIdRef.current !== targetOrgId || activeUserUidRef.current !== targetUserUid) {
+      throw new Error('تم تبديل المؤسسة أو الجلسة أثناء التنزيل؛ تم إيقاف العملية لحماية العزل.');
+    }
+    const downloaded = await downloadUnifiedDriveFile({
+      token: session.accessToken,
+      actor: {
+        uid: targetUserUid || '',
+        orgId: targetOrgId,
+        role: userProfile?.role || 'manager',
+        isActive: Boolean(userProfile?.isActive),
+        displayName: userProfile?.displayName || currentUser?.displayName || targetOrg.ownerName,
+        email: eligibility.ownerEmail,
+        googleUid: eligibility.googleUid,
+      },
+      org: targetOrg,
+      fileId: archiveRecord.driveExcelFileId,
+      expectedRecordId: closingId,
+    });
+    return { bytes: downloaded.bytes, archiveRecord };
+  };
+
+  /** Sync: read the closing details back from the Drive archive. */
+  const fetchArchivedClosingDetailsFromDrive = async (
+    closingId: string
+  ): Promise<ArchivedClosingDetails> => {
+    const { bytes, archiveRecord } = await fetchArchivedClosingExcelBytes(closingId);
+    const details = await parseArchivedClosingDetails(bytes);
+    if (
+      details.closingId !== closingId ||
+      (archiveRecord.drivePayloadHash &&
+        details.payloadHash !== archiveRecord.drivePayloadHash)
+    ) {
+      throw new Error('ملف الأرشيف في Google Drive لا يطابق بصمته المسجلة؛ تم إيقاف المزامنة.');
+    }
+    return details;
+  };
+
+  /**
+   * Same agreed plan as purchases, for one closing: after the Drive
+   * copy is downloaded back and proven (payload hash + financial
+   * halalas) to carry this closing's details, delete only the detail
+   * fields from Firestore. The summary/totals stay, correctedAt stays
+   * so the archive stays current, and details sync back from Drive.
+   * Any verification failure aborts before anything is deleted; a
+   * hollow/stale archive is repaired by explicit re-archival (v+1,
+   * previous Drive file kept) and re-verified before deletion.
+   */
+  const purgeArchivedClosingDetails = async (
+    closingId: string,
+    options?: ClosingArchiveKnownData
+  ): Promise<{ deletedFields: number; fileName: string; repaired?: boolean }> => {
+    if (!currentOrg || !currentUser || userProfile?.role !== 'manager') {
+      throw new Error('حذف تفاصيل الإقفال بعد الأرشفة متاح لمدير المؤسسة فقط.');
+    }
+    const closing =
+      options?.knownClosing && options.knownClosing.id === closingId
+        ? options.knownClosing
+        : closings.find((c) => c.id === closingId) || null;
+    if (!closing || closing.orgId !== currentOrg.id) {
+      throw new Error('بيانات الإقفال غير متوفرة للحذف الآمن.');
+    }
+    let archive =
+      options && 'knownArchive' in options
+        ? options.knownArchive
+        : closingArchives.find((a) => a.closingId === closingId) || null;
+    if (!isClosingArchiveCurrent(closing, archive)) {
+      throw new Error('أرشف الإقفال في Google Drive أولًا، ولا حذف قبل أرشفة مطابقة لنسخته الحالية.');
+    }
+    const detailFields = presentClosingDetailFields(closing);
+    if (detailFields.length === 0 || closing.detailsPurgedAt) {
+      throw new Error('لا توجد تفاصيل في قاعدة البيانات لحذفها؛ التفاصيل مؤرشفة أصلًا.');
+    }
+    const verifyArchive = async (record: ClosingArchiveRecord): Promise<boolean> => {
+      const { bytes } = await fetchArchivedClosingExcelBytes(closingId, record);
+      const archived = await parseArchivedClosingDetails(bytes);
+      return archivedClosingMatchesOriginal(closing, record, archived);
+    };
+    let repaired = false;
+    if (!(await verifyArchive(archive!))) {
+      const saved = await archiveClosingToDrive(closingId, {
+        interactiveAuthIfNeeded: true,
+        forceReArchive: true,
+        knownClosing: closing,
+        knownArchive: archive,
+        knownBranch:
+          options?.knownBranch ||
+          branches.find((b) => b.id === closing.branchId),
+      });
+      archive = saved;
+      repaired = true;
+      if (!(await verifyArchive(saved))) {
+        throw new Error(
+          'أُعيدت أرشفة الإقفال في Google Drive لكن التحقق من النسخة الجديدة لم يطابق الأصل؛ لم يُحذف شيء.'
+        );
+      }
+    }
+    const purgeUpdate: Record<string, any> = {
+      detailsPurgedAt: new Date().toISOString(),
+    };
+    for (const field of detailFields) purgeUpdate[field] = deleteField();
+    await updateDoc(doc(db, 'closings', closingId), purgeUpdate);
+    setClosings((prev) =>
+      prev.map((c) => {
+        if (c.id !== closingId) return c;
+        const next: Record<string, any> = { ...c, detailsPurgedAt: purgeUpdate.detailsPurgedAt };
+        for (const field of detailFields) delete next[field];
+        return next as ShiftClosing;
+      })
+    );
+    return {
+      deletedFields: detailFields.length,
+      fileName: archive!.driveExcelFileName || '',
+      ...(repaired ? { repaired: true } : {}),
     };
   };
 
@@ -7257,6 +7460,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         recordDriveHealthFailure,
         disconnectDriveConnection,
         archiveClosingToDrive,
+        purgeArchivedClosingDetails,
+        fetchArchivedClosingDetailsFromDrive,
         archivePendingClosingsToDrive,
         downloadArchivedExcelFromDrive,
         archivePurchaseToDrive,

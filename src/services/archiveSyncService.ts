@@ -10,7 +10,13 @@
  * here touches Firestore; callers verify before deleting.
  */
 import ExcelJS from 'exceljs';
-import type { Purchase, PurchaseArchiveRecord, PurchaseLineItem } from '../types';
+import type {
+  ClosingArchiveRecord,
+  Purchase,
+  PurchaseArchiveRecord,
+  PurchaseLineItem,
+  ShiftClosing,
+} from '../types';
 import { normalizeToIsoTimestamp } from '../utils/subscription';
 
 export const ARCHIVED_ITEMS_SHEET = 'أصناف الفواتير';
@@ -209,3 +215,194 @@ export function summarizeBulkPurgeSkips(
     .map(([reason, count]) => ({ reason, count }))
     .sort((a, b) => b.count - a.count);
 }
+
+/* ------------------------------------------------------------------ */
+/* Shift closings: same archive -> verify -> purge-details plan.      */
+/* A closing has no items subcollection; its heavy detail lives in    */
+/* fields on the doc itself. The summary (branch/date/period/employee */
+/* and every financial total) stays so reports never break; only the  */
+/* detail fields below are deleted, after the Drive Excel copy is     */
+/* downloaded back and proven to carry the same payload hash and      */
+/* financial halalas. Details are shown again by syncing from Drive.  */
+/* ------------------------------------------------------------------ */
+
+export const CLOSING_DETAIL_FIELDS = [
+  'notes',
+  'rejectionReason',
+  'correctionReason',
+  'previousValues',
+  'reviewedBy',
+  'reviewedByName',
+  'reviewedAt',
+  'correctedBy',
+  'correctedByName',
+  'attachments',
+] as const;
+
+export type ClosingDetailField = (typeof CLOSING_DETAIL_FIELDS)[number];
+
+/** Detail fields still present (non-empty) on the closing doc. */
+export function presentClosingDetailFields(
+  closing: ShiftClosing
+): ClosingDetailField[] {
+  return CLOSING_DETAIL_FIELDS.filter((field) => {
+    const value = (closing as unknown as Record<string, unknown>)[field];
+    if (value == null) return false;
+    if (typeof value === 'string') return value.trim().length > 0;
+    if (Array.isArray(value)) return value.length > 0;
+    return true;
+  });
+}
+
+export function isClosingDetailsPurged(closing: ShiftClosing): boolean {
+  return Boolean(closing.detailsPurgedAt);
+}
+
+/**
+ * True only when the archive record matches the closing's current
+ * version: archived, Drive file + payload hash recorded, and no admin
+ * correction after the archived snapshot. `correctedAt` is kept on the
+ * doc even after a details purge so this check keeps working.
+ */
+export function isClosingArchiveCurrent(
+  closing: ShiftClosing,
+  archive: ClosingArchiveRecord | null | undefined
+): boolean {
+  return Boolean(
+    closing.status === 'approved' &&
+      archive &&
+      archive.closingId === closing.id &&
+      archive.orgId === closing.orgId &&
+      archive.archiveStatus === 'archived' &&
+      archive.driveExcelFileId &&
+      archive.drivePayloadHash &&
+      (!closing.correctedAt ||
+        archive.sourceCorrectionAt === closing.correctedAt)
+  );
+}
+
+/**
+ * Closings eligible for the bulk purge banner/button: archive current,
+ * not already purged, and detail fields still in the database.
+ */
+export function selectPurgeableClosings(
+  closings: readonly ShiftClosing[],
+  archiveByClosingId: ReadonlyMap<string, ClosingArchiveRecord>
+): ShiftClosing[] {
+  return closings.filter(
+    (closing) =>
+      !isClosingDetailsPurged(closing) &&
+      isClosingArchiveCurrent(closing, archiveByClosingId.get(closing.id)) &&
+      presentClosingDetailFields(closing).length > 0
+  );
+}
+
+export interface ArchivedClosingDetails {
+  closingId: string;
+  payloadHash: string;
+  revision: number;
+  /** Financial halalas read from the sheet, keyed like the summary. */
+  halalas: {
+    cash: number;
+    card: number;
+    totalSales: number;
+    expenses: number;
+    remainingInBox: number;
+    netPeriod: number;
+  };
+  notes: string;
+  rejectionReason: string;
+  correctionReason: string;
+  previousValuesText: string;
+  reviewedByName: string;
+  reviewedAt: string;
+  correctedByName: string;
+  correctedAt: string;
+}
+
+const CLOSING_SHEET = 'تقرير الإقفال';
+
+function closingLabelMap(sheet: ExcelJS.Worksheet) {
+  const map = new Map<string, Array<string | number>>();
+  sheet.eachRow((row) => {
+    const c1 = cellText(row.getCell(1).value);
+    const c3 = cellText(row.getCell(3).value);
+    if (c1) {
+      map.set(c1, [
+        cellText(row.getCell(2).value),
+        cellNumber(row.getCell(3).value),
+      ]);
+    }
+    if (c3) map.set(c3, [cellText(row.getCell(4).value), 0]);
+  });
+  return map;
+}
+
+/**
+ * Parses the detail section back out of an archived closing Excel file
+ * (sheet «تقرير الإقفال») for Drive-sync display and purge verification.
+ */
+export async function parseArchivedClosingDetails(
+  bytes: Uint8Array
+): Promise<ArchivedClosingDetails> {
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.load(bytes as unknown as ArrayBuffer);
+  const sheet = workbook.getWorksheet(CLOSING_SHEET);
+  if (!sheet) {
+    throw new Error('ملف الأرشيف لا يحتوي ورقة تقرير الإقفال.');
+  }
+  const labels = closingLabelMap(sheet);
+  const text = (label: string) => String(labels.get(label)?.[0] ?? '').trim();
+  const halalas = (label: string) => Math.round(Number(labels.get(label)?.[1] ?? 0));
+  const clean = (value: string) =>
+    value === '-' || value === 'لا توجد ملاحظات' ? '' : value;
+  return {
+    closingId: text('معرّف الإقفال'),
+    payloadHash: text('بصمة البيانات SHA-256'),
+    revision: Number(text('رقم إصدار الأرشفة')) || 0,
+    halalas: {
+      cash: halalas('مبيعات النقد (كاش)'),
+      card: halalas('مبيعات الشبكة (POS)'),
+      totalSales: halalas('إجمالي المبيعات'),
+      expenses: halalas('المشتريات والمصروفات'),
+      remainingInBox: halalas('الباقي في الصندوق'),
+      netPeriod: halalas('صافي الفترة'),
+    },
+    notes: clean(text('ملاحظات مسجل الإقفال')),
+    rejectionReason: clean(text('سبب إرجاع سابق')),
+    correctionReason: clean(text('سبب التصحيح الإداري')),
+    previousValuesText: clean(text('القيم المالية قبل التصحيح')),
+    reviewedByName: clean(text('المراجع / المعتمد')),
+    reviewedAt: clean(text('تاريخ الاعتماد')),
+    correctedByName: clean(text('منفذ التصحيح الإداري')),
+    correctedAt: clean(text('تاريخ التصحيح الإداري')),
+  };
+}
+
+/**
+ * Safety gate before deleting closing detail fields: the Drive copy
+ * must be this closing's file, carry the recorded payload hash (which
+ * covers notes/review/correction/previous values), and its financial
+ * halalas must equal the summary that stays in the database.
+ */
+export function archivedClosingMatchesOriginal(
+  closing: ShiftClosing,
+  archive: ClosingArchiveRecord,
+  archived: ArchivedClosingDetails
+): boolean {
+  if (archived.closingId !== closing.id) return false;
+  if (!archive.drivePayloadHash || archived.payloadHash !== archive.drivePayloadHash) {
+    return false;
+  }
+  return (
+    archived.halalas.cash === toHalalas(closing.cashSales) &&
+    archived.halalas.card === toHalalas(closing.cardSales) &&
+    archived.halalas.totalSales === toHalalas(closing.totalSales) &&
+    archived.halalas.expenses === toHalalas(closing.expenses) &&
+    archived.halalas.remainingInBox === toHalalas(closing.remainingInBox) &&
+    archived.halalas.netPeriod === toHalalas(closing.netPeriod)
+  );
+}
+
+/** Same sequential verified bulk runner, for closings. */
+export const purgeArchivedClosingsBulk = purgeArchivedPurchasesBulk;

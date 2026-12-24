@@ -526,6 +526,9 @@ export interface ShiftClosing {
     remainingInBox: number;
     netPeriod: number;
   };
+  /** Set when detail fields were purged after verified Drive archival;
+   *  the summary/totals stay and details sync back from Drive. */
+  detailsPurgedAt?: string;
   createdAt: string;
   updatedAt: string;
 }

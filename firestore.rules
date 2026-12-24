@@ -2001,7 +2001,31 @@ service cloud.firestore {
         isBranchInOrgDirect(data.branchId, data.orgId);
     }
 
-    function canUpdateClosing(nextData, prevData) {
+    function canPurgeClosingDetails(closingId, nextData, prevData) {
+      // Archive-then-purge: org manager only, approved closing with a
+      // verified archived Drive copy; only detail fields may be removed
+      // and the detailsPurgedAt marker added. Summary/totals unchanged.
+      return prevData.status == 'approved' &&
+        nextData.status == 'approved' &&
+        nextData.cashSales == prevData.cashSales &&
+        nextData.cardSales == prevData.cardSales &&
+        nextData.totalSales == prevData.totalSales &&
+        nextData.expenses == prevData.expenses &&
+        nextData.remainingInBox == prevData.remainingInBox &&
+        nextData.netPeriod == prevData.netPeriod &&
+        nextData.get('correctedAt', '') == prevData.get('correctedAt', '') &&
+        nextData.detailsPurgedAt is string &&
+        nextData.diff(prevData).affectedKeys().hasOnly([
+          'notes', 'rejectionReason', 'correctionReason', 'previousValues',
+          'reviewedBy', 'reviewedByName', 'reviewedAt',
+          'correctedBy', 'correctedByName', 'attachments', 'detailsPurgedAt'
+        ]) &&
+        exists(/databases/$(database)/documents/closingArchives/$(closingId)) &&
+        get(/databases/$(database)/documents/closingArchives/$(closingId)).data.archiveStatus == 'archived' &&
+        get(/databases/$(database)/documents/closingArchives/$(closingId)).data.orgId == prevData.orgId;
+    }
+
+    function canUpdateClosing(closingId, nextData, prevData) {
       let u = getUserData();
       let orgId = prevData.orgId;
       let isMember = u.isActive == true && u.orgId == orgId;
@@ -2014,6 +2038,7 @@ service cloud.firestore {
             (canApprove && nextData.status in ['approved', 'rejected']) ||
             (canCreateClosingForBranch(u, prevData.branchId) && prevData.employeeId == request.auth.uid && nextData.status in ['draft', 'pending_review'])
           ) : (
+            (isManager && canPurgeClosingDetails(closingId, nextData, prevData)) || (
             // Admin correction on approved closings remains strictly limited to top-level org manager
             nextData.status == 'approved' &&
             isManager &&
@@ -2025,6 +2050,7 @@ service cloud.firestore {
             prevVals.expenses == prevData.expenses &&
             prevVals.totalSales == prevData.totalSales &&
             hasValidHalalaShiftAccounting(nextData)
+            )
           )
         ) &&
         hasActiveOrgSubscriptionDirect(orgId);
@@ -2048,7 +2074,7 @@ service cloud.firestore {
         canCreateClosing(getUserData(), incoming());
 
       allow update: if isAuthId(closingId) &&
-        canUpdateClosing(incoming(), existing());
+        canUpdateClosing(closingId, incoming(), existing());
 
       allow delete: if isSuperAdmin() &&
         isValidId(closingId) &&

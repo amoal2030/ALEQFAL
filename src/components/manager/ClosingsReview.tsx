@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { ShiftClosing, ClosingArchiveRecord } from '../../types';
@@ -6,6 +6,13 @@ import { formatCurrency, calculateShiftTotals } from '../../utils/accounting';
 import { resolveEffectivePermissions } from '../../utils/permissions';
 import { runPostApprovalArchiveWorkflow } from '../../utils/shiftClosingGuards';
 import { copyGoogleDriveUrl, openGoogleDriveUrl } from '../../services/driveService';
+import {
+  purgeArchivedClosingsBulk,
+  selectPurgeableClosings,
+  summarizeBulkPurgeSkips,
+  type ArchivedClosingDetails,
+  type BulkPurgeOutcome,
+} from '../../services/archiveSyncService';
 import {
   FileSpreadsheet,
   CheckCircle2,
@@ -40,6 +47,8 @@ export const ClosingsReview: React.FC = () => {
     archiveClosingToDrive,
     archivePendingClosingsToDrive,
     downloadArchivedExcelFromDrive,
+    purgeArchivedClosingDetails,
+    fetchArchivedClosingDetailsFromDrive,
   } = useAuth();
   const { language, tr } = useLanguage();
   const driveOpenMessages = {
@@ -89,6 +98,15 @@ export const ClosingsReview: React.FC = () => {
   const [batchArchiveLoading, setBatchArchiveLoading] = useState(false);
   const [batchArchiveProgress, setBatchArchiveProgress] = useState<{ done: number; total: number } | null>(null);
   const [loadingOlder, setLoadingOlder] = useState(false);
+  const [bulkPurgeOpen, setBulkPurgeOpen] = useState(false);
+  const [bulkPurgeBusy, setBulkPurgeBusy] = useState(false);
+  const [bulkPurgeProgress, setBulkPurgeProgress] = useState<{
+    done: number; total: number; succeeded: number; skipped: number;
+  } | null>(null);
+  const [bulkPurgeResult, setBulkPurgeResult] = useState<BulkPurgeOutcome | null>(null);
+  const bulkPurgeStopRef = useRef(false);
+  const [syncedDetails, setSyncedDetails] = useState<ArchivedClosingDetails | null>(null);
+  const [syncBusy, setSyncBusy] = useState(false);
   const [archiveFeedback, setArchiveFeedback] = useState<{
     type: 'success' | 'warning' | 'error';
     message: string;
@@ -120,6 +138,66 @@ export const ClosingsReview: React.FC = () => {
     const arch = archiveMap.get(c.id);
     return !arch || arch.archiveStatus !== 'archived';
   });
+
+  const purgeableClosings = selectPurgeableClosings(closings, archiveMap);
+
+  const handleConfirmBulkPurge = async () => {
+    if (bulkPurgeBusy || purgeableClosings.length === 0) return;
+    const targets = [...purgeableClosings];
+    bulkPurgeStopRef.current = false;
+    setBulkPurgeBusy(true);
+    setBulkPurgeResult(null);
+    setBulkPurgeProgress({ done: 0, total: targets.length, succeeded: 0, skipped: 0 });
+    try {
+      const outcome = await purgeArchivedClosingsBulk(
+        targets.map((c) => c.id),
+        async (closingId) => {
+          const closing = targets.find((c) => c.id === closingId)!;
+          const result = await purgeArchivedClosingDetails(closingId, {
+            knownClosing: closing,
+            knownArchive: archiveMap.get(closingId) ?? null,
+            knownBranch: branches.find((b) => b.id === closing.branchId),
+          });
+          return { deletedItems: result.deletedFields, repaired: result.repaired };
+        },
+        {
+          shouldStop: () => bulkPurgeStopRef.current,
+          onProgress: (done, total, partial) =>
+            setBulkPurgeProgress({
+              done, total,
+              succeeded: partial.succeeded.length,
+              skipped: partial.skipped.length,
+            }),
+        }
+      );
+      setBulkPurgeResult(outcome);
+      const deletedFields = outcome.succeeded.reduce((sum, e) => sum + e.deletedItems, 0);
+      setArchiveFeedback({
+        type: outcome.skipped.length === 0 && !outcome.stopped ? 'success' : 'warning',
+        message: tr(
+          `حذف تفاصيل الكل: نجح (${outcome.succeeded.length}) إقفال وحُذف (${deletedFields}) حقل تفاصيل، منها (${outcome.succeeded.filter((e) => e.repaired).length}) أُعيدت أرشفته لإصلاح نسخة Drive قبل الحذف، وتُخطي (${outcome.skipped.length}) إقفال${outcome.stopped ? '، وأُوقف قبل الباقي' : ''}. ملخصات الإقفالات والمجاميع باقية.`,
+          `Bulk purge: (${outcome.succeeded.length}) closing(s) purged, (${deletedFields}) detail field(s) deleted, (${outcome.skipped.length}) skipped${outcome.stopped ? ', stopped before the rest' : ''}. Summaries and totals remain.`,
+          `سب کی تفصیل حذف: (${outcome.succeeded.length}) کامیاب، (${outcome.skipped.length}) چھوڑی گئیں۔ خلاصے اور مجموعے باقی ہیں۔`
+        ),
+      });
+    } finally {
+      setBulkPurgeBusy(false);
+      setBulkPurgeProgress(null);
+      setBulkPurgeOpen(false);
+    }
+  };
+
+  const handleSyncDetailsFromDrive = async (closingId: string) => {
+    setSyncBusy(true);
+    setActionError(null);
+    try {
+      setSyncedDetails(await fetchArchivedClosingDetailsFromDrive(closingId));
+    } catch (err: any) {
+      setActionError(err?.message || 'تعذرت مزامنة التفاصيل من Google Drive.');
+    } finally {
+      setSyncBusy(false);
+    }
+  };
 
   const getArchiveBadge = (closing: ShiftClosing) => {
     if (closing.status !== 'approved') {
@@ -488,6 +566,78 @@ export const ClosingsReview: React.FC = () => {
                 : tr('أرشفة الكل في Google Drive', 'Archive All to Google Drive', 'سب کو Google Drive میں آرکائیو کریں')}
             </span>
           </button>
+        </div>
+      )}
+
+      {/* Bulk purge of archived closing details (manager only) */}
+      {isManager && purgeableClosings.length > 0 && (
+        <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-3 text-xs">
+          <div className="text-amber-800 dark:text-amber-200">
+            <span className="font-bold block">
+              {tr(
+                `يوجد (${purgeableClosings.length}) إقفال مؤرشف في Google Drive يمكن حذف تفاصيله من قاعدة البيانات`,
+                `(${purgeableClosings.length}) archived closing(s) can have their details purged from the database`,
+                `(${purgeableClosings.length}) آرکائیو شدہ کلوزنگ کی تفصیل حذف کی جا سکتی ہے`
+              )}
+            </span>
+            <span className="text-[11px] opacity-85">
+              {tr(
+                'يتحقق البرنامج من ملف Drive وبصمته ومطابقة المجاميع لكل إقفال قبل حذف حقول التفاصيل فقط، وتبقى ملخصات الإقفالات والمجاميع، وتظهر التفاصيل بالمزامنة من Drive عند فتح الإقفال.',
+                'Each Drive file, its hash and totals are verified before detail fields only are deleted; summaries and totals remain and details sync back from Drive.',
+                'ہر Drive فائل اور مجموعوں کی تصدیق کے بعد صرف تفصیل حذف ہوتی ہے؛ خلاصے باقی رہتے ہیں۔'
+              )}
+            </span>
+          </div>
+          {!bulkPurgeOpen && !bulkPurgeBusy && (
+            <button
+              type="button"
+              onClick={() => setBulkPurgeOpen(true)}
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-sm"
+            >
+              {tr('حذف تفاصيل الكل من القاعدة', 'Purge All Details from Database', 'سب کی تفصیل حذف کریں')}
+            </button>
+          )}
+          {bulkPurgeOpen && !bulkPurgeBusy && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-bold">
+                {tr(
+                  `نعم، تحقق واحذف تفاصيل (${purgeableClosings.length}) إقفال؟`,
+                  `Verify and purge details of (${purgeableClosings.length}) closing(s)?`,
+                  `(${purgeableClosings.length}) کلوزنگ کی تفصیل حذف کریں؟`
+                )}
+              </span>
+              <button type="button" onClick={handleConfirmBulkPurge}
+                className="px-4 py-2 rounded-xl font-bold bg-rose-600 hover:bg-rose-700 text-white">
+                {tr('نعم، تحقق واحذف', 'Yes, verify and purge', 'ہاں، تصدیق کر کے حذف کریں')}
+              </button>
+              <button type="button" onClick={() => setBulkPurgeOpen(false)}
+                className="px-4 py-2 rounded-xl font-bold bg-white dark:bg-[#0A5C44] border border-[#CDEBDD] dark:border-[#1F5C46]">
+                {tr('إلغاء', 'Cancel', 'منسوخ')}
+              </button>
+            </div>
+          )}
+          {bulkPurgeBusy && bulkPurgeProgress && (
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-bold">
+                {tr(
+                  `جارٍ الحذف ${bulkPurgeProgress.done} من ${bulkPurgeProgress.total} — نجح ${bulkPurgeProgress.succeeded} وتُخطي ${bulkPurgeProgress.skipped}`,
+                  `Purging ${bulkPurgeProgress.done} of ${bulkPurgeProgress.total} — ${bulkPurgeProgress.succeeded} done, ${bulkPurgeProgress.skipped} skipped`,
+                  `حذف ہو رہا ہے ${bulkPurgeProgress.done} از ${bulkPurgeProgress.total}`
+                )}
+              </span>
+              <button type="button" onClick={() => { bulkPurgeStopRef.current = true; }}
+                className="px-4 py-2 rounded-xl font-bold bg-rose-600 hover:bg-rose-700 text-white">
+                {tr('إيقاف بعد الحالي', 'Stop after current', 'موجودہ کے بعد روکیں')}
+              </button>
+            </div>
+          )}
+          {bulkPurgeResult && bulkPurgeResult.skipped.length > 0 && (
+            <div className="text-[11px] space-y-1">
+              {summarizeBulkPurgeSkips(bulkPurgeResult.skipped).map((g) => (
+                <div key={g.reason}>تُخطي ({g.count}): {g.reason}</div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -1266,6 +1416,38 @@ export const ClosingsReview: React.FC = () => {
                     {tr('ملاحظات مسجل الإقفال:', 'Submitter notes:', 'درج کنندہ کے نوٹس:')}
                   </span>
                   <p className="text-slate-700 dark:text-slate-200">{activeClosing.notes}</p>
+                </div>
+              )}
+
+              {/* Purged details sync back from Drive */}
+              {activeClosing.detailsPurgedAt && (
+                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs space-y-2">
+                  <span className="font-bold block">
+                    {tr(
+                      'تفاصيل هذا الإقفال محذوفة من القاعدة ومؤرشفة في Google Drive؛ الملخص والمجاميع أعلاه باقية.',
+                      'This closing\'s details were purged from the database and archived in Google Drive; the summary above remains.',
+                      'اس کلوزنگ کی تفصیل حذف اور Drive میں آرکائیو ہے؛ خلاصہ باقی ہے۔'
+                    )}
+                  </span>
+                  {!syncedDetails && (
+                    <button type="button" disabled={syncBusy}
+                      onClick={() => handleSyncDetailsFromDrive(activeClosing.id)}
+                      className="px-3.5 py-2 rounded-xl font-bold bg-[#0E7C5B] hover:bg-[#0A6649] text-white disabled:opacity-50">
+                      {syncBusy
+                        ? tr('جارٍ المزامنة من Drive...', 'Syncing from Drive...', 'Drive سے ہم آہنگی ہو رہی ہے...')
+                        : tr('عرض التفاصيل بالمزامنة من Drive', 'Show details synced from Drive', 'Drive سے تفصیل دکھائیں')}
+                    </button>
+                  )}
+                  {syncedDetails && syncedDetails.closingId === activeClosing.id && (
+                    <div className="space-y-1 text-slate-700 dark:text-slate-200">
+                      <div className="font-bold">{tr('الأصناف متزامنة من Google Drive', 'Details synced from Google Drive', 'تفصیل Google Drive سے ہم آہنگ ہے')}</div>
+                      {syncedDetails.notes && <div>{tr('الملاحظات:', 'Notes:', 'نوٹس:')} {syncedDetails.notes}</div>}
+                      {syncedDetails.reviewedByName && <div>{tr('المراجع:', 'Reviewer:', 'جائزہ لینے والا:')} {syncedDetails.reviewedByName} {syncedDetails.reviewedAt}</div>}
+                      {syncedDetails.rejectionReason && <div>{tr('سبب إرجاع سابق:', 'Previous return reason:', 'سابقہ واپسی کی وجہ:')} {syncedDetails.rejectionReason}</div>}
+                      {syncedDetails.correctionReason && <div>{tr('سبب التصحيح:', 'Correction reason:', 'تصحیح کی وجہ:')} {syncedDetails.correctionReason}</div>}
+                      {syncedDetails.previousValuesText && <div>{syncedDetails.previousValuesText}</div>}
+                    </div>
+                  )}
                 </div>
               )}
 

@@ -250,3 +250,115 @@ test('bulk purge reports invoices repaired by re-archival', async () => {
     { purchaseId: 'b', deletedItems: 1 },
   ]);
 });
+
+/* ---------------- Shift closings purge ---------------- */
+
+const closing = {
+  id: 'clo_1',
+  orgId: 'org_1',
+  branchId: 'br_1',
+  branchName: 'فرع',
+  employeeId: 'u2',
+  employeeName: 'عامل',
+  date: '2026-12-20',
+  period: 'morning',
+  cashSales: 1000,
+  cardSales: 500,
+  totalSales: 1500,
+  expenses: 200,
+  remainingInBox: 800,
+  netPeriod: 1300,
+  notes: 'ملاحظة وردية',
+  status: 'approved',
+  attachmentIds: [],
+  reviewedBy: 'u1',
+  reviewedByName: 'المدير',
+  reviewedAt: '2026-12-20T10:00:00.000Z',
+  createdAt: '2026-12-20T08:00:00.000Z',
+  updatedAt: '2026-12-20T10:00:00.000Z',
+} as any;
+
+const closingArchive = {
+  closingId: 'clo_1',
+  orgId: 'org_1',
+  branchId: 'br_1',
+  yearMonth: '2026-12',
+  archiveStatus: 'archived',
+  driveExcelFileId: 'file_c1',
+  drivePayloadHash: 'b'.repeat(64),
+  driveRevision: 1,
+  updatedAt: '2026-12-20T11:00:00.000Z',
+} as any;
+
+test('closing purge counter excludes purged, unarchived and detail-less', async () => {
+  const { selectPurgeableClosings, presentClosingDetailFields } = await import(
+    '../services/archiveSyncService'
+  );
+  const map = new Map([['clo_1', closingArchive]]);
+  assert.deepEqual(presentClosingDetailFields(closing), [
+    'notes',
+    'reviewedBy',
+    'reviewedByName',
+    'reviewedAt',
+  ]);
+  assert.equal(selectPurgeableClosings([closing], map).length, 1);
+  assert.equal(
+    selectPurgeableClosings(
+      [{ ...closing, detailsPurgedAt: '2026-12-24T00:00:00.000Z' }],
+      map
+    ).length,
+    0
+  );
+  assert.equal(selectPurgeableClosings([closing], new Map()).length, 0);
+  assert.equal(
+    selectPurgeableClosings([{ ...closing, status: 'pending_review' }], map).length,
+    0
+  );
+  const bare = { ...closing, notes: undefined, reviewedBy: undefined, reviewedByName: undefined, reviewedAt: undefined };
+  assert.equal(selectPurgeableClosings([bare], map).length, 0);
+  // Correction after archival makes the archive stale, not purgeable.
+  assert.equal(
+    selectPurgeableClosings(
+      [{ ...closing, correctedAt: '2026-12-21T00:00:00.000Z' }],
+      map
+    ).length,
+    0
+  );
+});
+
+test('archived closing Excel parses back and matches before purge', async () => {
+  const { generateClosingExcelWorkbook } = await import(
+    '../services/excelReportService'
+  );
+  const { parseArchivedClosingDetails, archivedClosingMatchesOriginal } =
+    await import('../services/archiveSyncService');
+  const org = { id: 'org_1', name: 'مؤسسة', currency: 'SAR', ownerName: 'المدير' } as any;
+  const branch = { id: 'br_1', orgId: 'org_1', name: 'فرع', code: 'B-01' } as any;
+  const generated = await generateClosingExcelWorkbook({
+    closing,
+    org,
+    branch,
+    revision: 1,
+  });
+  const parsed = await parseArchivedClosingDetails(generated.bytes);
+  assert.equal(parsed.closingId, 'clo_1');
+  assert.equal(parsed.notes, 'ملاحظة وردية');
+  assert.equal(parsed.reviewedByName, 'المدير');
+  assert.equal(parsed.halalas.totalSales, 150000);
+  const record = { ...closingArchive, drivePayloadHash: generated.payloadHash };
+  assert.equal(archivedClosingMatchesOriginal(closing, record, parsed), true);
+  // Wrong recorded hash (hollow/stale archive) refuses deletion.
+  assert.equal(
+    archivedClosingMatchesOriginal(closing, closingArchive, parsed),
+    false
+  );
+  // Totals changed after archival refuse deletion.
+  assert.equal(
+    archivedClosingMatchesOriginal(
+      { ...closing, cashSales: 1001, totalSales: 1501 },
+      record,
+      parsed
+    ),
+    false
+  );
+});
