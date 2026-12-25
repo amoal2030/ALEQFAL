@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المشتريات 4.5</title>
-<meta name="version" content="4.5">
+<title>المشتريات 4.9</title>
+<meta name="version" content="4.9">
 <meta name="theme-color" content="#0b6b3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -371,6 +371,8 @@ function setStatus(id, msg, isError) {
 function arabicError(e) {
   var m = (e && e.message) || "";
   if (m.indexOf("AR:") === 0) return m.substring(3);
+  if (m.indexOf("RESOURCE_EXHAUSTED") >= 0 || m.indexOf("429") === 0)
+    return "استُنفدت حصة القراءات المجانية اليوم، تتجدد قرابة 11 صباحًا. حاول بعدها.";
   if (m.indexOf("PERMISSION_DENIED") >= 0 || m.indexOf("403") === 0)
     return "لا صلاحية لهذا الإجراء. تأكد من الرمز وحاول مرة ثانية.";
   return "حدث خطأ، حاول مرة ثانية. إن تكرر أخبر صاحب المحلات.";
@@ -462,10 +464,19 @@ function httpOnce(method, url, body, auth) {
     });
   });
 }
-function http(method, url, body, auth) {
+function http(method, url, body, auth, attempt) {
+  attempt = attempt || 0;
   return httpOnce(method, url, body, auth).catch(function (e) {
+    var m = (e && e.message) || "";
+    // حصة القراءات عند حدّها ترد 429 متقطعًا وتنجح إعادة المحاولة أحيانًا.
+    if ((m.indexOf("429") === 0 || m.indexOf("RESOURCE_EXHAUSTED") >= 0) &&
+        attempt < 2) {
+      return new Promise(function (resolve) {
+        setTimeout(resolve, attempt === 0 ? 2000 : 5000);
+      }).then(function () { return http(method, url, body, auth, attempt + 1); });
+    }
     // انتهت جلسة الدخول (بعد ساعة تقريبًا): جدّدها وحاول مرة واحدة.
-    if (auth && e.message && e.message.indexOf("401") === 0) {
+    if (auth && m.indexOf("401") === 0) {
       idToken = null;
       return ensureToken().then(function () { return httpOnce(method, url, body, auth); });
     }
@@ -545,6 +556,9 @@ function createDoc(collection, id, map) {
 function deleteDoc(path) {
   return ensureToken().then(function () {
     return http("DELETE", FS + "/" + path, null, true);
+  }).then(function (r) {
+    if (path.indexOf("purchasesInventory/") === 0) cacheInventoryAt = 0;
+    return r;
   });
 }
 function queryEq(collection, field, value) {
@@ -564,6 +578,98 @@ function queryEq(collection, field, value) {
       return out;
     });
   });
+}
+// استعلام بشروط مساواة متعددة (فرع + حالة): يقرأ المطابق فقط،
+// فلا تُقرأ الطلبات المؤرشفة التاريخية عند كل تحميل.
+function fieldFilter(field, value) {
+  return { fieldFilter: {
+    field: { fieldPath: field }, op: "EQUAL",
+    value: { stringValue: value }
+  } };
+}
+function whereOf(eq) {
+  if (!eq || !eq.length) return null;
+  if (eq.length === 1) return fieldFilter(eq[0][0], eq[0][1]);
+  return { compositeFilter: { op: "AND", filters: eq.map(function (e) {
+    return fieldFilter(e[0], e[1]);
+  }) } };
+}
+function queryWhere(collection, eq, limit) {
+  return ensureToken().then(function () {
+    var sq = { from: [{ collectionId: collection }] };
+    var w = whereOf(eq);
+    if (w) sq.where = w;
+    if (limit) sq.limit = limit;
+    return http("POST", FS + ":runQuery", { structuredQuery: sq }, true)
+      .then(function (arr) {
+        var out = [];
+        (arr || []).forEach(function (row) {
+          if (row.document) out.push(parseDoc(row.document));
+        });
+        return out;
+      });
+  });
+}
+// عدّ تجميعي: قراءة واحدة تقريبًا بدل قراءة كل مستند للعدّ فقط.
+function countDocs(collection, eq) {
+  return ensureToken().then(function () {
+    var sq = { from: [{ collectionId: collection }] };
+    var w = whereOf(eq);
+    if (w) sq.where = w;
+    var agg = { structuredAggregationQuery: {
+      structuredQuery: sq,
+      aggregations: [{ alias: "c", count: {} }]
+    } };
+    return http("POST", FS + ":runAggregationQuery", agg, true)
+      .then(function (arr) {
+        var found = null;
+        (arr || []).forEach(function (row) {
+          var f = row.result && row.result.aggregateFields;
+          if (f && f.c && f.c.integerValue !== undefined)
+            found = parseInt(f.c.integerValue, 10);
+        });
+        if (found === null || isNaN(found))
+          throw new Error("AR:تعذر العدّ");
+        return found;
+      });
+  });
+}
+function isQuota(e) {
+  var m = (e && e.message) || "";
+  return m.indexOf("429") === 0 || m.indexOf("RESOURCE_EXHAUSTED") >= 0;
+}
+// مبالغ المشتراة بأقل قراءات: الأقل بين قائمة مبالغ الفرع وقراءة
+// مبلغ كل صنف مشترى وحده، بعد مقارنة العددين بعدّ تجميعي.
+function amountsFor(bought) {
+  if (!bought.length) return Promise.resolve({});
+  return countDocs("purchasesAmounts", [["branchKey", branchKey]])
+    .then(function (amtCount) { return amtCount < bought.length; })
+    .catch(function (e) {
+      if (isQuota(e)) return null;
+      return true; // العدّ غير متاح: السلوك السابق
+    })
+    .then(function (listAmounts) {
+      if (listAmounts === null) return {};
+      if (listAmounts) {
+        return queryEq("purchasesAmounts", "branchKey", branchKey)
+          .then(function (amounts) {
+            var out = {};
+            amounts.forEach(function (a) {
+              out[a._id] = a.amountHalalas || "";
+            });
+            return out;
+          })
+          .catch(function () { return {}; });
+      }
+      var out = {};
+      return Promise.all(bought.map(function (r) {
+        return getDoc("purchasesAmounts/" + r._id)
+          .then(function (a) {
+            if (a) out[r._id] = a.amountHalalas || "";
+          })
+          .catch(function () {});
+      })).then(function () { return out; });
+    });
 }
 function newId() {
   return Date.now() + "-" + String(10000000 + Math.floor(Math.random() * 90000000));
@@ -658,6 +764,7 @@ function logout() {
   localStorage.removeItem("purchases.uid");
   idToken = null; branchKey = ""; branchName = ""; editingId = null;
   editingInvId = null; editingSection = null; inventoryData = [];
+  cacheInventoryAt = 0; cacheAmounts = null; cacheAmountsAt = 0;
   showLogin("");
 }
 
@@ -706,18 +813,45 @@ function requestMeta(r) {
   if (r.note) parts.push("ملاحظة: " + esc(r.note));
   return parts.length ? '<div class="req-meta">' + parts.join("<br>") + "</div>" : "";
 }
-function loadList(withToast) {
+// تخزين جلسة قصير (90 ثانية) للجرد والمبالغ: تسجيل طلب أو حذفه لا
+// يعيد قراءتهما. زر «تحديث القائمة» وتعديلات الجرد تفرض قراءة جديدة.
+var CACHE_TTL_MS = 90000;
+var cacheInventoryAt = 0, cacheInventoryBranch = "";
+var cacheAmounts = null, cacheAmountsSig = "", cacheAmountsAt = 0;
+function cacheFresh(at) { return at > 0 && Date.now() - at < CACHE_TTL_MS; }
+function loadList(withToast, forceAll) {
   if (withToast) toast("جارٍ تحديث القائمة…");
-  var amountsP = queryEq("purchasesAmounts", "branchKey", branchKey)
-    .catch(function () { return []; });
+  if (forceAll) { cacheInventoryAt = 0; cacheAmountsAt = 0; }
+  // المعلّقة والمشتراة فقط: المؤرشفة التاريخية لا تُقرأ عند كل تحميل.
+  var pendingP = queryWhere("purchasesRequests",
+    [["branchKey", branchKey], ["status", "pending"]]);
+  var boughtP = queryWhere("purchasesRequests",
+    [["branchKey", branchKey], ["status", "bought"]]);
+  var amountsP = boughtP.then(function (bought) {
+    var sig = bought.map(function (r) { return r._id; }).join(",");
+    if (cacheAmounts && cacheFresh(cacheAmountsAt) &&
+        sig === cacheAmountsSig)
+      return cacheAmounts;
+    return amountsFor(bought).then(function (amountById) {
+      cacheAmounts = amountById;
+      cacheAmountsSig = sig;
+      cacheAmountsAt = Date.now();
+      return amountById;
+    });
+  });
   // الجرد بمجموعة مستقلة؛ إن لم تُنشر قاعدتها بعد ترجع فارغة ولا تكسر القائمة.
-  var inventoryP = queryEq("purchasesInventory", "branchKey", branchKey)
-    .catch(function () { return []; });
-  return Promise.all([
-    queryEq("purchasesRequests", "branchKey", branchKey), amountsP, inventoryP
-  ]).then(function (res) {
-    var reqs = res[0], amountById = {};
-    res[1].forEach(function (a) { amountById[a._id] = a.amountHalalas || ""; });
+  var inventoryP = (cacheFresh(cacheInventoryAt) && cacheInventoryBranch === branchKey)
+    ? Promise.resolve(inventoryData)
+    : queryEq("purchasesInventory", "branchKey", branchKey)
+        .then(function (inv) {
+          cacheInventoryAt = Date.now();
+          cacheInventoryBranch = branchKey;
+          return inv;
+        })
+        .catch(function () { return []; });
+  return Promise.all([pendingP, boughtP, amountsP, inventoryP])
+  .then(function (res) {
+    var reqs = res[0].concat(res[1]), amountById = res[2];
     reqs.sort(function (a, b) {
       return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
     });
@@ -729,7 +863,7 @@ function loadList(withToast) {
     });
     currentBought = bought;
     currentAmounts = amountById;
-    inventoryData = res[2] || [];
+    inventoryData = res[3] || [];
     inventoryData.sort(function (a, b) {
       return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
     });
@@ -1526,6 +1660,7 @@ $("invForm").addEventListener("submit", function (e) {
     setStatus("invFormStatus", wasDuplicate ?
       "كان " + item + " مسجلًا في الجرد من قبل، فحُدّثت كميته وسعره بدل تكراره ✓" :
       "تم حفظ جرد " + item + " ✓", false);
+    cacheInventoryAt = 0;
     loadList(false);
   }).catch(function (err) {
     setStatus("invFormStatus", arabicError(err), true);
@@ -1663,7 +1798,7 @@ $("reqForm").addEventListener("submit", function (e) {
     setStatus("formStatus", arabicError(err), true);
   }).then(function () { $("saveBtn").disabled = false; });
 });
-$("refreshBtn").addEventListener("click", function () { loadList(true); });
+$("refreshBtn").addEventListener("click", function () { loadList(true, true); });
 $("logoutBtn").addEventListener("click", logout);
 
 // ---------- طباعة الفاتورة ثم الأرشفة بعد تأكيد العامل ----------
