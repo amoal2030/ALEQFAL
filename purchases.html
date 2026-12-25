@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المشتريات 4.3</title>
-<meta name="version" content="4.3">
+<title>المشتريات 4.4</title>
+<meta name="version" content="4.4">
 <meta name="theme-color" content="#0b6b3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -106,6 +106,11 @@
   #workerArea .price { font-size: 15px; }
   #workerArea .total { font-size: 17px; }
   #workerArea .status { font-size: 14px; }
+  .unit-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
+  button.unit-btn { margin-top: 0; padding: 10px 2px; font-size: 14px; line-height: 1.5;
+    background: #dceee2; color: #08542d; border-color: #b9d2c1; }
+  button.unit-btn .unit-en { display: block; font-size: 12px; letter-spacing: 1px; }
+  button.unit-btn.selected { background: #0b6b3a; color: #fff; border-color: #0b6b3a; }
   @media print {
     body { background: #fff; padding: 0; }
     main, #toast, .modal-back { display: none !important; }
@@ -190,7 +195,9 @@
         <input id="itemInput" type="text" maxlength="120" placeholder="مثال: طماط">
       </div>
       <label for="qtyInput">الكمية</label>
-      <input id="qtyInput" type="text" maxlength="60" placeholder="مثال: 5 سلة">
+      <input id="qtyInput" type="text" maxlength="60" placeholder="مثال: 5 سلة BSK">
+      <label>الوحدة</label>
+      <div class="unit-grid" id="qtyUnits"></div>
       <label for="needInput">تاريخ الحاجة (اختياري)</label>
       <input id="needInput" type="text" maxlength="30" placeholder="مثال: 2026-12-25">
       <label for="noteInput">ملاحظة (اختياري)</label>
@@ -214,7 +221,9 @@
         <input id="invItemInput" type="text" maxlength="120" placeholder="مثال: طماط">
       </div>
       <label for="invQtyInput">الكمية الموجودة</label>
-      <input id="invQtyInput" type="text" maxlength="60" placeholder="مثال: 5 سلة">
+      <input id="invQtyInput" type="text" maxlength="60" placeholder="مثال: 5 سلة BSK">
+      <label>الوحدة</label>
+      <div class="unit-grid" id="invQtyUnits"></div>
       <label for="invPriceInput">السعر (ريال)</label>
       <input id="invPriceInput" type="text" inputmode="decimal" maxlength="30" placeholder="مثال: 12.50">
       <label for="invNoteInput">ملاحظة (اختياري)</label>
@@ -257,6 +266,76 @@
 // تطبيق «المشتريات» للعامل: نفس بيانات تطبيق الجوال وقاعدة صاحب المحلات.
 // العامل يسجّل خضروات وفواكه ومواد غذائية دون مبلغ؛ السعر يسجّله صاحب المحلات
 // ويظهر للعامل بعد الشراء في الفاتورة فقط.
+// الوحدات: العربي أولًا وتحته الإنجليزي، مثل كرتون / CTN وحبة / PC.
+var UNITS = [["كرتون","CTN"],["حبة","PC"],["سلة","BSK"],["كيس","BAG"],
+             ["علبة","BOX"],["باكيت","PKT"],["كيلو","KG"],["لتر","LTR"]];
+var UNIT_ALIASES = [["كراتين","CTN"],["حبات","PC"],["سلال","BSK"],
+                    ["أكياس","BAG"],["علب","BOX"],["كجم","KG"]];
+// عرض الكمية بالوحدة عربيًا وإنجليزيًا: «5 كرتون (CTN)».
+function qtyDisplay(q) {
+  var t = String(q || "").trim();
+  if (!t) return t;
+  var i;
+  for (i = 0; i < UNITS.length; i++)
+    if (t.indexOf("(" + UNITS[i][1] + ")") >= 0) return t;
+  for (i = 0; i < UNITS.length; i++)
+    if (t.indexOf(UNITS[i][0]) >= 0) return t + " (" + UNITS[i][1] + ")";
+  for (i = 0; i < UNIT_ALIASES.length; i++)
+    if (t.indexOf(UNIT_ALIASES[i][0]) >= 0)
+      return t + " (" + UNIT_ALIASES[i][1] + ")";
+  return t;
+}
+// كتابة الوحدة المختارة في خانة الكمية دون تكرار وحدة سابقة.
+function applyUnit(input, arabic, code) {
+  var t = input.value.trim(), i;
+  for (i = 0; i < UNITS.length; i++) {
+    t = t.replace(new RegExp("\\s*" + UNITS[i][0] + "\\s*\\(" +
+        UNITS[i][1] + "\\)\\s*$"), "");
+    t = t.replace(new RegExp("\\s+" + UNITS[i][0] + "\\s*$"), "");
+  }
+  for (i = 0; i < UNIT_ALIASES.length; i++)
+    t = t.replace(new RegExp("\\s+" + UNIT_ALIASES[i][0] + "\\s*$"), "");
+  t = t.trim();
+  var unit = arabic + " (" + code + ")";
+  if (!t) {
+    input.value = " " + unit;
+    input.focus();
+    try { input.setSelectionRange(0, 0); } catch (e) {}
+  } else {
+    input.value = t + " " + unit;
+    input.focus();
+  }
+}
+// منتقي الوحدة: أزرار بسطرين، العربي فوق والإنجليزي تحته.
+function buildUnitPicker(boxId, inputId) {
+  var box = document.getElementById(boxId);
+  var input = document.getElementById(inputId);
+  if (!box || !input) return;
+  UNITS.forEach(function (u) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "unit-btn";
+    b.innerHTML = u[0] + '<span class="unit-en">' + u[1] + "</span>";
+    b.addEventListener("click", function () {
+      applyUnit(input, u[0], u[1]);
+      refreshUnitPicker(boxId, inputId);
+    });
+    box.appendChild(b);
+  });
+  input.addEventListener("input", function () {
+    refreshUnitPicker(boxId, inputId);
+  });
+}
+function refreshUnitPicker(boxId, inputId) {
+  var box = document.getElementById(boxId);
+  var input = document.getElementById(inputId);
+  if (!box || !input) return;
+  var btns = box.querySelectorAll(".unit-btn");
+  btns.forEach(function (b, i) {
+    var sel = input.value.indexOf("(" + UNITS[i][1] + ")") >= 0;
+    b.classList.toggle("selected", sel);
+  });
+}
 var API_KEY = "AIzaSyD6pCdhVnE1hZCT5AQY3TuM2uehiORM2Bw";
 var PROJECT = "idarat-alamileen";
 var FS = "https://firestore.googleapis.com/v1/projects/" + PROJECT +
@@ -681,7 +760,7 @@ function renderPending() {
   if (!pending.length) h += '<div class="card hint">لا متطلبات مسجلة بعد.</div>';
   pending.forEach(function (r) {
     h += '<div class="card"><div class="req-item">' + esc(r.item || "") +
-      (r.qty ? " — " + esc(r.qty) : "") + "</div>" + requestMeta(r) +
+      (r.qty ? " — " + esc(qtyDisplay(r.qty)) : "") + "</div>" + requestMeta(r) +
       '<div class="row"><button type="button" data-edit="' + esc(r._id) + '">تعديل</button>' +
       '<button type="button" data-del="' + esc(r._id) + '">حذف</button></div></div>';
   });
@@ -739,7 +818,7 @@ function renderList(pending, bought, amountById) {
          '<div class="hint">' + esc(branchName) + "</div>";
     bought.forEach(function (r) {
       h += '<div class="invoice-line"><div class="req-item">' + esc(r.item || "") +
-        (r.qty ? " — " + esc(r.qty) : "") + "</div>" + requestMeta(r);
+        (r.qty ? " — " + esc(qtyDisplay(r.qty)) : "") + "</div>" + requestMeta(r);
       var amount = amountById[r._id], priced = false;
       if (amount !== undefined && amount !== "") {
         var halalas = parseInt(amount, 10);
@@ -858,7 +937,7 @@ function renderInventory() {
     '<button type="button" id="invPrintBtn">طباعة الجرد</button></div></div>';
   rows.forEach(function (r) {
     var meta = [];
-    if (r.qty) meta.push("الكمية الموجودة: " + esc(r.qty));
+    if (r.qty) meta.push("الكمية الموجودة: " + esc(qtyDisplay(r.qty)));
     if (String(r.price || "").trim())
       meta.push('<span class="price">السعر: ' + esc(String(r.price).trim()) + " ريال</span>");
     var value = inventoryValue(r);
@@ -959,7 +1038,7 @@ function inventoryCopyText(section, rows, full) {
     "التاريخ: " + d.getFullYear() + "/" + p(d.getMonth() + 1) + "/" +
       p(d.getDate())];
   function itemLine(r) {
-    var line = (r.item || "") + " — الكمية الموجودة: " + (r.qty || "—");
+    var line = (r.item || "") + " — الكمية الموجودة: " + (qtyDisplay(r.qty) || "—");
     if (String(r.price || "").trim())
       line += " — السعر: " + String(r.price).trim() + " ريال";
     var v = inventoryValue(r);
@@ -1090,7 +1169,7 @@ function drawInventoryCanvas(section, rows, full) {
     ctx.font = font(30, false);
     var noteLines = r.note ? wrapLines(ctx, "ملاحظة: " + r.note, nameWidth) : [];
     ctx.font = font(40, false);
-    var qtyLines = wrapLines(ctx, r.qty || "—", qtyWidth);
+    var qtyLines = wrapLines(ctx, qtyDisplay(r.qty) || "—", qtyWidth);
     var price = String(r.price || "").trim();
     var priceLines = wrapLines(ctx, price ? price + " ريال" : "—", priceWidth);
     var v = inventoryValue(r);
@@ -1325,7 +1404,7 @@ function printInventory(section, rows, full) {
       var v = inventoryValue(r);
       h += "<tr><td>" + esc(r.item || "");
       if (r.note) h += '<div class="small">ملاحظة: ' + esc(r.note) + "</div>";
-      h += "</td><td>" + esc(r.qty || "—") + "</td><td>" +
+      h += "</td><td>" + esc(qtyDisplay(r.qty) || "—") + "</td><td>" +
         (price ? esc(price) + " ريال" : "—") + "</td><td>" +
         (v !== null ? v + " ريال" : "—") + "</td></tr>";
     });
@@ -1584,7 +1663,7 @@ function printInvoice() {
     h += "<tr><td>" + esc(r.item || "");
     if (r.needDate) h += '<div class="small">تاريخ الحاجة: ' + esc(r.needDate) + "</div>";
     if (r.note) h += '<div class="small">ملاحظة: ' + esc(r.note) + "</div>";
-    h += "</td><td>" + esc(r.qty || "") + "</td><td>" + price + "</td></tr>";
+    h += "</td><td>" + esc(qtyDisplay(r.qty)) + "</td><td>" + price + "</td></tr>";
   });
   h += "</table>" +
     '<div class="ptotal">المجموع: ' + formatSar(currentTotal) + " ريال</div>";
@@ -1698,7 +1777,7 @@ function drawInvoiceCanvas(items) {
       row.metaLines.forEach(function (ln) { ctx.fillText(ln, nameRight, ly + 34); ly += 40; });
     }
     ctx.fillStyle = "#111"; ctx.font = font(40, false); ctx.textAlign = "center";
-    ctx.fillText(row.r.qty || "", qtyCenter, y + 42);
+    ctx.fillText(qtyDisplay(row.r.qty), qtyCenter, y + 42);
     ctx.fillText(row.price, priceCenter, y + 42);
     y += row.h + gap / 2;
     ctx.strokeStyle = "#c8dccd";
@@ -1785,6 +1864,9 @@ function archivePrinted(printed, doneMsg) {
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   if (isIOS && !standalone) $("installCard").hidden = false;
 })();
+
+buildUnitPicker("qtyUnits", "qtyInput");
+buildUnitPicker("invQtyUnits", "invQtyInput");
 
 // ---------- البداية ----------
 if (branchKey) {
