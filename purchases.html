@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المشتريات 4.11</title>
-<meta name="version" content="4.11">
+<title>المشتريات 4.14</title>
+<meta name="version" content="4.14">
 <meta name="theme-color" content="#0b6b3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -897,6 +897,9 @@ function renderPending() {
   var h = '<h2 class="section-title">بانتظار الشراء — ' + section +
           " (" + pending.length + ")</h2>";
   if (!pending.length) h += '<div class="card hint">لا متطلبات مسجلة بعد.</div>';
+  else h += '<div class="row"><button type="button" id="pendingCopyBtn">نسخ</button>' +
+    '<button type="button" id="pendingPdfBtn">حفظ PDF</button>' +
+    '<button type="button" id="pendingPrintBtn">طباعة</button></div>';
   pending.forEach(function (r) {
     h += '<div class="card"><div class="req-item">' + esc(r.item || "") +
       (r.qty ? " — " + esc(qtyDisplay(r.qty)) : "") + "</div>" + requestMeta(r) +
@@ -904,6 +907,18 @@ function renderPending() {
       '<button type="button" data-del="' + esc(r._id) + '">حذف</button></div></div>';
   });
   $("pendingBox").innerHTML = h;
+  if (pending.length) {
+    var snap = pending.slice();
+    $("pendingCopyBtn").addEventListener("click", function () {
+      copyPending(section, snap);
+    });
+    $("pendingPdfBtn").addEventListener("click", function () {
+      savePendingPdf(section, snap);
+    });
+    $("pendingPrintBtn").addEventListener("click", function () {
+      printPending(section, snap);
+    });
+  }
   Array.prototype.forEach.call(document.querySelectorAll("[data-edit]"), function (btn) {
     btn.addEventListener("click", function () {
       var r = pendingData.filter(function (x) { return x._id === btn.getAttribute("data-edit"); })[0];
@@ -1155,6 +1170,154 @@ function renderInventory() {
     });
   });
 }
+// ---------- تصدير قائمة طلبات العامل المعلقة: نسخ وPDF وطباعة ----------
+// جدول بحدود كاملة دون أسعار، ودون حذف الطلبات أو تغييرها.
+function pendingTitle(section) {
+  return "طلبات بانتظار الشراء — " + section;
+}
+function copyPending(section, rows) {
+  var lines = [pendingTitle(section) + " — " + branchName];
+  rows.forEach(function (r) {
+    var q = qtyDisplay(r.qty);
+    var line = (q ? q + " — " : "") + (r.item || "");
+    if (r.needDate) line += " — تاريخ الحاجة: " + r.needDate;
+    if (r.note) line += " — ملاحظة: " + r.note;
+    lines.push(line);
+  });
+  var text = lines.join("\n");
+  function done() { toast("تم نسخ قائمة الطلبات"); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(function () {
+      fallbackCopy(text); done();
+    });
+  } else {
+    fallbackCopy(text); done();
+  }
+}
+function drawPendingCanvas(section, rows) {
+  var width = 1080, pad = 48, cellPad = 16;
+  var qtyWidth = 240, nameWidth = width - pad * 2 - qtyWidth;
+  var nameX = pad, qtyX = nameX + nameWidth, nameRight = qtyX;
+  var cv = document.createElement("canvas");
+  var ctx = cv.getContext("2d");
+  var font = function (size, bold) {
+    return (bold ? "bold " : "") + size +
+      "px -apple-system, Tahoma, Arial, sans-serif";
+  };
+  var drawn = rows.map(function (r) {
+    ctx.font = font(42, false);
+    var nameLines = wrapLines(ctx, r.item || "", nameWidth - cellPad * 2);
+    var qtyLines = wrapLines(ctx, qtyDisplay(r.qty) || "—",
+                             qtyWidth - cellPad * 2);
+    var meta = [];
+    if (r.needDate) meta.push("تاريخ الحاجة: " + r.needDate);
+    if (r.note) meta.push("ملاحظة: " + r.note);
+    ctx.font = font(32, false);
+    var noteLines = meta.length
+      ? wrapLines(ctx, meta.join(" — "), nameWidth - cellPad * 2) : [];
+    var h = Math.max(nameLines.length * 54 + noteLines.length * 42,
+                     qtyLines.length * 54, 54) + cellPad * 2;
+    return { nameLines: nameLines, qtyLines: qtyLines,
+             noteLines: noteLines, h: h };
+  });
+  var headerH = 54 + cellPad * 2;
+  var height = pad + 68 + 14 + 48 + 26 + headerH + pad;
+  drawn.forEach(function (row) { height += row.h; });
+  cv.width = width; cv.height = height;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, width, height);
+  ctx.direction = "rtl";
+  var breaks = [], y = pad;
+  ctx.fillStyle = "#0b5a30"; ctx.font = font(56, true);
+  ctx.textAlign = "center";
+  ctx.fillText(pendingTitle(section), width / 2, y + 56);
+  y += 68 + 14;
+  var d = new Date(), pp = function (n) { return (n < 10 ? "0" : "") + n; };
+  ctx.fillStyle = "#5a5a5a"; ctx.font = font(36, false);
+  ctx.fillText(branchName + " — " + d.getFullYear() + "/" +
+               pp(d.getMonth() + 1) + "/" + pp(d.getDate()),
+               width / 2, y + 40);
+  y += 48 + 26;
+  var cols = [[qtyX, qtyWidth], [nameX, nameWidth]];
+  function cellBorders(top, h) {
+    ctx.strokeStyle = "#bbb"; ctx.lineWidth = 2;
+    cols.forEach(function (c) { ctx.strokeRect(c[0], top, c[1], h); });
+  }
+  ctx.fillStyle = "#e7f3ec";
+  ctx.fillRect(pad, y, width - pad * 2, headerH);
+  cellBorders(y, headerH);
+  ctx.fillStyle = "#0b5a30"; ctx.font = font(40, true);
+  ctx.textAlign = "center";
+  ctx.fillText("الكمية", qtyX + qtyWidth / 2, y + cellPad + 44);
+  ctx.textAlign = "right";
+  ctx.fillText("اسم الصنف", nameRight - cellPad, y + cellPad + 44);
+  y += headerH;
+  breaks.push(y);
+  drawn.forEach(function (row) {
+    cellBorders(y, row.h);
+    var ly = y + cellPad;
+    ctx.fillStyle = "#111"; ctx.font = font(42, false);
+    ctx.textAlign = "right";
+    row.nameLines.forEach(function (ln) {
+      ctx.fillText(ln, nameRight - cellPad, ly + 44); ly += 54;
+    });
+    if (row.noteLines.length) {
+      ctx.fillStyle = "#5a5a5a"; ctx.font = font(32, false);
+      row.noteLines.forEach(function (ln) {
+        ctx.fillText(ln, nameRight - cellPad, ly + 36); ly += 42;
+      });
+    }
+    ctx.fillStyle = "#111"; ctx.font = font(42, false);
+    ctx.textAlign = "center";
+    var cy = y + cellPad;
+    row.qtyLines.forEach(function (ln) {
+      ctx.fillText(ln, qtyX + qtyWidth / 2, cy + 44); cy += 54;
+    });
+    y += row.h;
+    breaks.push(y);
+  });
+  cv._breaks = breaks;
+  return cv;
+}
+function savePendingPdf(section, rows) {
+  var blob;
+  try { blob = buildPdfFromCanvas(drawPendingCanvas(section, rows)); }
+  catch (e) { toast("تعذّر تجهيز PDF، فبقيت الطلبات كما هي"); return; }
+  var fileName = "طلبات-بانتظار-الشراء-" + section.replace(/ /g, "-") + ".pdf";
+  var file = null;
+  try { file = new File([blob], fileName, { type: blob.type }); } catch (e) {}
+  if (file && navigator.share && navigator.canShare &&
+      navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: pendingTitle(section) })
+      .then(function () { toast("تم حفظ PDF"); })
+      .catch(function () {});
+  } else {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = fileName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    toast("تم حفظ PDF");
+  }
+}
+function printPending(section, rows) {
+  var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+  var date = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  var h = "<h1>" + esc(pendingTitle(section)) + "</h1>" +
+    '<div class="branch">' + esc(branchName) + " — " + date + "</div>" +
+    "<table><tr><th>اسم الصنف</th><th>الكمية</th></tr>";
+  rows.forEach(function (r) {
+    h += "<tr><td>" + esc(r.item || "");
+    if (r.needDate)
+      h += '<div class="small">تاريخ الحاجة: ' + esc(r.needDate) + "</div>";
+    if (r.note)
+      h += '<div class="small">ملاحظة: ' + esc(r.note) + "</div>";
+    h += "</td><td>" + esc(qtyDisplay(r.qty) || "—") + "</td></tr>";
+  });
+  h += "</table>";
+  $("printArea").innerHTML = h;
+  window.print();
+}
+
 // ---------- تصدير جرد قسم: نسخ وصورة وPDF وطباعة ----------
 // بنفس أسلوب فاتورة المواد الغذائية: صورة نظيفة بالعناوين والمجموع
 // في الأخير. النسخ وحده لا يحذف؛ وبعد إتمام حفظ الصورة أو PDF أو
