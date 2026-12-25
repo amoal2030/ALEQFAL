@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المشتريات 4.4</title>
-<meta name="version" content="4.4">
+<title>المشتريات 4.5</title>
+<meta name="version" content="4.5">
 <meta name="theme-color" content="#0b6b3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1129,13 +1129,13 @@ function shareOrDownloadInventory(blob, fileName, title, rows, askText, doneMsg)
   }
 }
 function drawInventoryCanvas(section, rows, full) {
-  var width = 1080, pad = 48, textWidth = width - pad * 2;
-  var nameWidth = 400, qtyWidth = 190, priceWidth = 160, valueWidth = 170;
-  var colGap = 21;
+  // جدول بحدود كاملة وتظليل أخضر فاتح لصف العناوين، بنفس
+  // شكل معاينة الطباعة تمامًا، حتى يخرج حفظ PDF والصورة مثلها.
+  var width = 1080, pad = 48, cellPad = 16;
+  var nameWidth = 470, qtyWidth = 200, priceWidth = 150, valueWidth = 164;
+  var valueX = pad, priceX = valueX + valueWidth;
+  var qtyX = priceX + priceWidth, nameX = qtyX + qtyWidth;
   var nameRight = width - pad;
-  var qtyCenter = nameRight - nameWidth - colGap - qtyWidth / 2;
-  var priceCenter = qtyCenter - qtyWidth / 2 - colGap - priceWidth / 2;
-  var valueCenter = pad + valueWidth / 2;
   var cv = document.createElement("canvas");
   var ctx = cv.getContext("2d");
   var font = function (size, bold) {
@@ -1151,9 +1151,10 @@ function drawInventoryCanvas(section, rows, full) {
         if (lastSec !== null)
           drawn.push({ group: "مجموع القسم: " +
             inventoryTotals(inventorySectionRows(rows, lastSec)).total.toFixed(2) +
-            " ريال", h: 52 });
+            " ريال", h: 52 + cellPad * 2 });
         drawn.push({ group: sec + " (" +
-          inventorySectionRows(rows, sec).length + ")", h: 52 });
+          inventorySectionRows(rows, sec).length + ")",
+          h: 52 + cellPad * 2 });
         lastSec = sec;
       }
     }
@@ -1162,33 +1163,38 @@ function drawInventoryCanvas(section, rows, full) {
   if (full && lastSec !== null)
     drawn.push({ group: "مجموع القسم: " +
       inventoryTotals(inventorySectionRows(rows, lastSec)).total.toFixed(2) +
-      " ريال", h: 52 });
+      " ريال", h: 52 + cellPad * 2 });
   function itemRow(r) {
     ctx.font = font(40, false);
-    var nameLines = wrapLines(ctx, r.item || "", nameWidth);
+    var nameLines = wrapLines(ctx, r.item || "", nameWidth - cellPad * 2);
     ctx.font = font(30, false);
-    var noteLines = r.note ? wrapLines(ctx, "ملاحظة: " + r.note, nameWidth) : [];
+    var noteLines = r.note ? wrapLines(ctx, "ملاحظة: " + r.note,
+                                       nameWidth - cellPad * 2) : [];
     ctx.font = font(40, false);
-    var qtyLines = wrapLines(ctx, qtyDisplay(r.qty) || "—", qtyWidth);
+    var qtyLines = wrapLines(ctx, qtyDisplay(r.qty) || "—",
+                             qtyWidth - cellPad * 2);
     var price = String(r.price || "").trim();
-    var priceLines = wrapLines(ctx, price ? price + " ريال" : "—", priceWidth);
+    var priceLines = wrapLines(ctx, price ? price + " ريال" : "—",
+                               priceWidth - cellPad * 2);
     var v = inventoryValue(r);
-    var valueLines = wrapLines(ctx, v !== null ? v + " ريال" : "—", valueWidth);
+    var valueLines = wrapLines(ctx, v !== null ? v + " ريال" : "—",
+                               valueWidth - cellPad * 2);
     var h = Math.max(nameLines.length * 52 + noteLines.length * 40,
                      qtyLines.length * 52, priceLines.length * 52,
-                     valueLines.length * 52, 52);
+                     valueLines.length * 52, 52) + cellPad * 2;
     return { r: r, nameLines: nameLines, noteLines: noteLines,
              qtyLines: qtyLines, priceLines: priceLines,
              valueLines: valueLines, h: h };
   }
   var t = inventoryTotals(rows);
-  var gap = 26;
-  var height = pad + 68 + 14 + 48 + gap + 50 + gap;
-  drawn.forEach(function (row) { height += row.h + gap; });
-  height += 60 + gap + (t.unvalued > 0 ? 54 : 0) + pad - gap;
+  var headerH = 104 + cellPad * 2;
+  var height = pad + 68 + 14 + 48 + 26 + headerH;
+  drawn.forEach(function (row) { height += row.h; });
+  height += 26 + 60 + (t.unvalued > 0 ? 14 + 40 : 0) + pad;
   cv.width = width; cv.height = height;
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, width, height);
   ctx.direction = "rtl";
+  var breaks = [];
   var y = pad;
   ctx.fillStyle = "#0b5a30"; ctx.font = font(56, true);
   ctx.textAlign = "center";
@@ -1200,70 +1206,79 @@ function drawInventoryCanvas(section, rows, full) {
   ctx.fillText(branchName + " — " + d.getFullYear() + "/" +
                pp(d.getMonth() + 1) + "/" + pp(d.getDate()),
                width / 2, y + 40);
-  y += 48 + gap / 2;
-  ctx.strokeStyle = "#c8dccd"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(width - pad, y); ctx.stroke();
-  y += gap / 2;
+  y += 48 + 26;
+  var cols = [[nameX, nameWidth], [qtyX, qtyWidth],
+              [priceX, priceWidth], [valueX, valueWidth]];
+  function cellBorders(top, h) {
+    ctx.strokeStyle = "#bbb"; ctx.lineWidth = 2;
+    cols.forEach(function (c) { ctx.strokeRect(c[0], top, c[1], h); });
+  }
+  // صف العناوين مظلل بالأخضر الفاتح وبحدود كاملة.
+  ctx.fillStyle = "#e7f3ec";
+  ctx.fillRect(pad, y, width - pad * 2, headerH);
+  cellBorders(y, headerH);
   ctx.fillStyle = "#0b5a30"; ctx.font = font(38, true);
-  ctx.textAlign = "right"; ctx.fillText("اسم الصنف", nameRight, y + 42);
+  ctx.textAlign = "right";
+  ctx.fillText("اسم الصنف", nameRight - cellPad, y + cellPad + 42);
   ctx.textAlign = "center";
-  ctx.fillText("الكمية الموجودة", qtyCenter, y + 42);
-  ctx.fillText("السعر", priceCenter, y + 42);
-  ctx.fillText("القيمة", valueCenter, y + 42);
-  y += 50 + gap / 2;
-  ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(width - pad, y); ctx.stroke();
-  y += gap / 2;
+  var qtyHead = wrapLines(ctx, "الكمية الموجودة", qtyWidth - cellPad * 2);
+  qtyHead.forEach(function (ln, i) {
+    ctx.fillText(ln, qtyX + qtyWidth / 2, y + cellPad + 42 + i * 52);
+  });
+  ctx.fillText("السعر", priceX + priceWidth / 2, y + cellPad + 42);
+  ctx.fillText("القيمة", valueX + valueWidth / 2, y + cellPad + 42);
+  y += headerH;
+  breaks.push(y);
   drawn.forEach(function (row) {
     if (row.group) {
+      ctx.strokeStyle = "#bbb"; ctx.lineWidth = 2;
+      ctx.strokeRect(pad, y, width - pad * 2, row.h);
       ctx.fillStyle = "#0b5a30"; ctx.font = font(38, true);
       ctx.textAlign = "right";
-      ctx.fillText(row.group, nameRight, y + 42);
-      y += row.h + gap / 2;
-      ctx.strokeStyle = "#c8dccd";
-      ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(width - pad, y); ctx.stroke();
-      y += gap / 2;
+      ctx.fillText(row.group, nameRight - cellPad, y + cellPad + 42);
+      y += row.h;
+      breaks.push(y);
       return;
     }
-    var ly = y;
+    cellBorders(y, row.h);
+    var ly = y + cellPad;
     ctx.fillStyle = "#111"; ctx.font = font(40, false); ctx.textAlign = "right";
     row.nameLines.forEach(function (ln) {
-      ctx.fillText(ln, nameRight, ly + 42); ly += 52;
+      ctx.fillText(ln, nameRight - cellPad, ly + 42); ly += 52;
     });
     if (row.noteLines.length) {
       ctx.fillStyle = "#5a5a5a"; ctx.font = font(30, false);
       row.noteLines.forEach(function (ln) {
-        ctx.fillText(ln, nameRight, ly + 34); ly += 40;
+        ctx.fillText(ln, nameRight - cellPad, ly + 34); ly += 40;
       });
     }
     ctx.fillStyle = "#111"; ctx.font = font(40, false);
     ctx.textAlign = "center";
-    var cy = y;
-    row.qtyLines.forEach(function (ln) {
-      ctx.fillText(ln, qtyCenter, cy + 42); cy += 52;
+    [[row.qtyLines, qtyX + qtyWidth / 2],
+     [row.priceLines, priceX + priceWidth / 2],
+     [row.valueLines, valueX + valueWidth / 2]].forEach(function (pair) {
+      var cy = y + cellPad;
+      pair[0].forEach(function (ln) {
+        ctx.fillText(ln, pair[1], cy + 42); cy += 52;
+      });
     });
-    cy = y;
-    row.priceLines.forEach(function (ln) {
-      ctx.fillText(ln, priceCenter, cy + 42); cy += 52;
-    });
-    cy = y;
-    row.valueLines.forEach(function (ln) {
-      ctx.fillText(ln, valueCenter, cy + 42); cy += 52;
-    });
-    y += row.h + gap / 2;
-    ctx.strokeStyle = "#c8dccd";
-    ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(width - pad, y); ctx.stroke();
-    y += gap / 2;
+    y += row.h;
+    breaks.push(y);
   });
-  ctx.fillStyle = "#0b5a30"; ctx.font = font(46, true); ctx.textAlign = "right";
+  y += 26;
+  ctx.fillStyle = "#0b5a30"; ctx.font = font(46, true); ctx.textAlign = "left";
   ctx.fillText((full ? "المجموع الكلي: " : "المجموع: ") +
-               t.total.toFixed(2) + " ريال", nameRight, y + 50);
-  y += 60 + 14;
+               t.total.toFixed(2) + " ريال", pad, y + 50);
+  y += 60;
   if (t.unvalued > 0) {
+    y += 14;
     ctx.fillStyle = "#5a5a5a"; ctx.font = font(30, false);
+    ctx.textAlign = "right";
     ctx.fillText((full ? "المجموع الكلي" : "المجموع") +
                  " للأصناف المحسوبة قيمتها فقط، وبقيت أصناف بلا قيمة: " +
                  t.unvalued, nameRight, y + 34);
   }
+  cv._breaks = breaks;
   return cv;
 }
 function saveInventoryImage(section, rows, full) {
@@ -1299,8 +1314,16 @@ function buildPdfFromCanvas(cv) {
   var scale = pageW / cv.width;
   var sliceH = Math.max(1, Math.floor(pageH / scale));
   var pages = [];
-  for (var top = 0; top < cv.height; top += sliceH) {
-    var h = Math.min(sliceH, cv.height - top);
+  for (var top = 0; top < cv.height;) {
+    var bottom = Math.min(cv.height, top + sliceH);
+    if (bottom < cv.height && cv._breaks) {
+      var best = -1;
+      cv._breaks.forEach(function (br) {
+        if (br > top + 200 && br <= bottom && br > best) best = br;
+      });
+      if (best > 0) bottom = best;
+    }
+    var h = bottom - top;
     var chunk = document.createElement("canvas");
     chunk.width = cv.width; chunk.height = h;
     var cctx = chunk.getContext("2d");
@@ -1308,6 +1331,7 @@ function buildPdfFromCanvas(cv) {
     cctx.drawImage(cv, 0, top, cv.width, h, 0, 0, cv.width, h);
     pages.push({ bytes: canvasJpegBytes(chunk), w: cv.width, h: h,
                  drawH: h * scale });
+    top = bottom;
   }
   var objects = [];
   var kids = pages.map(function (_, i) { return (3 + i * 3) + " 0 R"; }).join(" ");
