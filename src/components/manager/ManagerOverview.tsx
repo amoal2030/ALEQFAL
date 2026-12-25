@@ -5,9 +5,9 @@ import { formatCurrency, fromHalalas, toHalalas } from '../../utils/accounting';
 import { isNotificationReadByUser, ManagerDashboardTab } from '../../utils/notifications';
 import {
   fetchOrganizationPurchasesForReport,
-  fetchOrganizationSuppliersForReport,
+  fetchOrganizationSuppliersCountForReport,
 } from '../../services/purchaseReportService';
-import type { AppNotification, NotificationNavTarget, Purchase, Supplier } from '../../types';
+import type { AppNotification, NotificationNavTarget, Purchase } from '../../types';
 import { FinancialCharts } from '../common/Charts';
 import { KpiStatCard, SELECT_CLASS, BTN_PRIMARY } from '../common/UiPrimitives';
 import {
@@ -64,7 +64,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
 
   const [filterBranchId, setFilterBranchId] = useState<string>('all');
   const [orgPurchases, setOrgPurchases] = useState<Purchase[]>([]);
-  const [orgSuppliers, setOrgSuppliers] = useState<Supplier[]>([]);
+  const [orgSuppliersCount, setOrgSuppliersCount] = useState<number>(0);
   const [purchasesLoaded, setPurchasesLoaded] = useState<boolean>(false);
 
   const isActiveManager = userProfile?.role === 'manager' && userProfile?.isActive === true;
@@ -74,7 +74,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
     let cancelled = false;
     if (!isActiveManager || !userProfile || !currentOrg?.id) {
       setOrgPurchases([]);
-      setOrgSuppliers([]);
+      setOrgSuppliersCount(0);
       setPurchasesLoaded(true);
       return;
     }
@@ -89,11 +89,11 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
           return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
         })(),
       }).catch(() => [] as Purchase[]),
-      fetchOrganizationSuppliersForReport(userProfile, currentOrg.id).catch(() => [] as Supplier[]),
+      fetchOrganizationSuppliersCountForReport(userProfile, currentOrg.id).catch(() => 0),
     ]).then(([purchasesList, suppliersList]) => {
       if (cancelled) return;
       setOrgPurchases(purchasesList);
-      setOrgSuppliers(suppliersList);
+      setOrgSuppliersCount(suppliersList);
       setPurchasesLoaded(true);
     });
 
@@ -398,7 +398,7 @@ export const ManagerOverview: React.FC<ManagerOverviewProps> = ({
               {t('previewKpiSuppliers')}
             </p>
             <p className="text-3xl sm:text-4xl font-extrabold text-white font-mono-num mt-1">
-              {purchasesLoaded ? orgSuppliers.length : '—'}
+              {purchasesLoaded ? orgSuppliersCount : '—'}
             </p>
           </div>
           <div className="w-12 h-12 rounded-full bg-white/20 text-white flex items-center justify-center shrink-0">

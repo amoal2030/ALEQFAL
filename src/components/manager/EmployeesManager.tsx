@@ -165,10 +165,6 @@ export const EmployeesManager: React.FC = () => {
     updateEmployeeBranch,
   } = useAuth();
   const { t, tr, language } = useLanguage();
-  useEffect(() => {
-    void loadAuditLogs().catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   const dateLocale = language === 'ar' ? 'ar-SA' : language === 'ur' ? 'ur-PK' : 'en-US';
 
   const activeBranches = useMemo(
@@ -254,6 +250,14 @@ export const EmployeesManager: React.FC = () => {
     () => staffList.find((e) => e.uid === selectedUid) || null,
     [staffList, selectedUid]
   );
+
+  // Audit logs only feed the selected employee's activity; reading them
+  // on every employees-tab open wasted quota when nobody was selected.
+  useEffect(() => {
+    if (!selectedEmployee) return;
+    void loadAuditLogs().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedEmployee?.uid]);
 
   useEffect(() => {
     if (!selectedEmployee) return;

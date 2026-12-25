@@ -75,6 +75,11 @@ import {
 } from '../types';
 import { isVerifiedSuperAdmin } from '../utils/superAdmin';
 import {
+  getSessionCached,
+  setSessionCached,
+  invalidateSessionCache,
+} from '../services/sessionCache';
+import {
   fetchSuperAdminOverviewWithDiagnostics,
   isPermissionDeniedError,
   TARGET_FIRESTORE_DATABASE_ID,
@@ -1069,10 +1074,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               where('orgId', '==', currentOrg.id),
               where('employeeId', '==', currentUser.uid),
             ];
-    } else if (
-      (userProfile.role === 'employee' || userProfile.role === 'branch_manager') &&
-      assignedBranchId
-    ) {
+    } else if (userProfile.role === 'employee') {
+      // An employee only ever sees their own closings (the dashboard
+      // filters to employeeId anyway); reading the whole branch's
+      // 30 days for every employee was pure quota waste. Branch
+      // managers keep the branch scope for review.
+      closingsScope = [
+        where('orgId', '==', currentOrg.id),
+        where('employeeId', '==', currentUser.uid),
+      ];
+    } else if (userProfile.role === 'branch_manager' && assignedBranchId) {
       closingsScope = [
         where('orgId', '==', currentOrg.id),
         where('branchId', '==', assignedBranchId),
@@ -1309,11 +1320,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return deleted;
   };
 
+  // Archive record lists are expensive full-collection reads; cache them
+  // (persisted, 30 min, per user) so reopening the app does not re-read
+  // hundreds of archive records. Archiving on this device invalidates.
+  const archiveCacheKey = (kind: 'closing' | 'purchase', full: boolean) =>
+    `archives${full ? '-full' : '-window'}:${kind}:${currentOrg?.id || ''}:${currentUser?.uid || ''}`;
+
   const loadArchiveWindow = async (kind: 'closing' | 'purchase'): Promise<void> => {
     if (archiveWindowLoadedRef.current[kind] || archivesFullLoadedRef.current[kind]) return;
     const scope =
       kind === 'closing' ? closingArchivesScopeRef.current : purchaseArchivesScopeRef.current;
     if (!scope) return;
+    const cachedWindow = getSessionCached<any[]>(archiveCacheKey(kind, false), 1_800_000);
+    if (cachedWindow) {
+      if (kind === 'closing') {
+        setClosingArchives((prev) => {
+          const byKey = new Map(prev.map((r) => [r.closingId, r]));
+          for (const r of cachedWindow) byKey.set(r.closingId, r);
+          return Array.from(byKey.values());
+        });
+      } else {
+        setPurchaseArchives((prev) => {
+          const byKey = new Map(prev.map((r) => [r.purchaseId, r]));
+          for (const r of cachedWindow) byKey.set(r.purchaseId, r);
+          return Array.from(byKey.values());
+        });
+      }
+      archiveWindowLoadedRef.current[kind] = true;
+      return;
+    }
     const collectionName = kind === 'closing' ? 'closingArchives' : 'purchaseArchives';
     const cutoffMonth = (() => {
       const d = new Date();
@@ -1345,6 +1380,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return Array.from(byKey.values());
       });
     }
+    setSessionCached(archiveCacheKey(kind, false), loaded);
     archiveWindowLoadedRef.current[kind] = true;
   };
 
@@ -1356,6 +1392,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       purchase: purchaseArchives,
     };
     const jobs: Promise<void>[] = [];
+    // Hydrate from the persisted cache first: a reopen within 30 min
+    // must not re-read the whole archive history.
+    if (kind !== 'purchase' && !archivesFullLoadedRef.current.closing) {
+      const cached = getSessionCached<ClosingArchiveRecord[]>(
+        archiveCacheKey('closing', true),
+        1_800_000
+      );
+      if (cached) {
+        setClosingArchives(cached);
+        result.closing = cached;
+        archivesFullLoadedRef.current.closing = true;
+        archiveWindowLoadedRef.current.closing = true;
+      }
+    }
+    if (kind !== 'closing' && !archivesFullLoadedRef.current.purchase) {
+      const cached = getSessionCached<PurchaseArchiveRecord[]>(
+        archiveCacheKey('purchase', true),
+        1_800_000
+      );
+      if (cached) {
+        setPurchaseArchives(cached);
+        result.purchase = cached;
+        archivesFullLoadedRef.current.purchase = true;
+        archiveWindowLoadedRef.current.purchase = true;
+      }
+    }
     const closingScope = closingArchivesScopeRef.current;
     if (closingScope && kind !== 'purchase' && !archivesFullLoadedRef.current.closing) {
       // Two screens opening together share one full-history read.
@@ -1367,6 +1429,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const loaded: ClosingArchiveRecord[] = [];
             snap.forEach((d) => loaded.push(d.data() as ClosingArchiveRecord));
             setClosingArchives(loaded);
+            setSessionCached(archiveCacheKey('closing', true), loaded);
             result.closing = loaded;
             archivesFullLoadedRef.current.closing = true;
             archiveWindowLoadedRef.current.closing = true;
@@ -1387,6 +1450,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const loaded: PurchaseArchiveRecord[] = [];
             snap.forEach((d) => loaded.push(d.data() as PurchaseArchiveRecord));
             setPurchaseArchives(loaded);
+            setSessionCached(archiveCacheKey('purchase', true), loaded);
             result.purchase = loaded;
             archivesFullLoadedRef.current.purchase = true;
             archiveWindowLoadedRef.current.purchase = true;
@@ -4028,6 +4092,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updatedAt: nowIso,
       };
 
+      invalidateSessionCache('archives');
       if (activeOrgIdRef.current === targetOrgId) {
         setClosingArchives((prev) => {
           const filteredList = prev.filter((item) => item.closingId !== closing.id);
@@ -4674,6 +4739,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
 
       const savedRecord = archivedFields as PurchaseArchiveRecord;
+      invalidateSessionCache('archives');
       if (activeOrgIdRef.current === targetOrgId) {
         setPurchaseArchives((prev) => {
           const filteredList = prev.filter((item) => item.purchaseId !== purchase.id);

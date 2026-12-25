@@ -9,7 +9,7 @@
  * - Preserves full compatibility with both legacy inline `purchase.items` and Step 3 subcollection items
  */
 import ExcelJS from 'exceljs';
-import { collection, getDocs, limit, query, where } from 'firebase/firestore';
+import { collection, getCountFromServer, getDocs, limit, query, where } from 'firebase/firestore';
 import { db, OperationType } from '../lib/firebase';
 import { getSessionCached, setSessionCached } from './sessionCache';
 import type {
@@ -551,7 +551,9 @@ export async function fetchOrganizationPurchasesForReport(
   assertManagerOrgScope(userProfile, orgId);
   const fromDate = options?.fromDate;
   const cacheKey = `purchases:report:${orgId}:${fromDate || 'all'}`;
-  const cached = getSessionCached<Purchase[]>(cacheKey, 1_800_000);
+  // Full history is the expensive read: cache it an hour (same-device
+  // mutations invalidate). The overview window stays at 30 minutes.
+  const cached = getSessionCached<Purchase[]>(cacheKey, fromDate ? 1_800_000 : 3_600_000);
   if (cached) return cached;
   try {
     // Optional date window (overview) protects the daily read quota;
@@ -596,7 +598,7 @@ export async function fetchOrganizationSuppliersForReport(
 ): Promise<Supplier[]> {
   assertManagerOrgScope(userProfile, orgId);
   const cacheKey = `suppliers:report:${orgId}`;
-  const cached = getSessionCached<Supplier[]>(cacheKey, 1_800_000);
+  const cached = getSessionCached<Supplier[]>(cacheKey, 3_600_000);
   if (cached) return cached;
   try {
     const q = query(collection(db, 'suppliers'), where('orgId', '==', orgId));
@@ -609,6 +611,35 @@ export async function fetchOrganizationSuppliersForReport(
     return list;
   } catch (err) {
     throw mapReportFirestoreError(err, OperationType.LIST, 'suppliers');
+  }
+}
+
+/**
+ * Suppliers count for the manager overview card. The overview only
+ * shows the number, so an aggregation count (1 read) replaces reading
+ * every supplier document on each home-screen load.
+ */
+export async function fetchOrganizationSuppliersCountForReport(
+  userProfile: UserProfile | null | undefined,
+  orgId: string
+): Promise<number> {
+  assertManagerOrgScope(userProfile, orgId);
+  const listCached = getSessionCached<Supplier[]>(`suppliers:report:${orgId}`, 3_600_000);
+  if (listCached) return listCached.length;
+  const cacheKey = `suppliers:count:${orgId}`;
+  const cached = getSessionCached<number>(cacheKey, 1_800_000);
+  if (cached !== null) return cached;
+  try {
+    const snap = await getCountFromServer(
+      query(collection(db, 'suppliers'), where('orgId', '==', orgId))
+    );
+    const count = snap.data().count;
+    setSessionCached(cacheKey, count);
+    return count;
+  } catch {
+    // Aggregation unavailable: fall back to the cached/full list count.
+    const list = await fetchOrganizationSuppliersForReport(userProfile, orgId);
+    return list.length;
   }
 }
 
@@ -659,7 +690,12 @@ export async function fetchPurchaseDetailsPresence(
   orgId: string
 ): Promise<{ presence: Record<string, boolean>; failedIds: string[] }> {
   const cacheKey = `purge-details:${orgId}`;
+  // "No details left" never becomes true again for the same invoice, so
+  // those results are cached for a week instead of re-checking dozens
+  // of invoices (1 read each) on every purchase-reports open.
+  const goneKey = `purge-details-gone:${orgId}`;
   const presence: Record<string, boolean> = {
+    ...(getSessionCached<Record<string, boolean>>(goneKey, 604_800_000) || {}),
     ...(getSessionCached<Record<string, boolean>>(cacheKey, 1_800_000) || {}),
   };
   const unknown = purchaseIds.filter((id) => presence[id] === undefined);
@@ -680,7 +716,14 @@ export async function fetchPurchaseDetailsPresence(
       })
     );
   }
-  if (unknown.length > failedIds.length) setSessionCached(cacheKey, presence);
+  if (unknown.length > failedIds.length) {
+    setSessionCached(cacheKey, presence);
+    const gone: Record<string, boolean> = {};
+    for (const [id, has] of Object.entries(presence)) {
+      if (!has) gone[id] = false;
+    }
+    setSessionCached(goneKey, gone);
+  }
   return { presence, failedIds };
 }
 
