@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المشتريات 4.14</title>
-<meta name="version" content="4.14">
+<title>المشتريات 4.15</title>
+<meta name="version" content="4.15">
 <meta name="theme-color" content="#0b6b3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1171,7 +1171,11 @@ function renderInventory() {
   });
 }
 // ---------- تصدير قائمة طلبات العامل المعلقة: نسخ وPDF وطباعة ----------
-// جدول بحدود كاملة دون أسعار، ودون حذف الطلبات أو تغييرها.
+// جدول بحدود كاملة دون أسعار. النسخ وحده لا يحذف؛ وبعد إتمام
+// حفظ PDF أو الطباعة وتأكيد العامل تُحذف الطلبات المعروضة
+// نهائيًا، بتأكيد قبلها، والإلغاء أو الفشل يبقيها كما هي.
+// قواعد Firestore الحالية تسمح للعامل بحذف طلبات فرعه، فلا
+// حاجة لنشر قواعد جديدة.
 function pendingTitle(section) {
   return "طلبات بانتظار الشراء — " + section;
 }
@@ -1278,44 +1282,104 @@ function drawPendingCanvas(section, rows) {
   cv._breaks = breaks;
   return cv;
 }
-function savePendingPdf(section, rows) {
-  var blob;
-  try { blob = buildPdfFromCanvas(drawPendingCanvas(section, rows)); }
-  catch (e) { toast("تعذّر تجهيز PDF، فبقيت الطلبات كما هي"); return; }
-  var fileName = "طلبات-بانتظار-الشراء-" + section.replace(/ /g, "-") + ".pdf";
-  var file = null;
-  try { file = new File([blob], fileName, { type: blob.type }); } catch (e) {}
-  if (file && navigator.share && navigator.canShare &&
-      navigator.canShare({ files: [file] })) {
-    navigator.share({ files: [file], title: pendingTitle(section) })
-      .then(function () { toast("تم حفظ PDF"); })
-      .catch(function () {});
-  } else {
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url; a.download = fileName;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    toast("تم حفظ PDF");
-  }
-}
-function printPending(section, rows) {
-  var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
-  var date = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
-  var h = "<h1>" + esc(pendingTitle(section)) + "</h1>" +
-    '<div class="branch">' + esc(branchName) + " — " + date + "</div>" +
-    "<table><tr><th>اسم الصنف</th><th>الكمية</th></tr>";
+function deletePendingRows(rows, doneMsg) {
+  toast("جارٍ حذف الطلبات…");
+  var chain = Promise.resolve(), deleted = 0, failed = 0;
   rows.forEach(function (r) {
-    h += "<tr><td>" + esc(r.item || "");
-    if (r.needDate)
-      h += '<div class="small">تاريخ الحاجة: ' + esc(r.needDate) + "</div>";
-    if (r.note)
-      h += '<div class="small">ملاحظة: ' + esc(r.note) + "</div>";
-    h += "</td><td>" + esc(qtyDisplay(r.qty) || "—") + "</td></tr>";
+    chain = chain.then(function () {
+      return deleteDoc("purchasesRequests/" + r._id)
+        .then(function () { deleted++; })
+        .catch(function () { failed++; });
+    });
   });
-  h += "</table>";
-  $("printArea").innerHTML = h;
-  window.print();
+  chain.then(function () {
+    toast(failed === 0 ? doneMsg
+      : "حُذف " + deleted + " طلب وتعذّر حذف " + failed +
+        "، حاول مرة ثانية");
+    loadList(false);
+  });
+}
+function askDeletePending(rows, askText, doneMsg) {
+  confirmDialog(askText, "نعم، احذف الطلبات", "لا، أبقِ الطلبات")
+    .then(function (yes) {
+      if (!yes) { toast("بقيت الطلبات كما هي"); return; }
+      deletePendingRows(rows, doneMsg);
+    });
+}
+function savePendingPdf(section, rows) {
+  confirmDialog("سيُفتح حفظ أو مشاركة PDF قائمة الطلبات، وبعد تأكيد " +
+    "اكتمال الحفظ تُحذف هذه الطلبات المعلقة (" + rows.length +
+    " صنف) نهائيًا من عندك وعند صاحب المحلات. هل تريد الحفظ؟",
+                "نعم، احفظ", "لا").then(function (yes) {
+    if (!yes) return;
+    var blob;
+    try { blob = buildPdfFromCanvas(drawPendingCanvas(section, rows)); }
+    catch (e) { toast("تعذّر تجهيز PDF، فبقيت الطلبات كما هي"); return; }
+    var fileName = "طلبات-بانتظار-الشراء-" + section.replace(/ /g, "-") + ".pdf";
+    var askText = "هل اكتمل حفظ أو إرسال PDF قائمة الطلبات؟ " +
+      "إذا نعم تُحذف نهائيًا.";
+    var doneMsg = "تم حفظ PDF وحُذفت الطلبات";
+    var file = null;
+    try { file = new File([blob], fileName, { type: blob.type }); } catch (e) {}
+    if (file && navigator.share && navigator.canShare &&
+        navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: pendingTitle(section) })
+        .then(function () { askDeletePending(rows, askText, doneMsg); })
+        .catch(function () { toast("بقيت الطلبات كما هي"); });
+    } else {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = fileName;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      setTimeout(function () {
+        askDeletePending(rows, askText, doneMsg);
+      }, 600);
+    }
+  });
+}
+var pendingPrintAskPending = false;
+function printPending(section, rows) {
+  confirmDialog("بعد اكتمال الطباعة وتأكيدك تُحذف هذه الطلبات " +
+    "المعلقة (" + rows.length + " صنف) نهائيًا من عندك وعند " +
+    "صاحب المحلات، وإذا ألغيت الطباعة تبقى كما هي. هل تريد الطباعة؟",
+                "نعم، اطبع", "لا").then(function (yes) {
+    if (!yes) return;
+    var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+    var date = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+    var h = "<h1>" + esc(pendingTitle(section)) + "</h1>" +
+      '<div class="branch">' + esc(branchName) + " — " + date + "</div>" +
+      "<table><tr><th>اسم الصنف</th><th>الكمية</th></tr>";
+    rows.forEach(function (r) {
+      h += "<tr><td>" + esc(r.item || "");
+      if (r.needDate)
+        h += '<div class="small">تاريخ الحاجة: ' + esc(r.needDate) + "</div>";
+      if (r.note)
+        h += '<div class="small">ملاحظة: ' + esc(r.note) + "</div>";
+      h += "</td><td>" + esc(qtyDisplay(r.qty) || "—") + "</td></tr>";
+    });
+    h += "</table>";
+    $("printArea").innerHTML = h;
+    pendingPrintAskPending = true;
+    function askOnce() {
+      if (!pendingPrintAskPending) return;
+      pendingPrintAskPending = false;
+      window.removeEventListener("afterprint", askOnce);
+      setTimeout(function () {
+        askDeletePending(rows,
+          "هل اكتملت طباعة قائمة الطلبات؟ إذا نعم تُحذف نهائيًا.",
+          "تمت طباعة قائمة الطلبات وحُذفت الطلبات");
+      }, 350);
+    }
+    window.addEventListener("afterprint", askOnce);
+    setTimeout(function () {
+      window.addEventListener("focus", function onFocus() {
+        window.removeEventListener("focus", onFocus);
+        askOnce();
+      });
+    }, 1200);
+    window.print();
+  });
 }
 
 // ---------- تصدير جرد قسم: نسخ وصورة وPDF وطباعة ----------
