@@ -2703,8 +2703,11 @@ service cloud.firestore {
       allow create: if isSignedIn() && isValidId(logId) &&
         canCreateAuditLogDoc(logId);
 
-      // STRICT IMMUTABILITY: No one can ever edit or delete an audit log
-      allow update, delete: if false;
+      // No one can edit an audit log. The organization manager may
+      // delete their own organization's logs (clear-all button).
+      allow update: if false;
+      allow delete: if isOrgManager(existing().orgId) &&
+        hasActiveOrgSubscription(existing().orgId);
     }
 
     function hasValidClosingArchiveCreateBase(closingId, nextData) {

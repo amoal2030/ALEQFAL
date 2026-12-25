@@ -250,6 +250,8 @@ interface AuthContextType {
   loadOlderClosings: (fromDate?: string) => Promise<void>;
   /** Load latest audit logs on demand (audit / employees screens only). */
   loadAuditLogs: () => Promise<void>;
+  /** Delete every audit log of the current organization (org manager only). Returns deleted count. */
+  clearAuditLogs: (onProgress?: (deleted: number) => void) => Promise<number>;
   /** True once full archive history (beyond the recent window) is loaded. */
   archivesHistoryLoaded: boolean;
   /** Fetch all closing/purchase archive records in scope (on demand). */
@@ -1278,6 +1280,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       auditLogsInFlightRef.current = null;
     });
     return auditLogsInFlightRef.current;
+  };
+
+  // Org manager only: permanently delete all audit logs of this
+  // organization, in batches, after the screen's confirmation.
+  const clearAuditLogs = async (
+    onProgress?: (deleted: number) => void
+  ): Promise<number> => {
+    if (!currentOrg?.id || userProfile?.role !== 'manager') {
+      throw new Error('AUDIT_CLEAR_NOT_ALLOWED');
+    }
+    const orgId = currentOrg.id;
+    let deleted = 0;
+    for (;;) {
+      const snap = await getDocs(
+        query(collection(db, 'auditLogs'), where('orgId', '==', orgId), limit(400))
+      );
+      if (snap.empty) break;
+      const batch = writeBatch(db);
+      snap.forEach((d) => batch.delete(d.ref));
+      await batch.commit();
+      deleted += snap.size;
+      onProgress?.(deleted);
+      if (snap.size < 400) break;
+    }
+    setAuditLogs([]);
+    auditLogsLoadedAtRef.current = Date.now();
+    return deleted;
   };
 
   const loadArchiveWindow = async (kind: 'closing' | 'purchase'): Promise<void> => {
@@ -7428,6 +7457,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         closingsHistoryLoaded,
         loadOlderClosings,
         loadAuditLogs,
+        clearAuditLogs,
         archivesHistoryLoaded,
         loadAllArchives,
         loadArchiveWindow,

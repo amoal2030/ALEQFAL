@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { getUserRoleLabel } from '../../utils/permissions';
@@ -12,7 +12,7 @@ import {
   TABLE_ROW,
   TABLE_WRAPPER,
 } from '../common/UiPrimitives';
-import { History, User } from 'lucide-react';
+import { History, Trash2, User } from 'lucide-react';
 
 const ACTION_MAP: Record<
   string,
@@ -85,7 +85,10 @@ const ACTION_MAP: Record<
 };
 
 export const AuditLogsView: React.FC = () => {
-  const { auditLogs, loadAuditLogs } = useAuth();
+  const { auditLogs, loadAuditLogs, clearAuditLogs, userProfile } = useAuth();
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [clearResult, setClearResult] = useState<string | null>(null);
   useEffect(() => {
     void loadAuditLogs().catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -99,6 +102,33 @@ export const AuditLogsView: React.FC = () => {
       return { label: action, variant: 'neutral' as BadgeVariant };
     }
     return { label: found.labels[language] || found.labels.ar, variant: found.variant };
+  };
+
+  const handleClearAll = async () => {
+    setClearing(true);
+    setClearResult(null);
+    try {
+      const deleted = await clearAuditLogs();
+      setConfirmClear(false);
+      setClearResult(
+        tr(
+          `تم مسح سجل التدقيق كاملًا (${deleted} سجل).`,
+          `Audit log cleared (${deleted} records).`,
+          `آڈٹ لاگ صاف ہو گیا (${deleted} ریکارڈز)۔`
+        )
+      );
+    } catch {
+      setConfirmClear(false);
+      setClearResult(
+        tr(
+          'تعذّر مسح السجل، حاول مرة ثانية.',
+          'Could not clear the log, please try again.',
+          'لاگ صاف نہیں ہو سکا، دوبارہ کوشش کریں۔'
+        )
+      );
+    } finally {
+      setClearing(false);
+    }
   };
 
   return (
@@ -116,6 +146,59 @@ export const AuditLogsView: React.FC = () => {
         )}
         icon={<History className="w-5 h-5" />}
       />
+
+      {userProfile?.role === 'manager' && (
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setConfirmClear(true)}
+            disabled={clearing}
+            className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+          >
+            <Trash2 className="w-4 h-4" />
+            {tr('مسح الكل', 'Clear all', 'سب صاف کریں')}
+          </button>
+          {clearResult && (
+            <span className="text-xs font-bold text-[#064E3B] dark:text-white">
+              {clearResult}
+            </span>
+          )}
+        </div>
+      )}
+
+      {confirmClear && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#053F30] p-5 space-y-4">
+            <p className="text-sm font-bold text-[#064E3B] dark:text-white leading-relaxed">
+              {tr(
+                'سيُمسح سجل التدقيق كاملًا نهائيًا ولا يمكن استرجاعه. الفواتير والإقفالات لا تتأثر. هل أنت متأكد؟',
+                'The whole audit log will be permanently deleted and cannot be recovered. Invoices and closings are not affected. Are you sure?',
+                'پورا آڈٹ لاگ مستقل حذف ہو جائے گا اور واپس نہیں آئے گا۔ کیا آپ کو یقین ہے؟'
+              )}
+            </p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => void handleClearAll()}
+                disabled={clearing}
+                className="flex-1 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+              >
+                {clearing
+                  ? tr('جارٍ المسح…', 'Clearing…', 'صاف ہو رہا ہے…')
+                  : tr('نعم، امسح الكل', 'Yes, clear all', 'جی ہاں، سب صاف کریں')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmClear(false)}
+                disabled={clearing}
+                className="flex-1 rounded-xl border border-[#CDEBDD] px-4 py-2.5 text-sm font-bold text-[#064E3B] dark:text-white disabled:opacity-50"
+              >
+                {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Logs View: Mobile Cards (< 768px) */}
       <div className="block md:hidden space-y-3">
