@@ -303,6 +303,7 @@ async function runSingleSlotClosingEmulatorTests() {
         branchId: BRANCH_ID,
         date: params.date,
         period: params.period,
+        canonicalClosingId,
       });
 
       const slotEval = evaluateShiftClosingSlotPolicy({

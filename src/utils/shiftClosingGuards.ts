@@ -409,23 +409,36 @@ export async function fetchSlotClosingsFromServer(params: {
       found.push(docSnap.data() as ShiftClosing);
     });
     if (params.canonicalClosingId) {
-      // orgId/branchId constraints are required: Firestore list rules are
-      // not filters, so an id-only query cannot prove canReadClosing and
-      // is denied for branch employees.
-      const idQuery = query(
-        collection(params.db, 'closings'),
-        where('orgId', '==', params.orgId),
-        where('branchId', '==', params.branchId),
-        where('id', 'in', [
-          params.canonicalClosingId,
-          `${params.canonicalClosingId}_alt`,
-          `${params.canonicalClosingId}_alt2`,
-          `${params.canonicalClosingId}_alt3`,
-        ])
+      // One equality query per candidate ID, each constrained by
+      // orgId/branchId like the slot query above. Firestore list rules are
+      // not filters: an id-only query cannot prove canReadClosing, and an
+      // `id in [...]` query was still denied for a branch employee in
+      // production (2026-12-26) even with orgId/branchId constraints,
+      // while the all-equality slot query passes. Keep every constraint
+      // an equality so the rules proof matches the slot query exactly.
+      const candidateIds = [
+        params.canonicalClosingId,
+        `${params.canonicalClosingId}_alt`,
+        `${params.canonicalClosingId}_alt2`,
+        `${params.canonicalClosingId}_alt3`,
+      ];
+      const db = params.db;
+      const idSnaps = await Promise.all(
+        candidateIds.map((candidateId) =>
+          getDocsFromServer(
+            query(
+              collection(db, 'closings'),
+              where('orgId', '==', params.orgId),
+              where('branchId', '==', params.branchId),
+              where('id', '==', candidateId)
+            )
+          )
+        )
       );
-      const idSnap = await getDocsFromServer(idQuery);
-      idSnap.forEach((docSnap) => {
-        found.push(docSnap.data() as ShiftClosing);
+      idSnaps.forEach((idSnap) => {
+        idSnap.forEach((docSnap) => {
+          found.push(docSnap.data() as ShiftClosing);
+        });
       });
     }
     return deduplicateSlotClosings(found);
