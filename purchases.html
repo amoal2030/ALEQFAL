@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المشتريات 4.20</title>
-<meta name="version" content="4.20">
+<title>المشتريات 4.21</title>
+<meta name="version" content="4.21">
 <meta name="theme-color" content="#0b6b3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1279,6 +1279,8 @@ function copyPending(section, rows) {
     var line = (q ? q + " — " : "") + (r.item || "");
     if (r.needDate) line += " — تاريخ الحاجة: " + r.needDate;
     if (r.note) line += " — ملاحظة: " + r.note;
+    line += " — الحالة: " + mgrStateText(r) +
+      " — المبلغ: " + mgrAmountText(r);
     lines.push(line);
   });
   var text = lines.join("\n");
@@ -1449,7 +1451,9 @@ function printPending(section, rows) {
         h += '<div class="small">تاريخ الحاجة: ' + esc(r.needDate) + "</div>";
       if (r.note)
         h += '<div class="small">ملاحظة: ' + esc(r.note) + "</div>";
-      h += "</td><td>" + esc(qtyDisplay(r.qty) || "—") + "</td></tr>";
+      h += "</td><td>" + esc(qtyDisplay(r.qty) || "—") + "</td><td>" +
+      esc(mgrStateText(r)) + "</td><td>" + esc(mgrAmountText(r)) +
+      "</td></tr>";
     });
     h += "</table>";
     $("printArea").innerHTML = h;
@@ -1504,6 +1508,8 @@ function inventoryCopyText(section, rows, full) {
     var v = inventoryValue(r);
     if (v !== null) line += " — القيمة: " + v + " ريال";
     if (r.note) line += " — ملاحظة: " + r.note;
+    line += " — الحالة: " + mgrStateText(r) +
+      " — المبلغ: " + mgrAmountText(r);
     lines.push(line);
   }
   if (full) {
@@ -2401,6 +2407,30 @@ function mgrHasAmount(r) {
   var a = mgrAmounts[r._id];
   return a !== undefined && a !== "" && !isNaN(parseInt(a, 10));
 }
+// التصدير يشمل المعلقة وما تم شراؤه بانتظار تسجيل المبلغ (والمسجل
+// مبلغه) معًا، مجمّعًا بالفرع، فلا يقف عند «لا طلبات بانتظار الشراء»
+// وفي القائمة مشتراة. دون حذف بالطباعة أو الحفظ أو النسخ.
+function mgrExportRows() {
+  return mgrReqs.filter(function (r) {
+    return sectionMatches(r.section, mgrSection) &&
+      (r.status === "pending" || r.status === "bought" ||
+       r.status === "archived");
+  }).sort(function (a, b) {
+    return (a.branchName || "").localeCompare(b.branchName || "", "ar") ||
+      ((a.status === "pending" ? 0 : 1) - (b.status === "pending" ? 0 : 1)) ||
+      (a.createdAt || "").localeCompare(b.createdAt || "");
+  });
+}
+function mgrStateText(r) {
+  if (r.status === "pending") return "بانتظار الشراء";
+  return mgrHasAmount(r) ? "تم شراؤها وسُجّل مبلغها"
+    : "تم شراؤها بانتظار تسجيل المبلغ";
+}
+function mgrAmountText(r) {
+  return mgrHasAmount(r)
+    ? formatSar(parseInt(mgrAmounts[r._id], 10)) + " ريال"
+    : "المبلغ غير مسجل بعد";
+}
 function loadManager(withToast) {
   if (withToast) toast("جارٍ تحديث القائمة…");
   return Promise.all([
@@ -2716,11 +2746,11 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-mtab]"),
 $("mgrRefreshBtn").addEventListener("click", function () { loadManager(true); });
 $("mgrLogoutBtn").addEventListener("click", logout);
 function mgrTitle() {
-  return "متطلبات الفروع قبل الشراء — " + mgrSection;
+  return "متطلبات الفروع — " + mgrSection;
 }
 function copyManager() {
-  var rows = mgrPending();
-  if (!rows.length) { toast("لا طلبات بانتظار الشراء"); return; }
+  var rows = mgrExportRows();
+  if (!rows.length) { toast("لا طلبات للنسخ"); return; }
   var lines = [mgrTitle()];
   var lastBranch = null;
   rows.forEach(function (r) {
@@ -2732,6 +2762,8 @@ function copyManager() {
     var line = (q ? q + " — " : "") + (r.item || "");
     if (r.needDate) line += " — تاريخ الحاجة: " + r.needDate;
     if (r.note) line += " — ملاحظة: " + r.note;
+    line += " — الحالة: " + mgrStateText(r) +
+      " — المبلغ: " + mgrAmountText(r);
     lines.push(line);
   });
   var text = lines.join("\n");
@@ -2745,11 +2777,14 @@ function copyManager() {
   }
 }
 function drawManagerCanvas() {
-  var rows = mgrPending();
+  var rows = mgrExportRows();
   var width = 1080, pad = 48, cellPad = 16;
-  var branchWidth = 300, qtyWidth = 220;
-  var nameWidth = width - pad * 2 - branchWidth - qtyWidth;
-  var nameX = pad, qtyX = nameX + nameWidth, branchX = qtyX + qtyWidth;
+  var branchWidth = 200, qtyWidth = 150, stateWidth = 230, amountWidth = 170;
+  var nameWidth = width - pad * 2 - branchWidth - qtyWidth -
+    stateWidth - amountWidth;
+  var nameX = pad, amountX = nameX + nameWidth,
+      stateX = amountX + amountWidth, branchX = stateX + stateWidth,
+      qtyX = branchX + branchWidth;
   var cv = document.createElement("canvas");
   var ctx = cv.getContext("2d");
   var font = function (size, bold) {
@@ -2763,6 +2798,11 @@ function drawManagerCanvas() {
                              qtyWidth - cellPad * 2);
     var branchLines = wrapLines(ctx, r.branchName || "",
                                 branchWidth - cellPad * 2);
+    ctx.font = font(30, false);
+    var stateLines = wrapLines(ctx, mgrStateText(r),
+                               stateWidth - cellPad * 2);
+    var amountLines = wrapLines(ctx, mgrAmountText(r),
+                                amountWidth - cellPad * 2);
     var meta = [];
     if (r.needDate) meta.push("تاريخ الحاجة: " + r.needDate);
     if (r.note) meta.push("ملاحظة: " + r.note);
@@ -2770,10 +2810,12 @@ function drawManagerCanvas() {
     var noteLines = meta.length
       ? wrapLines(ctx, meta.join(" — "), nameWidth - cellPad * 2) : [];
     var h = Math.max(nameLines.length * 52 + noteLines.length * 40,
-                     qtyLines.length * 52, branchLines.length * 52, 52) +
+                     qtyLines.length * 52, branchLines.length * 52,
+                     stateLines.length * 40, amountLines.length * 40, 52) +
       cellPad * 2;
     return { nameLines: nameLines, qtyLines: qtyLines,
-             branchLines: branchLines, noteLines: noteLines, h: h };
+             branchLines: branchLines, stateLines: stateLines,
+             amountLines: amountLines, noteLines: noteLines, h: h };
   });
   var headerH = 52 + cellPad * 2;
   var height = pad + 68 + 14 + 48 + 26 + headerH + pad;
@@ -2791,7 +2833,9 @@ function drawManagerCanvas() {
   ctx.fillText(d.getFullYear() + "/" + pp(d.getMonth() + 1) + "/" +
                pp(d.getDate()), width / 2, y + 40);
   y += 48 + 26;
-  var cols = [[branchX, branchWidth], [qtyX, qtyWidth], [nameX, nameWidth]];
+  var cols = [[qtyX, qtyWidth], [branchX, branchWidth],
+              [stateX, stateWidth], [amountX, amountWidth],
+              [nameX, nameWidth]];
   function cellBorders(top, h) {
     ctx.strokeStyle = "#bbb"; ctx.lineWidth = 2;
     cols.forEach(function (c) { ctx.strokeRect(c[0], top, c[1], h); });
@@ -2803,8 +2847,10 @@ function drawManagerCanvas() {
   ctx.textAlign = "center";
   ctx.fillText("الفرع", branchX + branchWidth / 2, y + cellPad + 44);
   ctx.fillText("الكمية", qtyX + qtyWidth / 2, y + cellPad + 44);
+  ctx.fillText("الحالة", stateX + stateWidth / 2, y + cellPad + 44);
+  ctx.fillText("المبلغ", amountX + amountWidth / 2, y + cellPad + 44);
   ctx.textAlign = "right";
-  ctx.fillText("اسم الصنف", qtyX - cellPad, y + cellPad + 44);
+  ctx.fillText("اسم الصنف", amountX - cellPad, y + cellPad + 44);
   y += headerH;
   breaks.push(y);
   drawn.forEach(function (row) {
@@ -2813,12 +2859,12 @@ function drawManagerCanvas() {
     ctx.fillStyle = "#111"; ctx.font = font(40, false);
     ctx.textAlign = "right";
     row.nameLines.forEach(function (ln) {
-      ctx.fillText(ln, qtyX - cellPad, ly + 44); ly += 52;
+      ctx.fillText(ln, amountX - cellPad, ly + 44); ly += 52;
     });
     if (row.noteLines.length) {
       ctx.fillStyle = "#5a5a5a"; ctx.font = font(30, false);
       row.noteLines.forEach(function (ln) {
-        ctx.fillText(ln, qtyX - cellPad, ly + 34); ly += 40;
+        ctx.fillText(ln, amountX - cellPad, ly + 34); ly += 40;
       });
     }
     ctx.fillStyle = "#111"; ctx.font = font(40, false);
@@ -2831,6 +2877,15 @@ function drawManagerCanvas() {
     row.branchLines.forEach(function (ln) {
       ctx.fillText(ln, branchX + branchWidth / 2, by + 44); by += 52;
     });
+    ctx.font = font(30, false);
+    var sy = y + cellPad;
+    row.stateLines.forEach(function (ln) {
+      ctx.fillText(ln, stateX + stateWidth / 2, sy + 34); sy += 40;
+    });
+    var ay = y + cellPad;
+    row.amountLines.forEach(function (ln) {
+      ctx.fillText(ln, amountX + amountWidth / 2, ay + 34); ay += 40;
+    });
     y += row.h;
     breaks.push(y);
   });
@@ -2838,11 +2893,11 @@ function drawManagerCanvas() {
   return cv;
 }
 function saveManagerPdf() {
-  if (!mgrPending().length) { toast("لا طلبات بانتظار الشراء"); return; }
+  if (!mgrExportRows().length) { toast("لا طلبات لحفظ PDF"); return; }
   var blob;
   try { blob = buildPdfFromCanvas(drawManagerCanvas()); }
   catch (e) { toast("تعذّر تجهيز PDF"); return; }
-  var fileName = "متطلبات-الفروع-قبل-الشراء-" +
+  var fileName = "متطلبات-الفروع-" +
     mgrSection.replace(/ /g, "-") + ".pdf";
   var file = null;
   try { file = new File([blob], fileName, { type: blob.type }); } catch (e) {}
@@ -2861,13 +2916,14 @@ function saveManagerPdf() {
   }
 }
 function printManager() {
-  var rows = mgrPending();
-  if (!rows.length) { toast("لا طلبات بانتظار الشراء"); return; }
+  var rows = mgrExportRows();
+  if (!rows.length) { toast("لا طلبات للطباعة"); return; }
   var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
   var date = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
   var h = "<h1>" + esc(mgrTitle()) + "</h1>" +
     '<div class="branch">' + date + "</div>" +
-    "<table><tr><th>الفرع</th><th>اسم الصنف</th><th>الكمية</th></tr>";
+    "<table><tr><th>الفرع</th><th>اسم الصنف</th><th>الكمية</th>" +
+    "<th>الحالة</th><th>المبلغ</th></tr>";
   rows.forEach(function (r) {
     h += "<tr><td>" + esc(r.branchName || "") + "</td><td>" +
       esc(r.item || "");
@@ -2875,7 +2931,9 @@ function printManager() {
       h += '<div class="small">تاريخ الحاجة: ' + esc(r.needDate) + "</div>";
     if (r.note)
       h += '<div class="small">ملاحظة: ' + esc(r.note) + "</div>";
-    h += "</td><td>" + esc(qtyDisplay(r.qty) || "—") + "</td></tr>";
+    h += "</td><td>" + esc(qtyDisplay(r.qty) || "—") + "</td><td>" +
+      esc(mgrStateText(r)) + "</td><td>" + esc(mgrAmountText(r)) +
+      "</td></tr>";
   });
   h += "</table>";
   $("printArea").innerHTML = h;
