@@ -463,6 +463,10 @@ async function main() {
     );
 
     const guardsSrc = fs.readFileSync('src/utils/shiftClosingGuards.ts', 'utf8');
+    assert.match(
+      guardsSrc,
+      /where\('orgId', '==', params\.orgId\),\s*where\('branchId', '==', params\.branchId\),\s*where\('id', 'in',/
+    );
     assert.match(guardsSrc, /getDocsFromServer/);
     assert.match(guardsSrc, /getDocFromServer/);
     assert.doesNotMatch(guardsSrc, /\bgetDocs\(/);

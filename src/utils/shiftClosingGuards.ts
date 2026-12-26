@@ -409,8 +409,13 @@ export async function fetchSlotClosingsFromServer(params: {
       found.push(docSnap.data() as ShiftClosing);
     });
     if (params.canonicalClosingId) {
+      // orgId/branchId constraints are required: Firestore list rules are
+      // not filters, so an id-only query cannot prove canReadClosing and
+      // is denied for branch employees.
       const idQuery = query(
         collection(params.db, 'closings'),
+        where('orgId', '==', params.orgId),
+        where('branchId', '==', params.branchId),
         where('id', 'in', [
           params.canonicalClosingId,
           `${params.canonicalClosingId}_alt`,
