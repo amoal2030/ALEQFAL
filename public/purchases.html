@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المشتريات 4.22</title>
-<meta name="version" content="4.22">
+<title>المشتريات 4.23</title>
+<meta name="version" content="4.23">
 <meta name="theme-color" content="#0b6b3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -263,6 +263,10 @@
         <span class="sq-title">جرد البضاعة</span>
         <span class="sq-count" id="mgrInvCount">…</span>
         <span class="sq-sub">صنفًا في الجرد</span></button>
+      <button type="button" class="worker-square" data-mtab="purchases">
+        <span class="sq-title">مشترياتي</span>
+        <span class="sq-count" id="mgrPurCount">…</span>
+        <span class="sq-sub">عملية شراء مسجلة</span></button>
     </div>
     <div class="row" id="mgrExportRow">
       <button type="button" id="mgrCopyBtn">نسخ</button>
@@ -2645,18 +2649,20 @@ function inventoryExportEntries(branch, rows) {
 }
 
 // ---------- مسؤول المشتريات: كل الفروع للشراء والتسعير ----------
-// يرى طلبات كل الفروع، يعمل «تم الشراء» ويسجّل المبالغ وينسخ
-// ويطبع ويحفظ PDF، دون رموز الفروع. النسخ والطباعة وحفظ PDF
-// عند المسؤول لا تحذف شيئًا، مثل صاحب المحلات.
+// يرى طلبات كل الفروع وجرد المحلات و«مشترياتي» مثل صاحب المحلات،
+// يعمل «تم الشراء» ويسجّل المبالغ وينسخ ويطبع ويحفظ PDF، دون رموز
+// الفروع. نسخ وطباعة وحفظ طلبات الفروع والجرد عنده لا تحذف، أما
+// «مشترياتي» فتُحذف بعد إتمام طباعتها أو حفظ PDF بتأكيد، مثل
+// صاحب المحلات، والنسخ وحده لا يحذف.
 var mgrSection = "خضروات وفواكه";
 var mgrTab = "veg";
-var mgrReqs = [], mgrAmounts = {}, mgrInventory = [];
+var mgrReqs = [], mgrAmounts = {}, mgrInventory = [], mgrPurchases = [];
 function showManager() {
   $("loginCard").hidden = true;
   $("workerArea").hidden = true;
   $("managerArea").hidden = false;
   $("headTitle").textContent = "المشتريات — مسؤول المشتريات";
-  $("headSub").textContent = "طلبات كل الفروع وجرد المحلات للشراء والتسعير";
+  $("headSub").textContent = "طلبات كل الفروع وجرد المحلات ومشترياتي للشراء والتسعير";
 }
 function mgrPending() {
   return mgrReqs.filter(function (r) {
@@ -2699,12 +2705,14 @@ function loadManager(withToast) {
   return Promise.all([
     listCollection("purchasesRequests"),
     listCollection("purchasesAmounts"),
-    listCollection("purchasesInventory").catch(function () { return []; })
+    listCollection("purchasesInventory").catch(function () { return []; }),
+    listCollection("purchasesPurchases").catch(function () { return []; })
   ]).then(function (res) {
     mgrReqs = res[0];
     mgrAmounts = {};
     res[1].forEach(function (a) { mgrAmounts[a._id] = a.amountHalalas || ""; });
     mgrInventory = res[2] || [];
+    mgrPurchases = res[3] || [];
     renderManager();
   }).catch(function (e) { toast(arabicError(e)); });
 }
@@ -2886,9 +2894,297 @@ function renderManagerInventory() {
       });
     });
 }
+
+// «مشترياتي» عند المسؤول مثل صاحب المحلات: المشتريات اليدوية
+// وطلبات الفروع التي عُلّمت «تم الشراء» أو أُرشفت، مجمّعة بالفرع.
+function mgrPurchaseEntries() {
+  var entries = mgrPurchases.map(function (p) {
+    var e = {}; Object.keys(p).forEach(function (k) { e[k] = p[k]; });
+    e._source = "manual";
+    return e;
+  });
+  mgrReqs.forEach(function (r) {
+    if (r.status !== "bought" && r.status !== "archived") return;
+    entries.push({ _id: r._id, _source: "request", item: r.item || "",
+      qty: r.qty || "",
+      amountHalalas: mgrHasAmount(r) ? mgrAmounts[r._id] : "",
+      branchName: r.branchName || "",
+      section: displaySection(r.section || ""),
+      date: String(r.boughtAt || r.createdAt || "").substring(0, 10) });
+  });
+  return entries.sort(function (a, b) {
+    return (a.branchName || "").localeCompare(b.branchName || "", "ar") ||
+      (b.date || "").localeCompare(a.date || "");
+  });
+}
+function mgrPurchaseAmount(e) {
+  var a = e.amountHalalas;
+  if (a === undefined || a === "" || isNaN(parseInt(a, 10))) return null;
+  return parseInt(a, 10);
+}
+function mgrPurchaseExportEntries(entries) {
+  return entries.map(function (e) {
+    var amt = mgrPurchaseAmount(e);
+    var meta = [];
+    if (e._source === "request") meta.push("تم شراؤها من طلبات الفروع");
+    if (e.supplier) meta.push("من: " + e.supplier);
+    return { branch: e.branchName || "", item: e.item || "",
+      qty: qtyDisplay(e.qty) || "—", section: e.section || "—",
+      date: exportDateText(e.date),
+      amountText: amt === null ? "المبلغ غير مسجل بعد"
+        : formatSar(amt) + " ريال",
+      amountValue: amt, note: meta.join(" — ") };
+  });
+}
+function mgrPurchasesDate() {
+  var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "/" + p(d.getMonth() + 1) + "/" + p(d.getDate());
+}
+function copyManagerPurchases() {
+  var entries = mgrPurchaseEntries();
+  if (!entries.length) { toast("لا مشتريات للنسخ"); return; }
+  var lines = ["مشترياتي — كل الفروع", "التاريخ: " + mgrPurchasesDate()];
+  branchTableGroups(mgrPurchaseExportEntries(entries)).forEach(function (g) {
+    lines.push("", g.branch + " (" + g.rows.length + ")");
+    g.rows.forEach(function (e) {
+      lines.push((e.qty !== "—" ? e.qty + " — " : "") + e.item +
+        " — " + e.amountText);
+      lines.push(e.section + " • " + e.date +
+        (e.note ? " • " + e.note : ""));
+    });
+    lines.push("مجموع الفرع: " + formatSar(branchTableTotal(g.rows)) + " ريال");
+  });
+  var unpriced = entries.filter(function (e) {
+    return mgrPurchaseAmount(e) === null;
+  }).length;
+  if (unpriced > 0)
+    lines.push("", "المجموع للأصناف المسجل مبلغها فقط، وبقيت أصناف بلا مبلغ: " + unpriced);
+  lines.push("المجموع الكلي: " +
+    formatSar(branchTableTotal(mgrPurchaseExportEntries(entries))) + " ريال");
+  var text = lines.join("\n");
+  function done() { toast("تم نسخ مشترياتي"); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(function () {
+      fallbackCopy(text); done();
+    });
+  } else { fallbackCopy(text); done(); }
+}
+function deleteManagerPurchaseEntries(entries, doneMsg) {
+  toast("جارٍ حذف مشترياتي…");
+  var chain = Promise.resolve(), deleted = 0, failed = 0;
+  entries.forEach(function (e) {
+    chain = chain.then(function () {
+      var del = e._source === "manual"
+        ? deleteDoc("purchasesPurchases/" + e._id)
+        : deleteDoc("purchasesRequests/" + e._id).then(function () {
+            return deleteDoc("purchasesAmounts/" + e._id)
+              .catch(function () {});
+          });
+      return del.then(function () { deleted++; })
+        .catch(function () { failed++; });
+    });
+  });
+  chain.then(function () {
+    toast(failed === 0 ? doneMsg
+      : "حُذف " + deleted + " صنف وتعذّر حذف " + failed + "، حاول مرة ثانية");
+    loadManager(false);
+  });
+}
+function askDeleteManagerPurchases(entries, askText, doneMsg) {
+  confirmDialog(askText, "نعم، احذف مشترياتي", "لا، أبقِ مشترياتي")
+    .then(function (yes) {
+      if (!yes) { toast("بقيت مشترياتي كما هي"); return; }
+      deleteManagerPurchaseEntries(entries, doneMsg);
+    });
+}
+function mgrPurchasesDeleteNote(entries) {
+  var unpriced = entries.filter(function (e) {
+    return mgrPurchaseAmount(e) === null;
+  }).length;
+  return "ستُحذف هذه المشتريات المعروضة (" + entries.length +
+    " صنف) نهائيًا من عندك وعند صاحب المحلات، وتختفي أيضًا من عند " +
+    "العمال إن كانت ظاهرة عندهم، ولا يمكن التراجع." +
+    (unpriced > 0 ? " منها " + unpriced + " بلا مبلغ مسجل وستُحذف أيضًا." : "");
+}
+function drawManagerPurchasesCanvas(entries) {
+  var ex = mgrPurchaseExportEntries(entries);
+  var unpriced = ex.filter(function (e) { return e.amountValue === null; }).length;
+  return drawBranchTablesCanvas("مشترياتي", mgrPurchasesDate() +
+    " — " + entries.length + " صنف", ex, true,
+    unpriced > 0 ? "المجموع للأصناف المسجل مبلغها فقط، وبقيت أصناف بلا مبلغ: " + unpriced : "");
+}
+function saveManagerPurchasesPdf() {
+  var entries = mgrPurchaseEntries();
+  if (!entries.length) { toast("لا مشتريات لحفظ PDF"); return; }
+  confirmDialog("سيُفتح حفظ أو مشاركة PDF مشترياتي، وبعد تأكيد اكتمال " +
+    "الحفظ " + mgrPurchasesDeleteNote(entries) + " هل تريد الحفظ؟",
+    "نعم، احفظ", "لا").then(function (yes) {
+    if (!yes) return;
+    var blob;
+    try { blob = buildPdfFromCanvas(drawManagerPurchasesCanvas(entries)); }
+    catch (e) { toast("تعذّر تجهيز PDF، فبقيت مشترياتي كما هي"); return; }
+    var fileName = "مشترياتي-كل-الفروع.pdf";
+    var askText = "هل اكتمل حفظ أو إرسال PDF مشترياتي؟ إذا نعم تُحذف نهائيًا.";
+    var doneMsg = "تم حفظ PDF وحُذفت مشترياتي";
+    var file = null;
+    try { file = new File([blob], fileName, { type: blob.type }); } catch (e) {}
+    if (file && navigator.share && navigator.canShare &&
+        navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: "مشترياتي" })
+        .then(function () {
+          askDeleteManagerPurchases(entries, askText, doneMsg);
+        })
+        .catch(function () { toast("بقيت مشترياتي كما هي"); });
+    } else {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = fileName;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      setTimeout(function () {
+        askDeleteManagerPurchases(entries, askText, doneMsg);
+      }, 600);
+    }
+  });
+}
+var mgrPurchasesPrintAskPending = false;
+function printManagerPurchases() {
+  var entries = mgrPurchaseEntries();
+  if (!entries.length) { toast("لا مشتريات للطباعة"); return; }
+  confirmDialog("بعد اكتمال الطباعة وتأكيدك " +
+    mgrPurchasesDeleteNote(entries) +
+    " وإذا ألغيت الطباعة تبقى كما هي. هل تريد الطباعة؟",
+    "نعم، اطبع", "لا").then(function (yes) {
+    if (!yes) return;
+    var ex = mgrPurchaseExportEntries(entries);
+    var unpriced = ex.filter(function (e) {
+      return e.amountValue === null;
+    }).length;
+    $("printArea").innerHTML = branchTablesHtml("مشترياتي",
+      mgrPurchasesDate() + " — " + entries.length + " صنف", ex, true,
+      unpriced > 0 ? "المجموع للأصناف المسجل مبلغها فقط، وبقيت أصناف بلا مبلغ: " + unpriced : "");
+    mgrPurchasesPrintAskPending = true;
+    function askOnce() {
+      if (!mgrPurchasesPrintAskPending) return;
+      mgrPurchasesPrintAskPending = false;
+      window.removeEventListener("afterprint", askOnce);
+      setTimeout(function () {
+        askDeleteManagerPurchases(entries,
+          "هل اكتملت طباعة مشترياتي؟ إذا نعم تُحذف نهائيًا.",
+          "تمت الطباعة وحُذفت مشترياتي");
+      }, 350);
+    }
+    window.addEventListener("afterprint", askOnce);
+    setTimeout(function () {
+      window.addEventListener("focus", function onFocus() {
+        window.removeEventListener("focus", onFocus);
+        askOnce();
+      });
+    }, 1200);
+    window.print();
+  });
+}
+function renderManagerPurchases() {
+  $("mgrExportRow").hidden = false;
+  var entries = mgrPurchaseEntries();
+  var total = 0, unpriced = 0;
+  entries.forEach(function (e) {
+    var amt = mgrPurchaseAmount(e);
+    if (amt === null) unpriced++; else total += amt;
+  });
+  var branches = [];
+  mgrReqs.concat(entries).forEach(function (r) {
+    if (r.branchName && branches.indexOf(r.branchName) < 0)
+      branches.push(r.branchName);
+  });
+  branches.sort(function (a, b) { return a.localeCompare(b, "ar"); });
+  var today = mgrPurchasesDate().replace(/\//g, "-");
+  var h = '<section class="card"><h2>إضافة مشتريات جديدة</h2>' +
+    '<label>الصنف *</label><input id="mpurItem" type="text" maxlength="120">' +
+    '<label>المبلغ بالريال *</label><input id="mpurAmount" type="text" inputmode="decimal">' +
+    '<label>تاريخ الشراء</label><input id="mpurDate" type="text" value="' + today + '">' +
+    '<label>اشتريت من (المورد)</label><input id="mpurSupplier" type="text">' +
+    '<label>الفرع</label><input id="mpurBranch" type="text" list="mpurBranches">' +
+    '<datalist id="mpurBranches">' +
+    branches.map(function (b) { return '<option value="' + esc(b) + '">'; }).join("") +
+    '</datalist><label>القسم</label><select id="mpurSection">' +
+    '<option>خضروات وفواكه</option><option>مواد غذائية</option>' +
+    '<option>أخرى</option></select>' +
+    '<button class="primary" id="mpurAdd" type="button">حفظ الشراء</button></section>';
+  h += '<h2 class="section-title">مشترياتي (' + entries.length +
+    ") — المجموع: " + formatSar(total) + " ريال</h2>";
+  if (unpriced > 0)
+    h += '<p class="hint">المجموع للأصناف المسجل مبلغها فقط، وبقيت أصناف بلا مبلغ: ' +
+      unpriced + "</p>";
+  if (!entries.length)
+    h += '<section class="card"><p class="hint">لا مشتريات مسجلة بعد.</p></section>';
+  var lastBranch = null, branchTotal = 0, branchCount = 0;
+  function branchHead(name, count, tot) {
+    return '<h2 class="section-title">' + esc(name || "فرع غير معروف") +
+      " (" + count + ") — مجموع الفرع: " + formatSar(tot) + " ريال</h2>";
+  }
+  var groups = {};
+  entries.forEach(function (e) {
+    var b = e.branchName || "";
+    if (!groups[b]) groups[b] = [];
+    groups[b].push(e);
+  });
+  Object.keys(groups).forEach(function (b) {
+    var rows = groups[b], bt = 0;
+    rows.forEach(function (e) {
+      var amt = mgrPurchaseAmount(e);
+      if (amt !== null) bt += amt;
+    });
+    h += branchHead(b, rows.length, bt);
+    rows.forEach(function (e) {
+      var amt = mgrPurchaseAmount(e);
+      h += '<section class="card"><div class="req-item">' + esc(e.item || "") +
+        (e.qty ? " — " + esc(qtyDisplay(e.qty)) : "") + " — " +
+        (amt === null ? "المبلغ غير مسجل بعد" : formatSar(amt) + " ريال") +
+        '</div><div class="req-meta">' + esc(e.section || "") + " • " +
+        esc(e.date || "") +
+        (e._source === "request" ? "<br>تم شراؤها من طلبات الفروع" : "") +
+        (e.supplier ? "<br>من: " + esc(e.supplier) : "") + "</div>" +
+        (e._source === "manual"
+          ? '<div class="row"><button type="button" data-mpurdel="' +
+            esc(e._id) + '">حذف</button></div>' : "") +
+        "</section>";
+    });
+  });
+  $("mgrListBox").innerHTML = h;
+  $("mpurAdd").addEventListener("click", function () {
+    var item = $("mpurItem").value.trim();
+    var value = parseFloat(String($("mpurAmount").value || "").replace(",", "."));
+    if (!item || isNaN(value)) { toast("اكتب الصنف والمبلغ أولًا"); return; }
+    createDoc("purchasesPurchases", newId(), {
+      item: item, amountHalalas: Math.round(value * 100),
+      date: $("mpurDate").value.trim(), supplier: $("mpurSupplier").value.trim(),
+      branchName: $("mpurBranch").value.trim(),
+      section: $("mpurSection").value
+    }).then(function () {
+      toast("تم حفظ الشراء");
+      loadManager(false);
+    }).catch(function (e) { toast(arabicError(e)); });
+  });
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-mpurdel]"), function (btn) {
+      btn.addEventListener("click", function () {
+        confirmDialog("حذف عملية الشراء هذه؟", "نعم، احذف", "لا")
+          .then(function (yes) {
+            if (!yes) return;
+            deleteDoc("purchasesPurchases/" +
+              btn.getAttribute("data-mpurdel"))
+              .then(function () { loadManager(false); })
+              .catch(function (e) { toast(arabicError(e)); });
+          });
+      });
+    });
+}
 function renderManager() {
   $("mgrInvCount").textContent = mgrInventory.length;
+  $("mgrPurCount").textContent = mgrPurchaseEntries().length;
   if (mgrTab === "inventory") { renderManagerInventory(); return; }
+  if (mgrTab === "purchases") { renderManagerPurchases(); return; }
   $("mgrExportRow").hidden = false;
   $("mgrVegCount").textContent = mgrReqs.filter(function (r) {
     return r.status === "pending" && sectionMatches(r.section, "خضروات وفواكه");
@@ -3094,9 +3390,15 @@ function printManager() {
     unpriced > 0 ? "المجموع للأصناف المسجل مبلغها فقط، وبقيت أصناف بلا مبلغ: " + unpriced : "");
   window.print();
 }
-$("mgrCopyBtn").addEventListener("click", copyManager);
-$("mgrPdfBtn").addEventListener("click", saveManagerPdf);
-$("mgrPrintBtn").addEventListener("click", printManager);
+$("mgrCopyBtn").addEventListener("click", function () {
+  if (mgrTab === "purchases") copyManagerPurchases(); else copyManager();
+});
+$("mgrPdfBtn").addEventListener("click", function () {
+  if (mgrTab === "purchases") saveManagerPurchasesPdf(); else saveManagerPdf();
+});
+$("mgrPrintBtn").addEventListener("click", function () {
+  if (mgrTab === "purchases") printManagerPurchases(); else printManager();
+});
 
 // ---------- البداية ----------
 if (localStorage.getItem("purchases.mode") === "manager") {
