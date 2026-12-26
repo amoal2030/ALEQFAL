@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المشتريات 4.21</title>
-<meta name="version" content="4.21">
+<title>المشتريات 4.22</title>
+<meta name="version" content="4.22">
 <meta name="theme-color" content="#0b6b3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -119,12 +119,17 @@
   @media print {
     body { background: #fff; padding: 0; }
     main, #toast, .modal-back { display: none !important; }
-    #printArea { display: block; color: #111; padding: 24px; }
+    @page { margin: 10mm; }
+    #printArea { display: block; color: #111; padding: 0; }
     #printArea h1 { color: #0b5a30; text-align: center; margin: 0; font-size: 26px; }
     #printArea .branch { text-align: center; color: #444; margin: 6px 0 18px; font-size: 16px; }
-    #printArea table { width: 100%; border-collapse: collapse; font-size: 16px; }
-    #printArea th, #printArea td { border: 1px solid #bbb; padding: 8px; text-align: right; }
+    #printArea h2 { color: #0b5a30; margin: 22px 0 8px; font-size: 20px; break-after: avoid; }
+    #printArea table { width: 100%; max-width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 15px; }
+    #printArea th, #printArea td { border: 1px solid #bbb; padding: 8px; text-align: right; overflow-wrap: anywhere; word-break: break-word; }
     #printArea th { background: #e7f3ec; color: #0b5a30; }
+    #printArea tr { break-inside: avoid; }
+    #printArea .total td { background: #e7f3ec; color: #0b5a30; font-weight: bold; }
+    #printArea .grand { margin-top: 22px; font-size: 18px; font-weight: bold; color: #0b5a30; }
     #printArea .ptotal { font-size: 20px; font-weight: bold; color: #0b5a30; text-align: left; margin-top: 16px; }
     #printArea .note { color: #666; font-size: 13px; }
     #printArea .small { color: #666; font-size: 13px; }
@@ -1141,7 +1146,8 @@ function renderFullInventory() {
     var c = {}; Object.keys(r).forEach(function (k) { c[k] = r[k]; }); return c;
   });
   $("fullCopyBtn").addEventListener("click", function () {
-    copyInventory("الجرد الكامل", snap, true);
+    invExportManager = false;
+  copyInventory("الجرد الكامل", snap, true);
   });
   $("fullImageBtn").addEventListener("click", function () {
     saveInventoryImage("الجرد الكامل", snap, true);
@@ -1213,7 +1219,8 @@ function renderInventory() {
   });
   var invCopyBtn = $("invCopyBtn");
   if (invCopyBtn) invCopyBtn.addEventListener("click", function () {
-    copyInventory(section, invRowsSnapshot);
+    invExportManager = false;
+  copyInventory(section, invRowsSnapshot);
   });
   var invImageBtn = $("invImageBtn");
   if (invImageBtn) invImageBtn.addEventListener("click", function () {
@@ -1495,6 +1502,7 @@ function inventoryTotals(rows) {
   return { total: total, unvalued: unvalued };
 }
 var invExportBranch = "";
+var invExportManager = false;
 function inventoryCopyText(section, rows, full) {
   var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
   var lines = [(full ? "الجرد الكامل" : "جرد البضاعة — " + section) +
@@ -1597,6 +1605,16 @@ function shareOrDownloadInventory(blob, fileName, title, rows, askText, doneMsg)
   }
 }
 function drawInventoryCanvas(section, rows, full) {
+  if (invExportManager) {
+    var md = new Date(), mp = function (n) { return (n < 10 ? "0" : "") + n; };
+    var mt = inventoryTotals(rows);
+    return drawBranchTablesCanvas(
+      full ? "الجرد الكامل" : "جرد البضاعة — " + section,
+      md.getFullYear() + "/" + mp(md.getMonth() + 1) + "/" +
+        mp(md.getDate()) + " — " + rows.length + " صنف",
+      inventoryExportEntries(invExportBranch, rows), false,
+      mt.unvalued > 0 ? "المجموع للأصناف المحسوبة قيمتها فقط، وبقيت أصناف بلا قيمة: " + mt.unvalued : "");
+  }
   // جدول بحدود كاملة وتظليل أخضر فاتح لصف العناوين، بنفس
   // شكل معاينة الطباعة تمامًا، حتى يخرج حفظ PDF والصورة مثلها.
   var width = 1080, pad = 48, cellPad = 16;
@@ -1873,6 +1891,29 @@ function printInventory(section, rows, full) {
     if (!yes) return;
     var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
     var date = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+    if (invExportManager) {
+      var mt2 = inventoryTotals(rows);
+      $("printArea").innerHTML = branchTablesHtml(
+        full ? "الجرد الكامل" : "جرد البضاعة — " + section,
+        date.replace(/-/g, "/") + " — " + rows.length + " صنف",
+        inventoryExportEntries(invExportBranch, rows), false,
+        mt2.unvalued > 0 ? "المجموع للأصناف المحسوبة قيمتها فقط، وبقيت أصناف بلا قيمة: " + mt2.unvalued : "");
+      invPrintAskPending = true;
+      window.addEventListener("afterprint", function askMgrInv() {
+        window.removeEventListener("afterprint", askMgrInv);
+        if (!invPrintAskPending) return;
+        invPrintAskPending = false;
+        setTimeout(function () {
+          askDeleteInventory(rows,
+            "هل اكتملت طباعة " + (full ? "الجرد الكامل" : "الجرد") +
+              "؟ إذا نعم يُحذف نهائيًا.",
+            full ? "تمت طباعة الجرد الكامل وحُذف الجرد الكامل"
+                 : "تمت طباعة الجرد وحُذف الجرد");
+        }, 350);
+      });
+      window.print();
+      return;
+    }
     var h = "<h1>" + (full ? "الجرد الكامل"
         : "جرد البضاعة — " + esc(section)) + "</h1>" +
       '<div class="branch">' + esc(invExportBranch || branchName) + " — " + date + "</div>" +
@@ -2381,6 +2422,228 @@ function archivePrinted(printed, doneMsg) {
 buildUnitPicker("qtyUnits", "qtyInput");
 buildUnitPicker("invQtyUnits", "invQtyInput");
 
+
+// جدول لكل فرع بنفس شكل مثال «مشترياتي»: عنوان الفرع وعدده،
+// أعمدة من اليمين اسم الصنف والكمية والقسم والتاريخ والمبلغ،
+// حدود كاملة وتظليل أخضر فاتح للعناوين، وصف أخير مجموع الفرع.
+// الأعمدة مجموعها عرض الجدول تمامًا وكل نص يلتف داخل خليته،
+// فلا يخرج عمود عن عرض الصفحة ولا يُقص اسم الصنف.
+function exportDateText(v) {
+  var d = String(v || "").substring(0, 10);
+  return d || "—";
+}
+function branchTableGroups(entries) {
+  var groups = [], byBranch = {};
+  entries.forEach(function (e) {
+    var b = e.branch || "فرع غير معروف";
+    if (!byBranch[b]) { byBranch[b] = { branch: b, rows: [] }; groups.push(byBranch[b]); }
+    byBranch[b].rows.push(e);
+  });
+  return groups;
+}
+function branchTableTotal(rows) {
+  var total = 0;
+  rows.forEach(function (e) {
+    if (e.amountValue !== null && e.amountValue !== undefined)
+      total += e.amountValue;
+  });
+  return total;
+}
+function drawBranchTablesCanvas(title, subtitle, entries, grandTotal, footerNote) {
+  var width = 1080, pad = 48, cellPad = 12;
+  var colWidths = [260, 140, 200, 174, 210]; // اسم، كمية، قسم، تاريخ، مبلغ = 984
+  var headers = ["اسم الصنف", "الكمية", "القسم", "التاريخ", "المبلغ"];
+  var cols = [], x = width - pad;
+  colWidths.forEach(function (w) { x -= w; cols.push([x, w]); });
+  var cv = document.createElement("canvas");
+  var ctx = cv.getContext("2d");
+  var font = function (size, bold) {
+    return (bold ? "bold " : "") + size +
+      "px -apple-system, Tahoma, Arial, sans-serif";
+  };
+  function wrapCell(text, col, size, bold) {
+    ctx.font = font(size, bold);
+    return wrapLines(ctx, text || "—", colWidths[col] - cellPad * 2);
+  }
+  var groups = branchTableGroups(entries).map(function (g) {
+    var rows = g.rows.map(function (e) {
+      var cells = [wrapCell(e.item, 0, 32), wrapCell(e.qty, 1, 32),
+        wrapCell(e.section, 2, 32), wrapCell(e.date, 3, 28),
+        wrapCell(e.amountText, 4, 32)];
+      ctx.font = font(27, false);
+      var noteLines = e.note
+        ? wrapLines(ctx, e.note, colWidths[0] - cellPad * 2) : [];
+      var h = Math.max(cells[0].length * 42 + noteLines.length * 35,
+        cells[1].length * 42, cells[2].length * 42,
+        cells[3].length * 38, cells[4].length * 42, 42) + cellPad * 2;
+      return { cells: cells, noteLines: noteLines, h: h };
+    });
+    var totalText = formatSar(branchTableTotal(g.rows)) + " ريال";
+    var totalH = Math.max(wrapCell(totalText, 4, 32, true).length * 42, 42) +
+      cellPad * 2;
+    return { branch: g.branch, count: g.rows.length, rows: rows,
+             totalText: totalText, totalH: totalH };
+  });
+  var headerH = 42 + cellPad * 2;
+  var height = pad + 62 + 12 + 44 + 20;
+  groups.forEach(function (g) {
+    height += 26 + 54 + 10 + headerH + g.totalH;
+    g.rows.forEach(function (r) { height += r.h; });
+  });
+  var grandText = grandTotal
+    ? formatSar(branchTableTotal(entries)) + " ريال" : "";
+  var grandH = grandTotal ? 44 + cellPad * 2 : 0;
+  height += (grandTotal ? 26 + grandH : 0) +
+    (footerNote ? 14 + 38 : 0) + pad;
+  cv.width = width; cv.height = height;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, width, height);
+  ctx.direction = "rtl";
+  var breaks = [], y = pad;
+  ctx.fillStyle = "#0b5a30"; ctx.font = font(52, true);
+  ctx.textAlign = "center";
+  ctx.fillText(title, width / 2, y + 52);
+  y += 62 + 12;
+  ctx.fillStyle = "#5a5a5a"; ctx.font = font(34, false);
+  ctx.fillText(subtitle, width / 2, y + 38);
+  y += 44 + 20;
+  function borders(top, h) {
+    ctx.strokeStyle = "#bbb"; ctx.lineWidth = 2;
+    cols.forEach(function (c) { ctx.strokeRect(c[0], top, c[1], h); });
+  }
+  function drawCells(cells, top, size, bold, color) {
+    ctx.fillStyle = color;
+    cells.forEach(function (lines, i) {
+      ctx.font = font(i === 3 && !bold ? size - 4 : size, bold);
+      var center = !bold && i >= 3;
+      ctx.textAlign = center ? "center" : "right";
+      var tx = center ? cols[i][0] + cols[i][1] / 2
+        : cols[i][0] + cols[i][1] - cellPad;
+      var ly = top + cellPad;
+      lines.forEach(function (ln) {
+        ctx.fillText(ln, tx, ly + size + 4);
+        ly += size + 10;
+      });
+    });
+  }
+  groups.forEach(function (g) {
+    breaks.push(y);
+    y += 26;
+    ctx.fillStyle = "#0b5a30"; ctx.font = font(42, true);
+    ctx.textAlign = "right";
+    ctx.fillText(g.branch + " (" + g.count + ")", width - pad, y + 44);
+    y += 54 + 10;
+    breaks.push(y);
+    ctx.fillStyle = "#e7f3ec";
+    ctx.fillRect(pad, y, width - pad * 2, headerH);
+    borders(y, headerH);
+    drawCells(headers.map(function (h) { return [h]; }), y, 32, true, "#0b5a30");
+    y += headerH;
+    breaks.push(y);
+    g.rows.forEach(function (r) {
+      borders(y, r.h);
+      drawCells(r.cells, y, 32, false, "#111");
+      if (r.noteLines.length) {
+        ctx.fillStyle = "#5a5a5a"; ctx.font = font(27, false);
+        ctx.textAlign = "right";
+        var ly = y + cellPad + r.cells[0].length * 42;
+        r.noteLines.forEach(function (ln) {
+          ctx.fillText(ln, cols[0][0] + cols[0][1] - cellPad, ly + 32);
+          ly += 35;
+        });
+      }
+      y += r.h;
+      breaks.push(y);
+    });
+    ctx.fillStyle = "#e7f3ec";
+    ctx.fillRect(pad, y, width - pad * 2, g.totalH);
+    ctx.strokeStyle = "#bbb"; ctx.lineWidth = 2;
+    ctx.strokeRect(cols[4][0], y, cols[4][1], g.totalH);
+    ctx.strokeRect(pad, y, width - pad * 2 - cols[4][1], g.totalH);
+    drawCells([["مجموع الفرع"], [], [], [], [g.totalText]],
+      y, 32, true, "#0b5a30");
+    y += g.totalH;
+    breaks.push(y);
+  });
+  if (grandTotal) {
+    y += 26;
+    ctx.fillStyle = "#e7f3ec";
+    ctx.fillRect(pad, y, width - pad * 2, grandH);
+    ctx.strokeStyle = "#bbb"; ctx.lineWidth = 2;
+    ctx.strokeRect(cols[4][0], y, cols[4][1], grandH);
+    ctx.strokeRect(pad, y, width - pad * 2 - cols[4][1], grandH);
+    drawCells([["المجموع الكلي"], [], [], [], [grandText]],
+      y, 32, true, "#0b5a30");
+    y += grandH;
+    breaks.push(y);
+  }
+  if (footerNote) {
+    y += 14;
+    ctx.fillStyle = "#5a5a5a"; ctx.font = font(28, false);
+    ctx.textAlign = "right";
+    ctx.fillText(footerNote, width - pad, y + 32);
+  }
+  cv._breaks = breaks;
+  return cv;
+}
+function branchTablesHtml(title, subtitle, entries, grandTotal, footerNote) {
+  var h = "<h1>" + esc(title) + "</h1>" +
+    '<div class="branch">' + esc(subtitle) + "</div>";
+  branchTableGroups(entries).forEach(function (g) {
+    h += "<h2>" + esc(g.branch) + " (" + g.rows.length + ")</h2>" +
+      "<table><colgroup>" +
+      '<col style="width:26.4%"><col style="width:14.2%">' +
+      '<col style="width:20.3%"><col style="width:17.7%">' +
+      '<col style="width:21.3%"></colgroup>' +
+      "<tr><th>اسم الصنف</th><th>الكمية</th><th>القسم</th>" +
+      "<th>التاريخ</th><th>المبلغ</th></tr>";
+    g.rows.forEach(function (e) {
+      h += "<tr><td>" + esc(e.item || "—");
+      if (e.note) h += '<div class="small">' + esc(e.note) + "</div>";
+      h += "</td><td>" + esc(e.qty || "—") + "</td><td>" +
+        esc(e.section || "—") + "</td><td>" + esc(e.date || "—") +
+        "</td><td>" + esc(e.amountText || "—") + "</td></tr>";
+    });
+    h += '<tr class="total"><td colspan="4">مجموع الفرع</td><td>' +
+      esc(formatSar(branchTableTotal(g.rows))) + " ريال</td></tr></table>";
+  });
+  if (footerNote) h += '<div class="note">' + esc(footerNote) + "</div>";
+  if (grandTotal)
+    h += '<div class="grand">المجموع الكلي: ' +
+      esc(formatSar(branchTableTotal(entries))) + " ريال</div>";
+  return h;
+}
+function managerExportEntries() {
+  return mgrExportRows().map(function (r) {
+    var meta = ["الحالة: " + mgrStateText(r)];
+    if (r.needDate) meta.push("تاريخ الحاجة: " + r.needDate);
+    if (r.note) meta.push("ملاحظة: " + r.note);
+    return { branch: r.branchName || "", item: r.item || "",
+      qty: qtyDisplay(r.qty) || "—",
+      section: displaySection(r.section || ""),
+      date: exportDateText(r.boughtAt || r.createdAt || r.needDate),
+      amountText: mgrAmountText(r),
+      amountValue: mgrHasAmount(r) ? parseInt(mgrAmounts[r._id], 10) : null,
+      note: meta.join(" — ") };
+  });
+}
+function inventoryExportEntries(branch, rows) {
+  return rows.map(function (r) {
+    var v = inventoryValue(r);
+    var meta = [];
+    var price = String(r.price || "").trim();
+    meta.push(price ? "السعر: " + price + " ريال" : "يحتاج تسعيرًا");
+    if (price) meta.push("مسعَّر ✓");
+    if (r.note) meta.push("ملاحظة: " + r.note);
+    return { branch: branch, item: r.item || "",
+      qty: qtyDisplay(r.qty) || "—",
+      section: displaySection(r.section || ""),
+      date: exportDateText(r.updatedAt || r.createdAt),
+      amountText: v !== null ? v + " ريال" : "—",
+      amountValue: v !== null ? Math.round(parseFloat(v) * 100) : null,
+      note: meta.join(" — ") };
+  });
+}
+
 // ---------- مسؤول المشتريات: كل الفروع للشراء والتسعير ----------
 // يرى طلبات كل الفروع، يعمل «تم الشراء» ويسجّل المبالغ وينسخ
 // ويطبع ويحفظ PDF، دون رموز الفروع. النسخ والطباعة وحفظ PDF
@@ -2565,6 +2828,7 @@ function renderManagerInventory() {
         var ex = mgrInvExports[btn.getAttribute("data-minvkey")];
         if (!ex) return;
         invExportBranch = ex.branch;
+        invExportManager = true;
         var rows = ex.rows.map(function (r) {
           var c = {}; Object.keys(r).forEach(function (k) { c[k] = r[k]; });
           return c;
@@ -2766,6 +3030,12 @@ function copyManager() {
       " — المبلغ: " + mgrAmountText(r);
     lines.push(line);
   });
+  branchTableGroups(managerExportEntries()).forEach(function (g) {
+    lines.push("مجموع فرع " + g.branch + ": " +
+      formatSar(branchTableTotal(g.rows)) + " ريال");
+  });
+  lines.push("المجموع الكلي: " +
+    formatSar(branchTableTotal(managerExportEntries())) + " ريال");
   var text = lines.join("\n");
   function done() { toast("تم نسخ متطلبات الفروع"); }
   if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2777,120 +3047,16 @@ function copyManager() {
   }
 }
 function drawManagerCanvas() {
-  var rows = mgrExportRows();
-  var width = 1080, pad = 48, cellPad = 16;
-  var branchWidth = 200, qtyWidth = 150, stateWidth = 230, amountWidth = 170;
-  var nameWidth = width - pad * 2 - branchWidth - qtyWidth -
-    stateWidth - amountWidth;
-  var nameX = pad, amountX = nameX + nameWidth,
-      stateX = amountX + amountWidth, branchX = stateX + stateWidth,
-      qtyX = branchX + branchWidth;
-  var cv = document.createElement("canvas");
-  var ctx = cv.getContext("2d");
-  var font = function (size, bold) {
-    return (bold ? "bold " : "") + size +
-      "px -apple-system, Tahoma, Arial, sans-serif";
-  };
-  var drawn = rows.map(function (r) {
-    ctx.font = font(40, false);
-    var nameLines = wrapLines(ctx, r.item || "", nameWidth - cellPad * 2);
-    var qtyLines = wrapLines(ctx, qtyDisplay(r.qty) || "—",
-                             qtyWidth - cellPad * 2);
-    var branchLines = wrapLines(ctx, r.branchName || "",
-                                branchWidth - cellPad * 2);
-    ctx.font = font(30, false);
-    var stateLines = wrapLines(ctx, mgrStateText(r),
-                               stateWidth - cellPad * 2);
-    var amountLines = wrapLines(ctx, mgrAmountText(r),
-                                amountWidth - cellPad * 2);
-    var meta = [];
-    if (r.needDate) meta.push("تاريخ الحاجة: " + r.needDate);
-    if (r.note) meta.push("ملاحظة: " + r.note);
-    ctx.font = font(30, false);
-    var noteLines = meta.length
-      ? wrapLines(ctx, meta.join(" — "), nameWidth - cellPad * 2) : [];
-    var h = Math.max(nameLines.length * 52 + noteLines.length * 40,
-                     qtyLines.length * 52, branchLines.length * 52,
-                     stateLines.length * 40, amountLines.length * 40, 52) +
-      cellPad * 2;
-    return { nameLines: nameLines, qtyLines: qtyLines,
-             branchLines: branchLines, stateLines: stateLines,
-             amountLines: amountLines, noteLines: noteLines, h: h };
-  });
-  var headerH = 52 + cellPad * 2;
-  var height = pad + 68 + 14 + 48 + 26 + headerH + pad;
-  drawn.forEach(function (row) { height += row.h; });
-  cv.width = width; cv.height = height;
-  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, width, height);
-  ctx.direction = "rtl";
-  var breaks = [], y = pad;
-  ctx.fillStyle = "#0b5a30"; ctx.font = font(54, true);
-  ctx.textAlign = "center";
-  ctx.fillText(mgrTitle(), width / 2, y + 56);
-  y += 68 + 14;
+  var entries = managerExportEntries();
   var d = new Date(), pp = function (n) { return (n < 10 ? "0" : "") + n; };
-  ctx.fillStyle = "#5a5a5a"; ctx.font = font(36, false);
-  ctx.fillText(d.getFullYear() + "/" + pp(d.getMonth() + 1) + "/" +
-               pp(d.getDate()), width / 2, y + 40);
-  y += 48 + 26;
-  var cols = [[qtyX, qtyWidth], [branchX, branchWidth],
-              [stateX, stateWidth], [amountX, amountWidth],
-              [nameX, nameWidth]];
-  function cellBorders(top, h) {
-    ctx.strokeStyle = "#bbb"; ctx.lineWidth = 2;
-    cols.forEach(function (c) { ctx.strokeRect(c[0], top, c[1], h); });
-  }
-  ctx.fillStyle = "#e7f3ec";
-  ctx.fillRect(pad, y, width - pad * 2, headerH);
-  cellBorders(y, headerH);
-  ctx.fillStyle = "#0b5a30"; ctx.font = font(38, true);
-  ctx.textAlign = "center";
-  ctx.fillText("الفرع", branchX + branchWidth / 2, y + cellPad + 44);
-  ctx.fillText("الكمية", qtyX + qtyWidth / 2, y + cellPad + 44);
-  ctx.fillText("الحالة", stateX + stateWidth / 2, y + cellPad + 44);
-  ctx.fillText("المبلغ", amountX + amountWidth / 2, y + cellPad + 44);
-  ctx.textAlign = "right";
-  ctx.fillText("اسم الصنف", amountX - cellPad, y + cellPad + 44);
-  y += headerH;
-  breaks.push(y);
-  drawn.forEach(function (row) {
-    cellBorders(y, row.h);
-    var ly = y + cellPad;
-    ctx.fillStyle = "#111"; ctx.font = font(40, false);
-    ctx.textAlign = "right";
-    row.nameLines.forEach(function (ln) {
-      ctx.fillText(ln, amountX - cellPad, ly + 44); ly += 52;
-    });
-    if (row.noteLines.length) {
-      ctx.fillStyle = "#5a5a5a"; ctx.font = font(30, false);
-      row.noteLines.forEach(function (ln) {
-        ctx.fillText(ln, amountX - cellPad, ly + 34); ly += 40;
-      });
-    }
-    ctx.fillStyle = "#111"; ctx.font = font(40, false);
-    ctx.textAlign = "center";
-    var cy = y + cellPad;
-    row.qtyLines.forEach(function (ln) {
-      ctx.fillText(ln, qtyX + qtyWidth / 2, cy + 44); cy += 52;
-    });
-    var by = y + cellPad;
-    row.branchLines.forEach(function (ln) {
-      ctx.fillText(ln, branchX + branchWidth / 2, by + 44); by += 52;
-    });
-    ctx.font = font(30, false);
-    var sy = y + cellPad;
-    row.stateLines.forEach(function (ln) {
-      ctx.fillText(ln, stateX + stateWidth / 2, sy + 34); sy += 40;
-    });
-    var ay = y + cellPad;
-    row.amountLines.forEach(function (ln) {
-      ctx.fillText(ln, amountX + amountWidth / 2, ay + 34); ay += 40;
-    });
-    y += row.h;
-    breaks.push(y);
-  });
-  cv._breaks = breaks;
-  return cv;
+  var unpriced = entries.filter(function (e) {
+    return e.amountValue === null;
+  }).length;
+  return drawBranchTablesCanvas(mgrTitle(),
+    d.getFullYear() + "/" + pp(d.getMonth() + 1) + "/" + pp(d.getDate()) +
+      " — " + entries.length + " صنف",
+    entries, true,
+    unpriced > 0 ? "المجموع للأصناف المسجل مبلغها فقط، وبقيت أصناف بلا مبلغ: " + unpriced : "");
 }
 function saveManagerPdf() {
   if (!mgrExportRows().length) { toast("لا طلبات لحفظ PDF"); return; }
@@ -2916,27 +3082,16 @@ function saveManagerPdf() {
   }
 }
 function printManager() {
-  var rows = mgrExportRows();
-  if (!rows.length) { toast("لا طلبات للطباعة"); return; }
+  var entries = managerExportEntries();
+  if (!entries.length) { toast("لا طلبات للطباعة"); return; }
   var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
-  var date = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
-  var h = "<h1>" + esc(mgrTitle()) + "</h1>" +
-    '<div class="branch">' + date + "</div>" +
-    "<table><tr><th>الفرع</th><th>اسم الصنف</th><th>الكمية</th>" +
-    "<th>الحالة</th><th>المبلغ</th></tr>";
-  rows.forEach(function (r) {
-    h += "<tr><td>" + esc(r.branchName || "") + "</td><td>" +
-      esc(r.item || "");
-    if (r.needDate)
-      h += '<div class="small">تاريخ الحاجة: ' + esc(r.needDate) + "</div>";
-    if (r.note)
-      h += '<div class="small">ملاحظة: ' + esc(r.note) + "</div>";
-    h += "</td><td>" + esc(qtyDisplay(r.qty) || "—") + "</td><td>" +
-      esc(mgrStateText(r)) + "</td><td>" + esc(mgrAmountText(r)) +
-      "</td></tr>";
-  });
-  h += "</table>";
-  $("printArea").innerHTML = h;
+  var date = d.getFullYear() + "/" + p(d.getMonth() + 1) + "/" + p(d.getDate());
+  var unpriced = entries.filter(function (e) {
+    return e.amountValue === null;
+  }).length;
+  $("printArea").innerHTML = branchTablesHtml(mgrTitle(),
+    date + " — " + entries.length + " صنف", entries, true,
+    unpriced > 0 ? "المجموع للأصناف المسجل مبلغها فقط، وبقيت أصناف بلا مبلغ: " + unpriced : "");
   window.print();
 }
 $("mgrCopyBtn").addEventListener("click", copyManager);
