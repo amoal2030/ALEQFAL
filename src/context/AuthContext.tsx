@@ -3003,6 +3003,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       branchId: data.branchId,
       date: cleanDate,
       period: data.period,
+      canonicalClosingId,
     });
 
     // Enforce strict Single-Closing-Per-Slot policy BEFORE constructing any batch or write:
@@ -3162,6 +3163,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             branchId: data.branchId,
             date: cleanDate,
             period: data.period,
+            canonicalClosingId,
           });
           const postRaceEval = evaluateShiftClosingSlotPolicy({
             slotClosings: freshSlotClosings,
@@ -3199,6 +3201,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         code: err?.code || '',
         message: err instanceof Error ? err.message : String(err),
       });
+      if (isPermissionDeniedError(err)) {
+        throw new Error(
+          `رفض النظام حفظ إقفال ${data.branchName} بتاريخ ${cleanDate} لعدم توفر الصلاحية اللازمة لهذا الحساب أو الفرع. لم يُحفظ شيء؛ يرجى التواصل مع مدير المؤسسة.`
+        );
+      }
       handleFirestoreError(err, OperationType.WRITE, `closings/${closingId}`);
     }
 
@@ -3283,6 +3290,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let nowIso = new Date().toISOString();
 
     try {
+      // Date correction must not move a closing into an occupied slot.
+      if (data.date?.trim()) {
+        const preSnap = await getDocFromServer(closingDocRef);
+        if (preSnap.exists()) {
+          const preExisting = preSnap.data() as ShiftClosing;
+          const targetDate = assertValidIsoCalendarDate(data.date).date;
+          if (targetDate !== preExisting.date) {
+            const targetSlotSnap = await getDocsFromServer(
+              query(
+                collection(db, 'closings'),
+                where('orgId', '==', preExisting.orgId),
+                where('branchId', '==', preExisting.branchId),
+                where('date', '==', targetDate),
+                where('period', '==', preExisting.period)
+              )
+            );
+            if (targetSlotSnap.docs.some((d) => d.id !== data.closingId)) {
+              throw new Error(
+                `لا يمكن نقل الإقفال إلى ${targetDate}؛ يوجد إقفال آخر لهذا الفرع في الفترة نفسها بذلك التاريخ.`
+              );
+            }
+          }
+        }
+      }
       await runTransaction(db, async (transaction) => {
         // 1. Read existing closing AND closingArchive inside transaction before any writes
         const closingSnap = await transaction.get(closingDocRef);

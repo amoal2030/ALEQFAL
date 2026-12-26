@@ -244,6 +244,39 @@ async function main() {
     assert.equal(res.isResubmission, false);
   });
 
+  await runTest('8b. Canonical ID occupied by date-corrected approved closing allows create with alternate ID', () => {
+    const correctedAway = makeClosing({ status: 'approved', date: '2026-11-22' });
+    const res = evaluateShiftClosingSlotPolicy({
+      slotClosings: [correctedAway],
+      canonicalClosingId: CANONICAL_ID,
+      actorUid: MUHAMMAD_UID,
+      branchName: BRANCH_NAME,
+      date: DATE,
+      period: PERIOD,
+    });
+    assert.equal(res.allowed, true);
+    if (!res.allowed) return;
+    assert.equal(res.mode, 'create_new');
+    assert.equal(res.targetClosingId, `${CANONICAL_ID}_alt`);
+
+    const altAlsoCorrected = makeClosing({
+      id: `${CANONICAL_ID}_alt`,
+      status: 'approved',
+      date: '2026-11-21',
+    });
+    const res2 = evaluateShiftClosingSlotPolicy({
+      slotClosings: [correctedAway, altAlsoCorrected],
+      canonicalClosingId: CANONICAL_ID,
+      actorUid: MUHAMMAD_UID,
+      branchName: BRANCH_NAME,
+      date: DATE,
+      period: PERIOD,
+    });
+    assert.equal(res2.allowed, true);
+    if (!res2.allowed) return;
+    assert.equal(res2.targetClosingId, `${CANONICAL_ID}_alt2`);
+  });
+
   await runTest('9. Review policy blocks approving a closing if another sibling closing in same slot is already approved', () => {
     const target = makeClosing({ id: 'cls_sibling_pending', status: 'pending_review' });
     const approvedSibling = makeClosing({ id: CANONICAL_ID, status: 'approved' });

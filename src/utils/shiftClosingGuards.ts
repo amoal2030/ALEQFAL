@@ -141,7 +141,16 @@ export function evaluateShiftClosingSlotPolicy(params: {
   date: string;
   period: 'morning' | 'evening';
 }): ShiftClosingSlotEvaluation {
-  const uniqueClosings = deduplicateSlotClosings(params.slotClosings);
+  const allClosings = deduplicateSlotClosings(params.slotClosings);
+  // A manager date correction keeps the document ID of the ORIGINAL date
+  // while changing its date field, so the canonical ID for this slot may be
+  // occupied by a closing that now belongs to a different date. Only
+  // closings whose date/period match this slot can block it; an out-of-slot
+  // occupant of the canonical ID just forces an alternate ID below, instead
+  // of an overwrite attempt that Firestore rules rightly deny.
+  const uniqueClosings = allClosings.filter(
+    (c) => c.date === params.date && c.period === params.period
+  );
   const periodIndef = formatPeriodArabic(params.period);
   const periodDef = formatPeriodDefiniteArabic(params.period);
 
@@ -214,11 +223,22 @@ export function evaluateShiftClosingSlotPolicy(params: {
     };
   }
 
-  // Priority 6: Empty slot — create single canonical closing document
+  // Priority 6: Empty slot — create single canonical closing document,
+  // unless that ID is occupied by an out-of-slot (date-corrected) closing.
+  const occupiedIds = new Set(allClosings.map((c) => c.id));
+  const candidates = [
+    params.canonicalClosingId,
+    `${params.canonicalClosingId}_alt`,
+    `${params.canonicalClosingId}_alt2`,
+    `${params.canonicalClosingId}_alt3`,
+  ];
+  const targetClosingId =
+    candidates.find((id) => !occupiedIds.has(id)) ||
+    `${params.canonicalClosingId}_alt4`;
   return {
     allowed: true,
     mode: 'create_new',
-    targetClosingId: params.canonicalClosingId,
+    targetClosingId,
     existingOwnClosing: null,
     isResubmission: false,
   };
@@ -363,6 +383,9 @@ export async function fetchSlotClosingsFromServer(params: {
   branchId: string;
   date: string;
   period: 'morning' | 'evening';
+  /** Canonical document ID for this slot; also fetched by id so a closing
+   * whose date was corrected away from this slot is seen as ID occupant. */
+  canonicalClosingId?: string;
   /** Optional override for deterministic unit tests */
   serverReader?: () => Promise<ShiftClosing[]>;
 }): Promise<ShiftClosing[]> {
@@ -385,6 +408,21 @@ export async function fetchSlotClosingsFromServer(params: {
     snap.forEach((docSnap) => {
       found.push(docSnap.data() as ShiftClosing);
     });
+    if (params.canonicalClosingId) {
+      const idQuery = query(
+        collection(params.db, 'closings'),
+        where('id', 'in', [
+          params.canonicalClosingId,
+          `${params.canonicalClosingId}_alt`,
+          `${params.canonicalClosingId}_alt2`,
+          `${params.canonicalClosingId}_alt3`,
+        ])
+      );
+      const idSnap = await getDocsFromServer(idQuery);
+      idSnap.forEach((docSnap) => {
+        found.push(docSnap.data() as ShiftClosing);
+      });
+    }
     return deduplicateSlotClosings(found);
   } catch (err) {
     if (err instanceof ShiftClosingBusinessError) {
