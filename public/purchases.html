@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المشتريات 4.15</title>
-<meta name="version" content="4.15">
+<title>المشتريات 4.19</title>
+<meta name="version" content="4.19">
 <meta name="theme-color" content="#0b6b3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -102,15 +102,15 @@
   .worker-square .sq-title { font-size: 17px; font-weight: 800; color: #08542d; }
   .worker-square .sq-count { font-size: 26px; font-weight: 800; color: #0b6b3a; line-height: 1.2; }
   .worker-square .sq-sub { font-size: 13px; font-weight: 400; color: #4c5b51; }
-  #workerArea .card h2 { font-size: 17px; }
-  #workerArea label { font-size: 15px; }
-  #workerArea input, #workerArea button { font-size: 15px; }
-  #workerArea .section-title { font-size: 17px; }
-  #workerArea .req-item { font-size: 15px; }
-  #workerArea .req-meta, #workerArea .hint { font-size: 13px; }
-  #workerArea .price { font-size: 15px; }
-  #workerArea .total { font-size: 17px; }
-  #workerArea .status { font-size: 14px; }
+  #workerArea .card h2, #managerArea .card h2 { font-size: 17px; }
+  #workerArea label, #managerArea label { font-size: 15px; }
+  #workerArea input, #workerArea button, #managerArea input, #managerArea button { font-size: 15px; }
+  #workerArea .section-title, #managerArea .section-title { font-size: 17px; }
+  #workerArea .req-item, #managerArea .req-item { font-size: 15px; }
+  #workerArea .req-meta, #workerArea .hint, #managerArea .req-meta, #managerArea .hint { font-size: 13px; }
+  #workerArea .price, #managerArea .price { font-size: 15px; }
+  #workerArea .total, #managerArea .total { font-size: 17px; }
+  #workerArea .status, #managerArea .status { font-size: 14px; }
   .unit-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
   button.unit-btn { margin-top: 0; padding: 10px 2px; font-size: 14px; line-height: 1.5;
     background: #dceee2; color: #08542d; border-color: #b9d2c1; }
@@ -144,13 +144,14 @@
   </section>
 
   <section class="card" id="loginCard" hidden>
-    <h2>دخول الفرع</h2>
-    <label for="codeInput">رمز الفرع (8 أرقام)</label>
+    <h2 id="loginTitle">دخول الفرع</h2>
+    <label for="codeInput" id="codeLabel">رمز الفرع (8 أرقام)</label>
     <input id="codeInput" type="password" inputmode="numeric" autocomplete="one-time-code"
            maxlength="8" placeholder="مثال: 12345678" dir="ltr" style="text-align:center;letter-spacing:4px">
     <div class="status" id="loginStatus" aria-live="polite"></div>
     <button class="primary" id="enterBtn" type="button">دخول الفرع</button>
-    <p class="hint">الرمز يعطيك إياه صاحب المحلات، ولا يطّلع فرع على متطلبات فرع آخر.</p>
+    <p class="hint" id="loginHint">الرمز يعطيك إياه صاحب المحلات، ولا يطّلع فرع على متطلبات فرع آخر.</p>
+    <button id="managerLoginBtn" type="button">دخول مسؤول المشتريات</button>
   </section>
 
   <section id="workerArea" hidden>
@@ -241,6 +242,27 @@
 
     <button id="refreshBtn" type="button">تحديث القائمة</button>
     <button id="logoutBtn" type="button">خروج</button>
+  </section>
+
+  <section id="managerArea" hidden>
+    <div class="worker-squares">
+      <button type="button" class="worker-square" data-mtab="veg">
+        <span class="sq-title">طلبات خضروات وفواكه</span>
+        <span class="sq-count" id="mgrVegCount">…</span>
+        <span class="sq-sub">طلبًا بانتظار الشراء</span></button>
+      <button type="button" class="worker-square" data-mtab="food">
+        <span class="sq-title">طلبات المواد الغذائية</span>
+        <span class="sq-count" id="mgrFoodCount">…</span>
+        <span class="sq-sub">طلبًا بانتظار الشراء</span></button>
+    </div>
+    <div class="row">
+      <button type="button" id="mgrCopyBtn">نسخ</button>
+      <button type="button" id="mgrPdfBtn">حفظ PDF</button>
+      <button type="button" id="mgrPrintBtn">طباعة</button>
+    </div>
+    <div id="mgrListBox"></div>
+    <button id="mgrRefreshBtn" type="button">تحديث القائمة</button>
+    <button id="mgrLogoutBtn" type="button">خروج</button>
   </section>
 </main>
 
@@ -455,6 +477,7 @@ function sha256Hex(ascii) {
   return result;
 }
 function codeHash(code) { return sha256Hex("purchases-branch:" + code.trim()); }
+function managerCodeHash(code) { return sha256Hex("purchases-manager:" + code.trim()); }
 /*SHA256_END*/
 
 // ---------- الشبكة والجلسة ----------
@@ -522,7 +545,11 @@ function uid() { return localStorage.getItem("purchases.uid") || ""; }
 // ---------- Firestore REST ----------
 function fieldsOf(map) {
   var f = {};
-  Object.keys(map).forEach(function (k) { f[k] = { stringValue: String(map[k]) }; });
+  Object.keys(map).forEach(function (k) {
+    f[k] = (k === "amountHalalas" || k === "order")
+      ? { integerValue: String(map[k]) }
+      : { stringValue: String(map[k]) };
+  });
   return { fields: f };
 }
 function parseDoc(doc) {
@@ -564,6 +591,20 @@ function deleteDoc(path) {
   }).then(function (r) {
     if (path.indexOf("purchasesInventory/") === 0) cacheInventoryAt = 0;
     return r;
+  });
+}
+function listCollection(collection) {
+  return ensureToken().then(function () {
+    var out = [];
+    function page(token) {
+      var url = FS + "/" + collection + "?pageSize=300" +
+        (token ? "&pageToken=" + encodeURIComponent(token) : "");
+      return http("GET", url, null, true).then(function (r) {
+        (r.documents || []).forEach(function (d) { out.push(parseDoc(d)); });
+        return r.nextPageToken ? page(r.nextPageToken) : out;
+      });
+    }
+    return page("");
   });
 }
 function queryEq(collection, field, value) {
@@ -687,9 +728,26 @@ function nowStamp() {
 function formatSar(halalas) { return (halalas / 100).toFixed(2); }
 
 // ---------- الشاشات ----------
+var loginMode = "branch";
+function setLoginMode(mode) {
+  loginMode = mode;
+  var mgr = mode === "manager";
+  $("loginTitle").textContent = mgr ? "دخول مسؤول المشتريات" : "دخول الفرع";
+  $("codeLabel").textContent = mgr
+    ? "رمز مسؤول المشتريات (8 أرقام)" : "رمز الفرع (8 أرقام)";
+  $("enterBtn").textContent = mgr ? "دخول المسؤول" : "دخول الفرع";
+  $("loginHint").textContent = mgr
+    ? "الرمز يعطيك إياه صاحب المحلات على الخاص."
+    : "الرمز يعطيك إياه صاحب المحلات، ولا يطّلع فرع على متطلبات فرع آخر.";
+  $("managerLoginBtn").textContent = mgr
+    ? "رجوع لدخول الفرع" : "دخول مسؤول المشتريات";
+  setStatus("loginStatus", "", false);
+}
 function showLogin(msg) {
   $("loginCard").hidden = false;
   $("workerArea").hidden = true;
+  $("managerArea").hidden = true;
+  setLoginMode("branch");
   $("headTitle").textContent = "متطلبات الفروع";
   $("headSub").innerHTML = "كل فرع يسجّل متطلباته بنفسه قبل الشراء، برمزه الخاص.<br>خضروات وفواكه ومواد غذائية، بدون مبلغ.";
   if (msg) setStatus("loginStatus", msg, true);
@@ -763,6 +821,7 @@ function showWorker() {
   $("headSub").textContent = "سجّل خضروات وفواكه ومواد غذائية بدون مبلغ، والسعر يسجّله صاحب المحلات ويظهر لك بعد الشراء";
 }
 function logout() {
+  localStorage.removeItem("purchases.mode");
   localStorage.removeItem("purchases.branchKey");
   localStorage.removeItem("purchases.branchName");
   localStorage.removeItem("purchases.refreshToken");
@@ -778,14 +837,43 @@ function normalizeCode(s) {
     return String("٠١٢٣٤٥٦٧٨٩".indexOf(c));
   }).replace(/\s+/g, "");
 }
+$("managerLoginBtn").addEventListener("click", function () {
+  setLoginMode(loginMode === "manager" ? "branch" : "manager");
+  $("codeInput").value = "";
+});
 $("enterBtn").addEventListener("click", function () {
   var entered = normalizeCode($("codeInput").value);
   if (!/^\d{8}$/.test(entered)) {
-    setStatus("loginStatus", "اكتب رمز الفرع من 8 أرقام.", true);
+    setStatus("loginStatus", loginMode === "manager"
+      ? "اكتب رمز المسؤول من 8 أرقام." : "اكتب رمز الفرع من 8 أرقام.", true);
     return;
   }
   setStatus("loginStatus", "جارٍ الدخول…", false);
   $("enterBtn").disabled = true;
+  if (loginMode === "manager") {
+    ensureToken().then(function () {
+      var mhash = managerCodeHash(entered);
+      return getDoc("purchasesManagerCodes/" + mhash).then(function (mgr) {
+        if (!mgr) throw new Error("AR:الرمز غير صحيح، تأكد منه وحاول مرة ثانية.");
+        return setDoc("purchasesMembers/" + uid(), {
+          branchKey: "__manager__", branchName: "مسؤول المشتريات",
+          role: "manager", codeHash: mhash
+        }).then(function () {
+          localStorage.setItem("purchases.mode", "manager");
+          localStorage.removeItem("purchases.branchKey");
+          localStorage.removeItem("purchases.branchName");
+          branchKey = ""; branchName = "";
+          $("codeInput").value = "";
+          setStatus("loginStatus", "", false);
+          showManager();
+          loadManager(false);
+        });
+      });
+    }).catch(function (e) {
+      setStatus("loginStatus", arabicError(e), true);
+    }).then(function () { $("enterBtn").disabled = false; });
+    return;
+  }
   ensureToken().then(function () {
     var hash = codeHash(entered);
     return getDoc("purchasesBranches/" + hash).then(function (branch) {
@@ -795,6 +883,7 @@ $("enterBtn").addEventListener("click", function () {
       }).then(function () {
         branchKey = branch.branchKey;
         branchName = branch.name || "";
+        localStorage.removeItem("purchases.mode");
         localStorage.setItem("purchases.branchKey", branchKey);
         localStorage.setItem("purchases.branchName", branchName);
         $("codeInput").value = "";
@@ -2279,8 +2368,363 @@ function archivePrinted(printed, doneMsg) {
 buildUnitPicker("qtyUnits", "qtyInput");
 buildUnitPicker("invQtyUnits", "invQtyInput");
 
+// ---------- مسؤول المشتريات: كل الفروع للشراء والتسعير ----------
+// يرى طلبات كل الفروع، يعمل «تم الشراء» ويسجّل المبالغ وينسخ
+// ويطبع ويحفظ PDF، دون رموز الفروع. النسخ والطباعة وحفظ PDF
+// عند المسؤول لا تحذف شيئًا، مثل صاحب المحلات.
+var mgrSection = "خضروات وفواكه";
+var mgrReqs = [], mgrAmounts = {};
+function showManager() {
+  $("loginCard").hidden = true;
+  $("workerArea").hidden = true;
+  $("managerArea").hidden = false;
+  $("headTitle").textContent = "المشتريات — مسؤول المشتريات";
+  $("headSub").textContent = "طلبات كل الفروع للشراء والتسعير";
+}
+function mgrPending() {
+  return mgrReqs.filter(function (r) {
+    return r.status === "pending" && sectionMatches(r.section, mgrSection);
+  }).sort(function (a, b) {
+    return (a.branchName || "").localeCompare(b.branchName || "", "ar") ||
+      (a.createdAt || "").localeCompare(b.createdAt || "");
+  });
+}
+function mgrHasAmount(r) {
+  var a = mgrAmounts[r._id];
+  return a !== undefined && a !== "" && !isNaN(parseInt(a, 10));
+}
+function loadManager(withToast) {
+  if (withToast) toast("جارٍ تحديث القائمة…");
+  return Promise.all([
+    listCollection("purchasesRequests"),
+    listCollection("purchasesAmounts")
+  ]).then(function (res) {
+    mgrReqs = res[0];
+    mgrAmounts = {};
+    res[1].forEach(function (a) { mgrAmounts[a._id] = a.amountHalalas || ""; });
+    renderManager();
+  }).catch(function (e) { toast(arabicError(e)); });
+}
+function mgrItemCard(r) {
+  var bought = r.status === "bought" || r.status === "archived";
+  var amount = mgrAmounts[r._id];
+  var h = '<section class="card"><div class="req-item">' +
+    esc(r.branchName || "") + " — " + esc(r.item || "") +
+    (r.qty ? " — " + esc(qtyDisplay(r.qty)) : "") + "</div>" +
+    requestMeta(r);
+  if (mgrHasAmount(r))
+    h += '<div class="price">المبلغ: ' +
+      formatSar(parseInt(amount, 10)) + " ريال</div>";
+  else if (bought)
+    h += '<div class="req-meta">المبلغ غير مسجل بعد</div>';
+  h += '<div class="row">' +
+    (r.status === "archived" ? "" :
+      '<button type="button" data-mtoggle="' + esc(r._id) + '">' +
+      (bought ? "إرجاع لانتظار الشراء" : "تم الشراء ✓") + "</button>") +
+    (r.status === "archived" ? "" :
+      '<button type="button" data-mdel="' + esc(r._id) + '">حذف</button>') +
+    "</div>" +
+    '<div class="row"><input type="text" inputmode="decimal" ' +
+    'placeholder="المبلغ بالريال (مثال: 150.50)" id="mamt-' + esc(r._id) +
+    '" value="' + (mgrHasAmount(r) ? formatSar(parseInt(amount, 10)) : "") +
+    '"><button type="button" data-mamt="' + esc(r._id) +
+    '">سجّل المبلغ</button></div></section>';
+  return h;
+}
+function renderManager() {
+  $("mgrVegCount").textContent = mgrReqs.filter(function (r) {
+    return r.status === "pending" && sectionMatches(r.section, "خضروات وفواكه");
+  }).length;
+  $("mgrFoodCount").textContent = mgrReqs.filter(function (r) {
+    return r.status === "pending" && r.section === "مواد غذائية";
+  }).length;
+  var pending = mgrPending();
+  var boughtNoAmount = mgrReqs.filter(function (r) {
+    return (r.status === "bought" || r.status === "archived") &&
+      sectionMatches(r.section, mgrSection) && !mgrHasAmount(r);
+  });
+  var boughtPriced = mgrReqs.filter(function (r) {
+    return (r.status === "bought" || r.status === "archived") &&
+      sectionMatches(r.section, mgrSection) && mgrHasAmount(r);
+  });
+  var h = '<h2 class="section-title">متطلبات الفروع قبل الشراء — ' +
+    esc(mgrSection) + " (" + pending.length + ")</h2>";
+  if (!pending.length)
+    h += '<section class="card"><p class="hint">لا طلبات بانتظار الشراء.</p></section>';
+  var lastBranch = null;
+  pending.forEach(function (r) {
+    if (r.branchName !== lastBranch) {
+      lastBranch = r.branchName;
+      h += '<h2 class="section-title">' + esc(lastBranch || "") + "</h2>";
+    }
+    h += mgrItemCard(r);
+  });
+  if (boughtNoAmount.length) {
+    h += '<h2 class="section-title">تم شراؤها بانتظار تسجيل المبلغ (' +
+      boughtNoAmount.length + ")</h2>";
+    boughtNoAmount.forEach(function (r) { h += mgrItemCard(r); });
+  }
+  if (boughtPriced.length) {
+    var total = 0;
+    boughtPriced.forEach(function (r) {
+      total += parseInt(mgrAmounts[r._id], 10) || 0;
+    });
+    h += '<h2 class="section-title">تم شراؤها وسُجّل مبلغها (' +
+      boughtPriced.length + ")</h2>";
+    boughtPriced.forEach(function (r) { h += mgrItemCard(r); });
+    h += '<div class="total">المجموع: ' + formatSar(total) + " ريال</div>";
+  }
+  $("mgrListBox").innerHTML = h;
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-mtoggle]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var r = mgrReqs.filter(function (x) {
+          return x._id === btn.getAttribute("data-mtoggle");
+        })[0];
+        if (!r) return;
+        var data = {};
+        Object.keys(r).forEach(function (k) {
+          if (k.charAt(0) !== "_") data[k] = r[k];
+        });
+        data.status = r.status === "pending" ? "bought" : "pending";
+        if (data.status === "bought") {
+          var d = new Date(), p = function (n) {
+            return (n < 10 ? "0" : "") + n;
+          };
+          data.boughtAt = d.getFullYear() + "-" + p(d.getMonth() + 1) +
+            "-" + p(d.getDate());
+        }
+        setDoc("purchasesRequests/" + r._id, data)
+          .then(function () {
+            toast(data.status === "bought" ? "تم الشراء ✓" : "أُرجع لانتظار الشراء");
+            loadManager(false);
+          })
+          .catch(function (e) { toast(arabicError(e)); });
+      });
+    });
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-mamt]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-mamt");
+        var r = mgrReqs.filter(function (x) { return x._id === id; })[0];
+        var input = $("mamt-" + id);
+        var value = parseFloat(String(input.value || "").replace(",", "."));
+        if (!r || isNaN(value) || value < 0) {
+          toast("اكتب المبلغ بالريال أولًا");
+          return;
+        }
+        setDoc("purchasesAmounts/" + id, {
+          amountHalalas: Math.round(value * 100),
+          branchKey: r.branchKey || "", item: r.item || ""
+        }).then(function () {
+          toast("تم حفظ المبلغ");
+          loadManager(false);
+        }).catch(function (e) { toast(arabicError(e)); });
+      });
+    });
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-mdel]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-mdel");
+        confirmDialog("حذف هذا الطلب نهائيًا؟", "نعم، احذف", "لا")
+          .then(function (yes) {
+            if (!yes) return;
+            deleteDoc("purchasesRequests/" + id)
+              .then(function () {
+                return deleteDoc("purchasesAmounts/" + id)
+                  .catch(function () {});
+              })
+              .then(function () { toast("تم حذف الطلب"); loadManager(false); })
+              .catch(function (e) { toast(arabicError(e)); });
+          });
+      });
+    });
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-mtab]"),
+  function (b) {
+    b.addEventListener("click", function () {
+      mgrSection = b.getAttribute("data-mtab") === "food"
+        ? "مواد غذائية" : "خضروات وفواكه";
+      renderManager();
+    });
+  });
+$("mgrRefreshBtn").addEventListener("click", function () { loadManager(true); });
+$("mgrLogoutBtn").addEventListener("click", logout);
+function mgrTitle() {
+  return "متطلبات الفروع قبل الشراء — " + mgrSection;
+}
+function copyManager() {
+  var rows = mgrPending();
+  if (!rows.length) { toast("لا طلبات بانتظار الشراء"); return; }
+  var lines = [mgrTitle()];
+  var lastBranch = null;
+  rows.forEach(function (r) {
+    if (r.branchName !== lastBranch) {
+      lastBranch = r.branchName;
+      lines.push("", (lastBranch || "") + ":");
+    }
+    var q = qtyDisplay(r.qty);
+    var line = (q ? q + " — " : "") + (r.item || "");
+    if (r.needDate) line += " — تاريخ الحاجة: " + r.needDate;
+    if (r.note) line += " — ملاحظة: " + r.note;
+    lines.push(line);
+  });
+  var text = lines.join("\n");
+  function done() { toast("تم نسخ متطلبات الفروع"); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(function () {
+      fallbackCopy(text); done();
+    });
+  } else {
+    fallbackCopy(text); done();
+  }
+}
+function drawManagerCanvas() {
+  var rows = mgrPending();
+  var width = 1080, pad = 48, cellPad = 16;
+  var branchWidth = 300, qtyWidth = 220;
+  var nameWidth = width - pad * 2 - branchWidth - qtyWidth;
+  var nameX = pad, qtyX = nameX + nameWidth, branchX = qtyX + qtyWidth;
+  var cv = document.createElement("canvas");
+  var ctx = cv.getContext("2d");
+  var font = function (size, bold) {
+    return (bold ? "bold " : "") + size +
+      "px -apple-system, Tahoma, Arial, sans-serif";
+  };
+  var drawn = rows.map(function (r) {
+    ctx.font = font(40, false);
+    var nameLines = wrapLines(ctx, r.item || "", nameWidth - cellPad * 2);
+    var qtyLines = wrapLines(ctx, qtyDisplay(r.qty) || "—",
+                             qtyWidth - cellPad * 2);
+    var branchLines = wrapLines(ctx, r.branchName || "",
+                                branchWidth - cellPad * 2);
+    var meta = [];
+    if (r.needDate) meta.push("تاريخ الحاجة: " + r.needDate);
+    if (r.note) meta.push("ملاحظة: " + r.note);
+    ctx.font = font(30, false);
+    var noteLines = meta.length
+      ? wrapLines(ctx, meta.join(" — "), nameWidth - cellPad * 2) : [];
+    var h = Math.max(nameLines.length * 52 + noteLines.length * 40,
+                     qtyLines.length * 52, branchLines.length * 52, 52) +
+      cellPad * 2;
+    return { nameLines: nameLines, qtyLines: qtyLines,
+             branchLines: branchLines, noteLines: noteLines, h: h };
+  });
+  var headerH = 52 + cellPad * 2;
+  var height = pad + 68 + 14 + 48 + 26 + headerH + pad;
+  drawn.forEach(function (row) { height += row.h; });
+  cv.width = width; cv.height = height;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, width, height);
+  ctx.direction = "rtl";
+  var breaks = [], y = pad;
+  ctx.fillStyle = "#0b5a30"; ctx.font = font(54, true);
+  ctx.textAlign = "center";
+  ctx.fillText(mgrTitle(), width / 2, y + 56);
+  y += 68 + 14;
+  var d = new Date(), pp = function (n) { return (n < 10 ? "0" : "") + n; };
+  ctx.fillStyle = "#5a5a5a"; ctx.font = font(36, false);
+  ctx.fillText(d.getFullYear() + "/" + pp(d.getMonth() + 1) + "/" +
+               pp(d.getDate()), width / 2, y + 40);
+  y += 48 + 26;
+  var cols = [[branchX, branchWidth], [qtyX, qtyWidth], [nameX, nameWidth]];
+  function cellBorders(top, h) {
+    ctx.strokeStyle = "#bbb"; ctx.lineWidth = 2;
+    cols.forEach(function (c) { ctx.strokeRect(c[0], top, c[1], h); });
+  }
+  ctx.fillStyle = "#e7f3ec";
+  ctx.fillRect(pad, y, width - pad * 2, headerH);
+  cellBorders(y, headerH);
+  ctx.fillStyle = "#0b5a30"; ctx.font = font(38, true);
+  ctx.textAlign = "center";
+  ctx.fillText("الفرع", branchX + branchWidth / 2, y + cellPad + 44);
+  ctx.fillText("الكمية", qtyX + qtyWidth / 2, y + cellPad + 44);
+  ctx.textAlign = "right";
+  ctx.fillText("اسم الصنف", qtyX - cellPad, y + cellPad + 44);
+  y += headerH;
+  breaks.push(y);
+  drawn.forEach(function (row) {
+    cellBorders(y, row.h);
+    var ly = y + cellPad;
+    ctx.fillStyle = "#111"; ctx.font = font(40, false);
+    ctx.textAlign = "right";
+    row.nameLines.forEach(function (ln) {
+      ctx.fillText(ln, qtyX - cellPad, ly + 44); ly += 52;
+    });
+    if (row.noteLines.length) {
+      ctx.fillStyle = "#5a5a5a"; ctx.font = font(30, false);
+      row.noteLines.forEach(function (ln) {
+        ctx.fillText(ln, qtyX - cellPad, ly + 34); ly += 40;
+      });
+    }
+    ctx.fillStyle = "#111"; ctx.font = font(40, false);
+    ctx.textAlign = "center";
+    var cy = y + cellPad;
+    row.qtyLines.forEach(function (ln) {
+      ctx.fillText(ln, qtyX + qtyWidth / 2, cy + 44); cy += 52;
+    });
+    var by = y + cellPad;
+    row.branchLines.forEach(function (ln) {
+      ctx.fillText(ln, branchX + branchWidth / 2, by + 44); by += 52;
+    });
+    y += row.h;
+    breaks.push(y);
+  });
+  cv._breaks = breaks;
+  return cv;
+}
+function saveManagerPdf() {
+  if (!mgrPending().length) { toast("لا طلبات بانتظار الشراء"); return; }
+  var blob;
+  try { blob = buildPdfFromCanvas(drawManagerCanvas()); }
+  catch (e) { toast("تعذّر تجهيز PDF"); return; }
+  var fileName = "متطلبات-الفروع-قبل-الشراء-" +
+    mgrSection.replace(/ /g, "-") + ".pdf";
+  var file = null;
+  try { file = new File([blob], fileName, { type: blob.type }); } catch (e) {}
+  if (file && navigator.share && navigator.canShare &&
+      navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: mgrTitle() })
+      .then(function () { toast("تم حفظ أو إرسال PDF"); })
+      .catch(function () {});
+  } else {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = fileName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    toast("تم حفظ PDF");
+  }
+}
+function printManager() {
+  var rows = mgrPending();
+  if (!rows.length) { toast("لا طلبات بانتظار الشراء"); return; }
+  var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+  var date = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  var h = "<h1>" + esc(mgrTitle()) + "</h1>" +
+    '<div class="branch">' + date + "</div>" +
+    "<table><tr><th>الفرع</th><th>اسم الصنف</th><th>الكمية</th></tr>";
+  rows.forEach(function (r) {
+    h += "<tr><td>" + esc(r.branchName || "") + "</td><td>" +
+      esc(r.item || "");
+    if (r.needDate)
+      h += '<div class="small">تاريخ الحاجة: ' + esc(r.needDate) + "</div>";
+    if (r.note)
+      h += '<div class="small">ملاحظة: ' + esc(r.note) + "</div>";
+    h += "</td><td>" + esc(qtyDisplay(r.qty) || "—") + "</td></tr>";
+  });
+  h += "</table>";
+  $("printArea").innerHTML = h;
+  window.print();
+}
+$("mgrCopyBtn").addEventListener("click", copyManager);
+$("mgrPdfBtn").addEventListener("click", saveManagerPdf);
+$("mgrPrintBtn").addEventListener("click", printManager);
+
 // ---------- البداية ----------
-if (branchKey) {
+if (localStorage.getItem("purchases.mode") === "manager") {
+  showManager();
+  loadManager(false);
+} else if (branchKey) {
   showWorker();
   loadList(false);
 } else {
