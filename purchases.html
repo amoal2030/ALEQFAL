@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المشتريات 4.19</title>
-<meta name="version" content="4.19">
+<title>المشتريات 4.20</title>
+<meta name="version" content="4.20">
 <meta name="theme-color" content="#0b6b3a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -254,8 +254,12 @@
         <span class="sq-title">طلبات المواد الغذائية</span>
         <span class="sq-count" id="mgrFoodCount">…</span>
         <span class="sq-sub">طلبًا بانتظار الشراء</span></button>
+      <button type="button" class="worker-square" data-mtab="inventory">
+        <span class="sq-title">جرد البضاعة</span>
+        <span class="sq-count" id="mgrInvCount">…</span>
+        <span class="sq-sub">صنفًا في الجرد</span></button>
     </div>
-    <div class="row">
+    <div class="row" id="mgrExportRow">
       <button type="button" id="mgrCopyBtn">نسخ</button>
       <button type="button" id="mgrPdfBtn">حفظ PDF</button>
       <button type="button" id="mgrPrintBtn">طباعة</button>
@@ -1486,10 +1490,11 @@ function inventoryTotals(rows) {
   });
   return { total: total, unvalued: unvalued };
 }
+var invExportBranch = "";
 function inventoryCopyText(section, rows, full) {
   var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
   var lines = [(full ? "الجرد الكامل" : "جرد البضاعة — " + section) +
-      " — " + branchName,
+      " — " + (invExportBranch || branchName),
     "التاريخ: " + d.getFullYear() + "/" + p(d.getMonth() + 1) + "/" +
       p(d.getDate())];
   function itemLine(r) {
@@ -1551,10 +1556,12 @@ function deleteInventoryRows(rows, doneMsg) {
   });
   chain.then(function () {
     toast(doneMsg);
-    loadList(false);
+    if (localStorage.getItem("purchases.mode") === "manager") loadManager(false);
+    else loadList(false);
   }).catch(function (e) {
     toast(arabicError(e));
-    loadList(false);
+    if (localStorage.getItem("purchases.mode") === "manager") loadManager(false);
+    else loadList(false);
   });
 }
 function askDeleteInventory(rows, askText, doneMsg) {
@@ -1658,7 +1665,7 @@ function drawInventoryCanvas(section, rows, full) {
   y += 68 + 14;
   var d = new Date(), pp = function (n) { return (n < 10 ? "0" : "") + n; };
   ctx.fillStyle = "#5a5a5a"; ctx.font = font(36, false);
-  ctx.fillText(branchName + " — " + d.getFullYear() + "/" +
+  ctx.fillText((invExportBranch || branchName) + " — " + d.getFullYear() + "/" +
                pp(d.getMonth() + 1) + "/" + pp(d.getDate()),
                width / 2, y + 40);
   y += 48 + 26;
@@ -1862,7 +1869,7 @@ function printInventory(section, rows, full) {
     var date = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
     var h = "<h1>" + (full ? "الجرد الكامل"
         : "جرد البضاعة — " + esc(section)) + "</h1>" +
-      '<div class="branch">' + esc(branchName) + " — " + date + "</div>" +
+      '<div class="branch">' + esc(invExportBranch || branchName) + " — " + date + "</div>" +
       "<table><tr><th>اسم الصنف</th><th>الكمية الموجودة</th>" +
       "<th>السعر</th><th>القيمة</th></tr>";
     var printLastSec = null;
@@ -2373,13 +2380,14 @@ buildUnitPicker("invQtyUnits", "invQtyInput");
 // ويطبع ويحفظ PDF، دون رموز الفروع. النسخ والطباعة وحفظ PDF
 // عند المسؤول لا تحذف شيئًا، مثل صاحب المحلات.
 var mgrSection = "خضروات وفواكه";
-var mgrReqs = [], mgrAmounts = {};
+var mgrTab = "veg";
+var mgrReqs = [], mgrAmounts = {}, mgrInventory = [];
 function showManager() {
   $("loginCard").hidden = true;
   $("workerArea").hidden = true;
   $("managerArea").hidden = false;
   $("headTitle").textContent = "المشتريات — مسؤول المشتريات";
-  $("headSub").textContent = "طلبات كل الفروع للشراء والتسعير";
+  $("headSub").textContent = "طلبات كل الفروع وجرد المحلات للشراء والتسعير";
 }
 function mgrPending() {
   return mgrReqs.filter(function (r) {
@@ -2397,11 +2405,13 @@ function loadManager(withToast) {
   if (withToast) toast("جارٍ تحديث القائمة…");
   return Promise.all([
     listCollection("purchasesRequests"),
-    listCollection("purchasesAmounts")
+    listCollection("purchasesAmounts"),
+    listCollection("purchasesInventory").catch(function () { return []; })
   ]).then(function (res) {
     mgrReqs = res[0];
     mgrAmounts = {};
     res[1].forEach(function (a) { mgrAmounts[a._id] = a.amountHalalas || ""; });
+    mgrInventory = res[2] || [];
     renderManager();
   }).catch(function (e) { toast(arabicError(e)); });
 }
@@ -2431,7 +2441,161 @@ function mgrItemCard(r) {
     '">سجّل المبلغ</button></div></section>';
   return h;
 }
+function mgrPriced(r) {
+  return /^\d+(?:\.\d+)?$/.test(String(r.price || "").trim());
+}
+function mgrInvExportButtons(branch, section, rows, full, key) {
+  return '<div class="row"><button type="button" data-minvexport="copy" data-minvkey="' +
+    esc(key) + '">' + (full ? "نسخ الجرد الكامل" : "نسخ الجرد") + '</button>' +
+    '<button type="button" data-minvexport="image" data-minvkey="' + esc(key) + '">' +
+    (full ? "صورة الجرد الكامل" : "صورة الجرد") + '</button></div>' +
+    '<div class="row"><button type="button" data-minvexport="pdf" data-minvkey="' +
+    esc(key) + '">حفظ PDF</button>' +
+    '<button type="button" data-minvexport="print" data-minvkey="' + esc(key) + '">' +
+    (full ? "طباعة الجرد الكامل" : "طباعة الجرد") + "</button></div>";
+}
+var mgrInvExports = {};
+function renderManagerInventory() {
+  $("mgrExportRow").hidden = true;
+  var inv = mgrInventory.slice().sort(function (a, b) {
+    return String(a.item || "").localeCompare(String(b.item || ""), "ar");
+  });
+  var h = '<h2 class="section-title">جرد البضاعة (' + inv.length + ")</h2>";
+  if (!inv.length)
+    h += '<section class="card"><p class="hint">لا جرد مسجل بعد من الفروع.</p></section>';
+  mgrInvExports = {};
+  var branches = [];
+  inv.forEach(function (r) {
+    var b = r.branchName || "فرع غير معروف";
+    if (branches.indexOf(b) < 0) branches.push(b);
+  });
+  branches.sort(function (a, b) { return a.localeCompare(b, "ar"); });
+  branches.forEach(function (branch, bi) {
+    var branchInv = inv.filter(function (r) {
+      return (r.branchName || "فرع غير معروف") === branch;
+    });
+    var bt = inventoryTotals(branchInv);
+    h += '<h2 class="section-title">' + esc(branch) + "</h2>";
+    if (bt.total > 0)
+      h += '<div class="total">مجموع قيمة جرد الفرع: ' +
+        bt.total.toFixed(2) + " ريال</div>";
+    var fullKey = "full-" + bi;
+    mgrInvExports[fullKey] = { branch: branch, section: "الجرد الكامل",
+      rows: sortedFullInventory(branchInv), full: true };
+    h += '<section class="card"><h2 class="section-title">الجرد الكامل للفرع — القسمان معًا (' +
+      branchInv.length + ")</h2>" +
+      mgrInvExportButtons(branch, "الجرد الكامل", branchInv, true, fullKey) +
+      "</section>";
+    inventorySectionOrder(branchInv).forEach(function (section, si) {
+      var secInv = inventorySectionRows(branchInv, section);
+      var st = inventoryTotals(secInv);
+      var key = "sec-" + bi + "-" + si;
+      mgrInvExports[key] = { branch: branch, section: section,
+        rows: secInv, full: false };
+      h += '<h2 class="section-title">' + esc(section) + " (" +
+        secInv.length + ")</h2>";
+      if (st.total > 0)
+        h += '<div class="total">مجموع قيمة جرد القسم: ' +
+          st.total.toFixed(2) + " ريال</div>";
+      h += '<section class="card">' +
+        mgrInvExportButtons(branch, section, secInv, false, key) + "</section>";
+      secInv.forEach(function (r) {
+        var meta = [];
+        if (r.qty) meta.push("الكمية الموجودة: " + esc(qtyDisplay(r.qty)));
+        if (String(r.price || "").trim())
+          meta.push('<span class="price">السعر: ' +
+            esc(String(r.price).trim()) + " ريال</span>");
+        meta.push(mgrPriced(r)
+          ? '<span class="price">مسعَّر ✓</span>' : "يحتاج تسعيرًا");
+        var value = inventoryValue(r);
+        if (value !== null)
+          meta.push('<span class="price">القيمة: ' + value + " ريال</span>");
+        if (r.note) meta.push("ملاحظة: " + esc(r.note));
+        h += '<section class="card"><div class="req-item">' +
+          esc(r.item || "") + '</div><div class="req-meta">' +
+          meta.join("<br>") + "</div>" +
+          '<label>الكمية الموجودة</label><input type="text" id="minvqty-' +
+          esc(r._id) + '" value="' + esc(r.qty || "") + '">' +
+          '<label>السعر (ريال)</label><input type="text" inputmode="decimal" id="minvprice-' +
+          esc(r._id) + '" value="' + esc(r.price || "") +
+          '" placeholder="السعر (ريال) — مثال: 12.50">' +
+          '<label>ملاحظة</label><input type="text" id="minvnote-' +
+          esc(r._id) + '" value="' + esc(r.note || "") + '">' +
+          '<div class="row"><button type="button" data-minvsave="' +
+          esc(r._id) + '">حفظ التعديل</button>' +
+          '<button type="button" data-minvdel="' + esc(r._id) +
+          '">حذف</button></div></section>';
+      });
+    });
+  });
+  $("mgrListBox").innerHTML = h;
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-minvexport]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var ex = mgrInvExports[btn.getAttribute("data-minvkey")];
+        if (!ex) return;
+        invExportBranch = ex.branch;
+        var rows = ex.rows.map(function (r) {
+          var c = {}; Object.keys(r).forEach(function (k) { c[k] = r[k]; });
+          return c;
+        });
+        var kind = btn.getAttribute("data-minvexport");
+        if (kind === "copy") copyInventory(ex.section, rows, ex.full);
+        else if (kind === "image") saveInventoryImage(ex.section, rows, ex.full);
+        else if (kind === "pdf") saveInventoryPdf(ex.section, rows, ex.full);
+        else printInventory(ex.section, rows, ex.full);
+      });
+    });
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-minvsave]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-minvsave");
+        var r = mgrInventory.filter(function (x) { return x._id === id; })[0];
+        if (!r) return;
+        var price = $("minvprice-" + id).value.trim();
+        if (price && !/^\d+(?:\.\d+)?$/.test(price)) {
+          toast("اكتب السعر رقمًا صحيحًا (مثال: 12.50) أو اتركه فارغًا.");
+          return;
+        }
+        var d = new Date(), pad = function (n) {
+          return (n < 10 ? "0" : "") + n;
+        };
+        var now = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" +
+          pad(d.getDate()) + "T" + pad(d.getHours()) + ":" +
+          pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+        setDoc("purchasesInventory/" + id, {
+          branchKey: r.branchKey || "", branchName: r.branchName || "",
+          section: r.section || "", item: r.item || "",
+          qty: $("minvqty-" + id).value.trim(), price: price,
+          note: $("minvnote-" + id).value.trim(),
+          createdAt: r.createdAt || now, updatedAt: now
+        }).then(function () {
+          toast("تم حفظ تعديل الجرد ✓");
+          loadManager(false);
+        }).catch(function (e) { toast(arabicError(e)); });
+      });
+    });
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-minvdel]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-minvdel");
+        confirmDialog("حذف هذا الصنف من الجرد؟", "نعم، احذف", "لا")
+          .then(function (yes) {
+            if (!yes) return;
+            deleteDoc("purchasesInventory/" + id)
+              .then(function () {
+                toast("تم حذف الصنف من الجرد");
+                loadManager(false);
+              })
+              .catch(function (e) { toast(arabicError(e)); });
+          });
+      });
+    });
+}
 function renderManager() {
+  $("mgrInvCount").textContent = mgrInventory.length;
+  if (mgrTab === "inventory") { renderManagerInventory(); return; }
+  $("mgrExportRow").hidden = false;
   $("mgrVegCount").textContent = mgrReqs.filter(function (r) {
     return r.status === "pending" && sectionMatches(r.section, "خضروات وفواكه");
   }).length;
@@ -2543,8 +2707,9 @@ function renderManager() {
 Array.prototype.forEach.call(document.querySelectorAll("[data-mtab]"),
   function (b) {
     b.addEventListener("click", function () {
-      mgrSection = b.getAttribute("data-mtab") === "food"
-        ? "مواد غذائية" : "خضروات وفواكه";
+      mgrTab = b.getAttribute("data-mtab");
+      if (mgrTab === "food") mgrSection = "مواد غذائية";
+      else if (mgrTab === "veg") mgrSection = "خضروات وفواكه";
       renderManager();
     });
   });
