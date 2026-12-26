@@ -1950,7 +1950,6 @@ service cloud.firestore {
       return nextData.orgId == prevData.orgId &&
         nextData.branchId == prevData.branchId &&
         nextData.employeeId == prevData.employeeId &&
-        nextData.date == prevData.date &&
         nextData.period == prevData.period &&
         nextData.createdAt == prevData.createdAt;
     }
@@ -2014,6 +2013,7 @@ service cloud.firestore {
         nextData.remainingInBox == prevData.remainingInBox &&
         nextData.netPeriod == prevData.netPeriod &&
         nextData.get('correctedAt', '') == prevData.get('correctedAt', '') &&
+        nextData.date == prevData.date &&
         nextData.detailsPurgedAt is string &&
         nextData.diff(prevData).affectedKeys().hasOnly([
           'notes', 'rejectionReason', 'correctionReason', 'previousValues',
@@ -2035,8 +2035,10 @@ service cloud.firestore {
       return isMember &&
         hasImmutableClosingIdentity(nextData, prevData) && (
           prevData.status != 'approved' ? (
+            nextData.date == prevData.date && (
             (canApprove && nextData.status in ['approved', 'rejected']) ||
             (canCreateClosingForBranch(u, prevData.branchId) && prevData.employeeId == request.auth.uid && nextData.status in ['draft', 'pending_review'])
+            )
           ) : (
             (isManager && canPurgeClosingDetails(closingId, nextData, prevData)) || (
             // Admin correction on approved closings remains strictly limited to top-level org manager
@@ -2049,6 +2051,9 @@ service cloud.firestore {
             prevVals.cardSales == prevData.cardSales &&
             prevVals.expenses == prevData.expenses &&
             prevVals.totalSales == prevData.totalSales &&
+            nextData.date is string &&
+            nextData.date.matches('^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$') &&
+            (nextData.date == prevData.date || prevVals.get('date', '') == prevData.date) &&
             hasValidHalalaShiftAccounting(nextData)
             )
           )

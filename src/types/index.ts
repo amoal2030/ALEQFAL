@@ -519,6 +519,7 @@ export interface ShiftClosing {
   correctedByName?: string;
   correctedAt?: string;
   previousValues?: {
+    date?: string;
     cashSales: number;
     cardSales: number;
     expenses: number;

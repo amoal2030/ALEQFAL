@@ -87,6 +87,7 @@ export const ClosingsReview: React.FC = () => {
 
   // Administrative correction states
   const [isCorrecting, setIsCorrecting] = useState(false);
+  const [corrDate, setCorrDate] = useState('');
   const [corrCash, setCorrCash] = useState('');
   const [corrCard, setCorrCard] = useState('');
   const [corrExpenses, setCorrExpenses] = useState('');
@@ -423,6 +424,7 @@ export const ClosingsReview: React.FC = () => {
     try {
       await adminCorrectClosing({
         closingId: targetId,
+        date: corrDate,
         cashSales: corrCalc.cashSales,
         cardSales: corrCalc.cardSales,
         expenses: corrCalc.expenses,
@@ -807,7 +809,9 @@ export const ClosingsReview: React.FC = () => {
                   setIsCorrecting(false);
                   setRejectionReason('');
                   setActionError(null);
-                  setCorrCash(String(closing.cashSales));
+                  setCorrDate(closing.date);
+                  setCorrDate(closing.date);
+                        setCorrCash(String(closing.cashSales));
                   setCorrCard(String(closing.cardSales));
                   setCorrExpenses(String(closing.expenses));
                   setCorrReason('');
@@ -1196,7 +1200,7 @@ export const ClosingsReview: React.FC = () => {
                     </div>
                     <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400 mt-1">
                       {tr(
-                        `القيم السابقة: نقد ${activeClosing.previousValues.cashSales} | شبكة ${activeClosing.previousValues.cardSales} | مشتريات ${activeClosing.previousValues.expenses} | إجمالي ${activeClosing.previousValues.totalSales}`,
+                        `القيم السابقة:${activeClosing.previousValues.date ? ` تاريخ ${activeClosing.previousValues.date} |` : ''} نقد ${activeClosing.previousValues.cashSales} | شبكة ${activeClosing.previousValues.cardSales} | مشتريات ${activeClosing.previousValues.expenses} | إجمالي ${activeClosing.previousValues.totalSales}`,
                         `Previous values: Cash ${activeClosing.previousValues.cashSales} | Card ${activeClosing.previousValues.cardSales} | Purchases ${activeClosing.previousValues.expenses} | Total ${activeClosing.previousValues.totalSales}`,
                         `سابقہ اقدار: نقد ${activeClosing.previousValues.cashSales} | کارڈ ${activeClosing.previousValues.cardSales} | خریداری ${activeClosing.previousValues.expenses} | کل ${activeClosing.previousValues.totalSales}`
                       )}
@@ -1236,6 +1240,19 @@ export const ClosingsReview: React.FC = () => {
                     >
                       {tr('إلغاء', 'Cancel', 'منسوخ کریں')}
                     </button>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      {tr('التاريخ المصحح *', 'Corrected Date *', 'درست تاریخ *')}
+                    </label>
+                    <input
+                      type="date"
+                      required
+                      value={corrDate}
+                      onChange={(e) => setCorrDate(e.target.value)}
+                      className="w-full sm:w-56 px-3 py-2 rounded-xl bg-white dark:bg-[#053F30] border border-[#CDEBDD] dark:border-[#1F5C46] text-xs font-mono font-bold text-[#064E3B] dark:text-white"
+                    />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

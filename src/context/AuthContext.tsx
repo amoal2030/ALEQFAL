@@ -321,6 +321,7 @@ interface AuthContextType {
   ) => Promise<void>;
   adminCorrectClosing: (data: {
     closingId: string;
+    date?: string;
     cashSales: number;
     cardSales: number;
     expenses: number;
@@ -3252,6 +3253,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
    */
   const adminCorrectClosing = async (data: {
     closingId: string;
+    date?: string;
     cashSales: number;
     cardSales: number;
     expenses: number;
@@ -3301,6 +3303,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }
 
         assertValidIsoCalendarDate(existing.date);
+        const newDate = data.date?.trim() ? assertValidIsoCalendarDate(data.date).date : existing.date;
+        const dateChanged = newDate !== existing.date;
 
         if (existing.correctedAt === nowIso) {
           nowIso = new Date(Date.now() + 1).toISOString();
@@ -3308,6 +3312,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         // 3. Genuine previous values snapshot from the server document
         const previousSnapshot = {
+          ...(dateChanged ? { date: existing.date } : {}),
           cashSales: existing.cashSales,
           cardSales: existing.cardSales,
           expenses: existing.expenses,
@@ -3318,6 +3323,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         // 4. Update closing while preserving historical fields
         const updatedPayload: Partial<ShiftClosing> = {
+          ...(dateChanged ? { date: newDate } : {}),
           cashSales: calc.cashSales,
           cardSales: calc.cardSales,
           expenses: calc.expenses,
@@ -3361,10 +3367,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           actorId: currentUser.uid,
           actorName: userProfile.displayName || 'المدير العام',
           actorRole: 'manager',
-          details: `تصحيح إداري معتمد للإقفال (${data.closingId}). السبب: ${cleanReason}. المبيعات الجديدة: نقد ${calc.cashSales}، شبكة ${calc.cardSales}، مصاريف ${calc.expenses}. المبيعات السابقة: نقد ${existing.cashSales}، شبكة ${existing.cardSales}.`,
+          details: `تصحيح إداري معتمد للإقفال (${data.closingId}). السبب: ${cleanReason}.${dateChanged ? ` تعديل التاريخ: من ${existing.date} إلى ${newDate}.` : ''} المبيعات الجديدة: نقد ${calc.cashSales}، شبكة ${calc.cardSales}، مصاريف ${calc.expenses}. المبيعات السابقة: نقد ${existing.cashSales}، شبكة ${existing.cardSales}.`,
           timestamp: nowIso,
           previousValues: previousSnapshot,
           newValues: {
+            ...(dateChanged ? { date: newDate } : {}),
             cashSales: calc.cashSales,
             cardSales: calc.cardSales,
             expenses: calc.expenses,
