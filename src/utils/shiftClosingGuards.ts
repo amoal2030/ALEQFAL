@@ -423,23 +423,41 @@ export async function fetchSlotClosingsFromServer(params: {
         `${params.canonicalClosingId}_alt3`,
       ];
       const db = params.db;
-      const idSnaps = await Promise.all(
-        candidateIds.map((candidateId) =>
-          getDocsFromServer(
-            query(
-              collection(db, 'closings'),
-              where('orgId', '==', params.orgId),
-              where('branchId', '==', params.branchId),
-              where('id', '==', candidateId)
+      try {
+        const idSnaps = await Promise.all(
+          candidateIds.map((candidateId) =>
+            getDocsFromServer(
+              query(
+                collection(db, 'closings'),
+                where('orgId', '==', params.orgId),
+                where('branchId', '==', params.branchId),
+                where('id', '==', candidateId)
+              )
             )
           )
-        )
-      );
-      idSnaps.forEach((idSnap) => {
-        idSnap.forEach((docSnap) => {
-          found.push(docSnap.data() as ShiftClosing);
+        );
+        idSnaps.forEach((idSnap) => {
+          idSnap.forEach((docSnap) => {
+            found.push(docSnap.data() as ShiftClosing);
+          });
         });
-      });
+      } catch (idErr) {
+        if (!isClosingPermissionDeniedError(idErr)) throw idErr;
+        // The ID-occupancy check is still denied for a branch_manager in
+        // production (2026-12-26) even though the slot query above passed
+        // and the corrected closing is his own branch's. Do not block the
+        // save on it: the slot query already proved no closing blocks this
+        // slot, so treat the canonical ID as occupied by an out-of-slot
+        // (date-corrected) closing and let the policy pick the alternate
+        // ID instead of overwriting the canonical document.
+        found.push({
+          id: params.canonicalClosingId,
+          orgId: params.orgId,
+          branchId: params.branchId,
+          date: '',
+          period: params.period === 'evening' ? 'morning' : 'evening',
+        } as ShiftClosing);
+      }
     }
     return deduplicateSlotClosings(found);
   } catch (err) {
