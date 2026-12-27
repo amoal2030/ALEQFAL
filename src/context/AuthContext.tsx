@@ -36,7 +36,9 @@ import {
   orderBy,
   limit,
   startAt,
+  startAfter,
   endAt,
+  getCountFromServer,
   documentId,
   serverTimestamp,
   writeBatch,
@@ -255,6 +257,10 @@ interface AuthContextType {
   loadOlderClosings: (fromDate?: string) => Promise<void>;
   /** Load latest audit logs on demand (audit / employees screens only). */
   loadAuditLogs: () => Promise<void>;
+  /** True when an older audit-log page exists beyond the loaded ones. */
+  auditLogsHasMore: boolean;
+  /** Append the next older audit-log page via a startAfter cursor (25 reads). */
+  loadMoreAuditLogs: () => Promise<void>;
   /** Delete every audit log of the current organization (org manager only). Returns deleted count. */
   clearAuditLogs: (onProgress?: (deleted: number) => void) => Promise<number>;
   /** True once full archive history (beyond the recent window) is loaded. */
@@ -649,7 +655,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
   const auditLogsLoadedAtRef = useRef(0);
   const auditLogsInFlightRef = useRef<Promise<void> | null>(null);
+  // Cursor (last document id of the oldest loaded page) for startAfter
+  // pagination; null once the oldest page is reached.
+  const auditLogsCursorRef = useRef<string | null>(null);
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>([]);
+  const [auditLogsHasMore, setAuditLogsHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [needsOnboarding, setNeedsOnboarding] = useState(false);
   const [tenantStatus, setTenantStatus] = useState<TenantAccessStatus>('loading');
@@ -731,7 +741,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     closingsLoadInFlightRef.current = null;
     archivesLoadInFlightRef.current = { closing: null, purchase: null };
     auditLogsLoadedAtRef.current = 0;
+    auditLogsCursorRef.current = null;
     setAuditLogs([]);
+    setAuditLogsHasMore(false);
     setTenantNotifications([]);
     setTenantNotificationsHasMore(false);
     setNotificationsLoading(false);
@@ -1287,11 +1299,70 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
       );
       setAuditLogs(loaded);
+      // A full page means an older page may exist; remember the oldest
+      // document id so loadMoreAuditLogs() can startAfter it instead of
+      // re-reading this page with a bigger limit.
+      auditLogsCursorRef.current =
+        snap.size >= 25 ? snap.docs[snap.docs.length - 1].id : null;
+      setAuditLogsHasMore(auditLogsCursorRef.current !== null);
       auditLogsLoadedAtRef.current = Date.now();
     })().finally(() => {
       auditLogsInFlightRef.current = null;
     });
     return auditLogsInFlightRef.current;
+  };
+
+  // Next older audit-log page (25 reads) via startAfter cursor, so
+  // browsing deep history never re-reads the pages already shown.
+  const loadMoreAuditLogs = async (): Promise<void> => {
+    if (!currentOrg?.id || userProfile?.role !== 'manager') return;
+    const cursor = auditLogsCursorRef.current;
+    if (!cursor || auditLogsInFlightRef.current) return;
+    const orgId = currentOrg.id;
+    auditLogsInFlightRef.current = (async () => {
+      const snap = await getDocs(
+        query(
+          collection(db, 'auditLogs'),
+          where('orgId', '==', orgId),
+          orderBy(documentId(), 'desc'),
+          startAfter(cursor),
+          limit(25)
+        )
+      );
+      const older: AuditLog[] = [];
+      snap.forEach((d) => older.push(d.data() as AuditLog));
+      setAuditLogs((prev) => {
+        const byId = new Map(prev.map((log) => [log.id, log]));
+        for (const log of older) byId.set(log.id, log);
+        return Array.from(byId.values()).sort(
+          (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+        );
+      });
+      auditLogsCursorRef.current =
+        snap.size >= 25 ? snap.docs[snap.docs.length - 1].id : null;
+      setAuditLogsHasMore(auditLogsCursorRef.current !== null);
+    })().finally(() => {
+      auditLogsInFlightRef.current = null;
+    });
+    return auditLogsInFlightRef.current;
+  };
+
+  // Count-only reads via server aggregation (1 read per 1,000 index
+  // entries) instead of reading every matching document just for its
+  // size. Falls back to the previous document read if aggregation is
+  // rejected, so callers keep exactly the same result and errors.
+  const countFromServerOrDocs = async (
+    q: ReturnType<typeof query>
+  ): Promise<number> => {
+    try {
+      return (await getCountFromServer(q)).data().count;
+    } catch {
+      const snap = await getDocsFromServer(q).catch((err: any) => {
+        if (isPermissionDeniedError(err)) throw err;
+        return getDocs(q);
+      });
+      return snap.size;
+    }
   };
 
   // Org manager only: permanently delete all audit logs of this
@@ -1317,6 +1388,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (snap.size < 400) break;
     }
     setAuditLogs([]);
+    auditLogsCursorRef.current = null;
+    setAuditLogsHasMore(false);
     auditLogsLoadedAtRef.current = Date.now();
     return deleted;
   };
@@ -6437,11 +6510,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
     }
 
-    const [closingsSnap, archivesSnap, purchasesSnap, attachmentsSnap] = await Promise.all([
+    // Purchases/attachments are only counted here, so aggregation counts
+    // replace reading every invoice/attachment document of the branch.
+    const [closingsSnap, archivesSnap, purchasesCount, attachmentsCount] = await Promise.all([
       getDocsFromServer(query(collection(db, 'closings'), where('branchId', '==', branchId))),
       getDocsFromServer(query(collection(db, 'closingArchives'), where('branchId', '==', branchId))),
-      getDocsFromServer(query(collection(db, 'purchases'), where('branchId', '==', branchId))),
-      getDocsFromServer(query(collection(db, 'attachments'), where('branchId', '==', branchId))),
+      countFromServerOrDocs(query(collection(db, 'purchases'), where('branchId', '==', branchId))),
+      countFromServerOrDocs(query(collection(db, 'attachments'), where('branchId', '==', branchId))),
     ]);
 
     const branchClosings = closingsSnap.docs.map((d) => d.data() as ShiftClosing);
@@ -6488,8 +6563,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     return {
       ...verification,
-      purchasesCount: purchasesSnap.size,
-      attachmentsCount: attachmentsSnap.size,
+      purchasesCount,
+      attachmentsCount,
     };
   };
 
@@ -7439,15 +7514,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         qBuilder: () => ReturnType<typeof query>
       ): Promise<DiagnosticCollectionProbe> => {
         try {
-          const snap = await getDocsFromServer(qBuilder()).catch((err) => {
-            if (isPermissionDeniedError(err)) throw err;
-            return getDocs(qBuilder());
-          });
+          // Only the match count is reported, so count server-side
+          // instead of reading every matching historical document.
+          const matchedCount = await countFromServerOrDocs(qBuilder());
           return {
             collection: colName,
             status: 'readable',
-            matchedCount: snap.size,
-            note: `تم الفحص للقراءة فقط: ${snap.size} سجل مرتبط بالمعرّف القديم (${cleanLegacyDocId}).`,
+            matchedCount,
+            note: `تم الفحص للقراءة فقط: ${matchedCount} سجل مرتبط بالمعرّف القديم (${cleanLegacyDocId}).`,
           };
         } catch (err: any) {
           if (isPermissionDeniedError(err)) {
@@ -7561,6 +7635,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         closingsHistoryLoaded,
         loadOlderClosings,
         loadAuditLogs,
+        auditLogsHasMore,
+        loadMoreAuditLogs,
         clearAuditLogs,
         archivesHistoryLoaded,
         loadAllArchives,

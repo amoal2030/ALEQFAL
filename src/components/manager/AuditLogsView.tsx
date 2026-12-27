@@ -85,7 +85,9 @@ const ACTION_MAP: Record<
 };
 
 export const AuditLogsView: React.FC = () => {
-  const { auditLogs, loadAuditLogs, clearAuditLogs, userProfile } = useAuth();
+  const { auditLogs, loadAuditLogs, auditLogsHasMore, loadMoreAuditLogs, clearAuditLogs, userProfile } =
+    useAuth();
+  const [loadingMore, setLoadingMore] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [clearing, setClearing] = useState(false);
   const [clearResult, setClearResult] = useState<string | null>(null);
@@ -294,6 +296,26 @@ export const AuditLogsView: React.FC = () => {
           )}
         </div>
       </div>
+
+      {auditLogsHasMore && (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            disabled={loadingMore}
+            onClick={() => {
+              setLoadingMore(true);
+              void loadMoreAuditLogs()
+                .catch(() => {})
+                .finally(() => setLoadingMore(false));
+            }}
+            className="rounded-xl border border-[#CDEBDD] dark:border-[#1F5C46] px-5 py-2.5 text-sm font-bold text-[#064E3B] dark:text-white disabled:opacity-50"
+          >
+            {loadingMore
+              ? tr('جارٍ التحميل…', 'Loading…', 'لوڈ ہو رہا ہے…')
+              : tr('تحميل المزيد من السجل', 'Load more of the log', 'لاگ مزید لوڈ کریں')}
+          </button>
+        </div>
+      )}
     </div>
   );
 };
