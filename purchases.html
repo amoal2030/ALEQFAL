@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المشتريات 4.25</title>
-<meta name="version" content="4.25">
+<title>المشتريات 4.26</title>
+<meta name="version" content="4.26">
 <meta name="theme-color" content="#063f2e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -712,11 +712,16 @@ function isQuota(e) {
   var m = (e && e.message) || "";
   return m.indexOf("429") === 0 || m.indexOf("RESOURCE_EXHAUSTED") >= 0;
 }
-// مبالغ المشتراة بأقل قراءات: الأقل بين قائمة مبالغ الفرع وقراءة
-// مبلغ كل صنف مشترى وحده، بعد مقارنة العددين بعدّ تجميعي.
-function amountsFor(bought) {
+// مبالغ المشتراة بأقل قراءات: الأقل بين قائمة المبالغ وقراءة مبلغ
+// كل صنف مشترى وحده، بعد مقارنة العددين بعدّ تجميعي. للعامل
+// مبالغ فرعه فقط، وللمسؤول (branchKeyArg فارغ) كل الفروع لكن
+// للمشتراة/المؤرشفة فقط، فلا تُقرأ مبالغ يتيمة أو تاريخية زائدة
+// إن كان عدد المشتراة أقل.
+function amountsFor(bought, branchKeyArg) {
   if (!bought.length) return Promise.resolve({});
-  return countDocs("purchasesAmounts", [["branchKey", branchKey]])
+  var bk = branchKeyArg === undefined ? branchKey : branchKeyArg;
+  return countDocs("purchasesAmounts",
+      bk ? [["branchKey", bk]] : null)
     .then(function (amtCount) { return amtCount < bought.length; })
     .catch(function (e) {
       if (isQuota(e)) return null;
@@ -725,7 +730,10 @@ function amountsFor(bought) {
     .then(function (listAmounts) {
       if (listAmounts === null) return {};
       if (listAmounts) {
-        return queryEq("purchasesAmounts", "branchKey", branchKey)
+        var listP = bk
+          ? queryEq("purchasesAmounts", "branchKey", bk)
+          : listCollection("purchasesAmounts");
+        return listP
           .then(function (amounts) {
             var out = {};
             amounts.forEach(function (a) {
@@ -824,6 +832,7 @@ function showWorkerTab(tab) {
     syncInvSection(invSectionTabs[tab]);
     renderInventory();
   }
+  if (tab === "inventory" || isInvSection) loadInventoryList(false);
 }
 function syncInvSection(section) {
   var food = section === "مواد غذائية";
@@ -856,7 +865,10 @@ function logout() {
   localStorage.removeItem("purchases.uid");
   idToken = null; branchKey = ""; branchName = ""; editingId = null;
   editingInvId = null; editingSection = null; inventoryData = [];
+  inventoryLoaded = false; inventoryCountOnly = null;
   cacheInventoryAt = 0; cacheAmounts = null; cacheAmountsAt = 0;
+  mgrCacheAt = 0; mgrInventoryLoaded = false;
+  clearPersistedCaches();
   showLogin("");
 }
 
@@ -941,9 +953,99 @@ var CACHE_TTL_MS = 90000;
 var cacheInventoryAt = 0, cacheInventoryBranch = "";
 var cacheAmounts = null, cacheAmountsSig = "", cacheAmountsAt = 0;
 function cacheFresh(at) { return at > 0 && Date.now() - at < CACHE_TTL_MS; }
+// تخزين محلي دائم (بديل Offline Persistence في حزمة Firebase، لأن
+// الصفحة تتصل بـFirestore عبر REST دون الحزمة): نفس كاش الجلسة
+// 90 ثانية لكنه يبقى بعد إغلاق الصفحة وإعادة فتحها، فالفتح
+// المتقارب لا يعيد قراءة الجرد والمبالغ وبيانات المسؤول. الخروج
+// يمسح كل المحفوظ، والحجم مقيّد فلا يمتلئ تخزين المتصفح.
+function persistCache(key, value, at, extra) {
+  try {
+    var json = JSON.stringify(value);
+    if (json.length > 900000) {
+      localStorage.removeItem("purchases.cache." + key);
+      localStorage.removeItem("purchases.cache." + key + ".at");
+      return;
+    }
+    localStorage.setItem("purchases.cache." + key, json);
+    localStorage.setItem("purchases.cache." + key + ".at", String(at));
+    if (extra) Object.keys(extra).forEach(function (k) {
+      localStorage.setItem("purchases.cache." + k, extra[k]);
+    });
+  } catch (e) {}
+}
+function restoreCache(key) {
+  try {
+    var at = parseInt(localStorage.getItem(
+      "purchases.cache." + key + ".at") || "0", 10);
+    if (!cacheFresh(at)) return null;
+    var json = localStorage.getItem("purchases.cache." + key);
+    return json ? { value: JSON.parse(json), at: at } : null;
+  } catch (e) { return null; }
+}
+function clearPersistedCaches() {
+  ["workerInv", "workerAmounts", "mgrData"].forEach(function (k) {
+    localStorage.removeItem("purchases.cache." + k);
+    localStorage.removeItem("purchases.cache." + k + ".at");
+  });
+  localStorage.removeItem("purchases.cache.workerBranch");
+  localStorage.removeItem("purchases.cache.workerAmountsSig");
+}
+// الجرد عند العامل كسول: مربع الجرد يعرض عدده بعدّ تجميعي (قراءة
+// واحدة تقريبًا) دون قراءة كل أصناف الجرد عند كل تحميل للقائمة،
+// والقائمة الكاملة تُقرأ فقط عند فتح قسم الجرد.
+var inventoryLoaded = false;
+var inventoryCountOnly = null, inventoryCountAt = 0;
+function loadInventoryList(force) {
+  if (!force && inventoryLoaded && cacheFresh(cacheInventoryAt) &&
+      cacheInventoryBranch === branchKey)
+    return Promise.resolve(inventoryData);
+  if (!force) {
+    var restored = restoreCache("workerInv");
+    if (restored && localStorage.getItem(
+        "purchases.cache.workerBranch") === branchKey) {
+      inventoryData = restored.value || [];
+      inventoryLoaded = true;
+      cacheInventoryAt = restored.at;
+      cacheInventoryBranch = branchKey;
+      renderInventoryCounts();
+      renderInventory();
+      return Promise.resolve(inventoryData);
+    }
+  }
+  return queryEq("purchasesInventory", "branchKey", branchKey)
+    .then(function (inv) {
+      inventoryData = inv || [];
+      inventoryData.sort(function (a, b) {
+        return String(a.createdAt || "").localeCompare(
+          String(b.createdAt || ""));
+      });
+      inventoryLoaded = true;
+      cacheInventoryAt = Date.now();
+      cacheInventoryBranch = branchKey;
+      inventoryCountOnly = inventoryData.length;
+      inventoryCountAt = cacheInventoryAt;
+      persistCache("workerInv", inventoryData, cacheInventoryAt,
+        { workerBranch: branchKey });
+      renderInventoryCounts();
+      renderInventory();
+      return inventoryData;
+    })
+    .catch(function () {
+      // قبل نشر قاعدة الجرد يبقى فارغًا دون كسر الطلبات.
+      if (!inventoryLoaded) {
+        inventoryData = [];
+        inventoryLoaded = true;
+      }
+      renderInventoryCounts();
+      renderInventory();
+      return inventoryData;
+    });
+}
 function loadList(withToast, forceAll) {
   if (withToast) toast("جارٍ تحديث القائمة…");
-  if (forceAll) { cacheInventoryAt = 0; cacheAmountsAt = 0; }
+  if (forceAll) {
+    cacheInventoryAt = 0; cacheAmountsAt = 0; inventoryCountAt = 0;
+  }
   // المعلّقة والمشتراة فقط: المؤرشفة التاريخية لا تُقرأ عند كل تحميل.
   var pendingP = queryWhere("purchasesRequests",
     [["branchKey", branchKey], ["status", "pending"]]);
@@ -954,23 +1056,48 @@ function loadList(withToast, forceAll) {
     if (cacheAmounts && cacheFresh(cacheAmountsAt) &&
         sig === cacheAmountsSig)
       return cacheAmounts;
+    if (!forceAll) {
+      var restored = restoreCache("workerAmounts");
+      if (restored && localStorage.getItem(
+            "purchases.cache.workerBranch") === branchKey &&
+          localStorage.getItem(
+            "purchases.cache.workerAmountsSig") === sig) {
+        cacheAmounts = restored.value || {};
+        cacheAmountsSig = sig;
+        cacheAmountsAt = restored.at;
+        return cacheAmounts;
+      }
+    }
     return amountsFor(bought).then(function (amountById) {
       cacheAmounts = amountById;
       cacheAmountsSig = sig;
       cacheAmountsAt = Date.now();
+      persistCache("workerAmounts", amountById, cacheAmountsAt,
+        { workerBranch: branchKey, workerAmountsSig: sig });
       return amountById;
     });
   });
-  // الجرد بمجموعة مستقلة؛ إن لم تُنشر قاعدتها بعد ترجع فارغة ولا تكسر القائمة.
-  var inventoryP = (cacheFresh(cacheInventoryAt) && cacheInventoryBranch === branchKey)
-    ? Promise.resolve(inventoryData)
-    : queryEq("purchasesInventory", "branchKey", branchKey)
-        .then(function (inv) {
-          cacheInventoryAt = Date.now();
-          cacheInventoryBranch = branchKey;
-          return inv;
-        })
-        .catch(function () { return []; });
+  // الجرد: عدّه فقط بعدّ تجميعي ما لم تكن قائمته محملة أصلًا
+  // (فتح العامل قسم الجرد) أو فرض زر التحديث قراءة جديدة.
+  var inventoryP;
+  if (inventoryLoaded && cacheFresh(cacheInventoryAt) &&
+      cacheInventoryBranch === branchKey && !forceAll) {
+    inventoryP = Promise.resolve(inventoryData);
+  } else if (inventoryLoaded) {
+    inventoryP = loadInventoryList(true);
+  } else if (inventoryCountOnly !== null &&
+      cacheFresh(inventoryCountAt)) {
+    inventoryP = Promise.resolve(null);
+  } else {
+    inventoryP = countDocs("purchasesInventory",
+        [["branchKey", branchKey]])
+      .then(function (n) {
+        inventoryCountOnly = n;
+        inventoryCountAt = Date.now();
+        return null;
+      })
+      .catch(function () { return null; });
+  }
   return Promise.all([pendingP, boughtP, amountsP, inventoryP])
   .then(function (res) {
     var reqs = res[0].concat(res[1]), amountById = res[2];
@@ -985,10 +1112,12 @@ function loadList(withToast, forceAll) {
     });
     currentBought = bought;
     currentAmounts = amountById;
-    inventoryData = res[3] || [];
-    inventoryData.sort(function (a, b) {
-      return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
-    });
+    if (res[3]) {
+      inventoryData = res[3];
+      inventoryData.sort(function (a, b) {
+        return String(a.createdAt || "").localeCompare(String(b.createdAt || ""));
+      });
+    }
     renderList(pending, bought, amountById);
     renderInventoryCounts();
     renderInventory();
@@ -1180,6 +1309,15 @@ function renderFullInventory() {
 }
 function renderInventoryCounts() {
   renderFullInventory();
+  if (!inventoryLoaded) {
+    // العدد الكلي من العدّ التجميعي، وعددا القسمين يظهران عند
+    // فتح الجرد وتحميل قائمته.
+    $("invCount").textContent =
+      inventoryCountOnly === null ? "…" : inventoryCountOnly;
+    $("invVegCount").textContent = "…";
+    $("invFoodCount").textContent = "…";
+    return;
+  }
   $("invCount").textContent = inventoryData.length;
   $("invVegCount").textContent =
     inventoryData.filter(function (r) {
@@ -1589,11 +1727,11 @@ function deleteInventoryRows(rows, doneMsg) {
   });
   chain.then(function () {
     toast(doneMsg);
-    if (localStorage.getItem("purchases.mode") === "manager") loadManager(false);
+    if (localStorage.getItem("purchases.mode") === "manager") loadManager(false, true);
     else loadList(false);
   }).catch(function (e) {
     toast(arabicError(e));
-    if (localStorage.getItem("purchases.mode") === "manager") loadManager(false);
+    if (localStorage.getItem("purchases.mode") === "manager") loadManager(false, true);
     else loadList(false);
   });
 }
@@ -2014,6 +2152,13 @@ $("invForm").addEventListener("submit", function (e) {
   e.preventDefault();
   var section = invSectionTabs[workerTab];
   if (!section) return;
+  if (!inventoryLoaded) {
+    // قائمة الجرد لم تصل بعد: الحفظ الآن قد يكرر صنفًا موجودًا.
+    setStatus("invFormStatus",
+      "جارٍ تحميل الجرد، انتظر لحظة ثم احفظ مرة ثانية.", true);
+    loadInventoryList(false);
+    return;
+  }
   var item = $("invItemInput").value.trim();
   if (!item) {
     setStatus("invFormStatus", section === "مواد غذائية" ?
@@ -2672,6 +2817,12 @@ function inventoryExportEntries(branch, rows) {
 var mgrSection = "خضروات وفواكه";
 var mgrTab = "veg";
 var mgrReqs = [], mgrAmounts = {}, mgrInventory = [], mgrPurchases = [];
+// كاش بيانات المسؤول 90 ثانية (جلسة + تخزين محلي دائم): التنقل
+// بين المربعات وإعادة فتح الصفحة المتقاربة لا يعيدان قراءة
+// الطلبات والمبالغ والمشتريات. أي تعديل أو زر التحديث يفرض
+// قراءة جديدة. الجرد كسول: عدده بعدّ تجميعي وقائمته عند فتحه.
+var mgrCacheAt = 0, mgrDataLoaded = false;
+var mgrInventoryLoaded = false, mgrInvCountOnly = null, mgrInvAt = 0;
 function showManager() {
   $("loginCard").hidden = true;
   $("workerArea").hidden = true;
@@ -2715,20 +2866,85 @@ function mgrAmountText(r) {
     ? formatSar(parseInt(mgrAmounts[r._id], 10)) + " ريال"
     : "المبلغ غير مسجل بعد";
 }
-function loadManager(withToast) {
-  if (withToast) toast("جارٍ تحديث القائمة…");
-  return Promise.all([
-    listCollection("purchasesRequests"),
-    listCollection("purchasesAmounts"),
-    listCollection("purchasesInventory").catch(function () { return []; }),
-    listCollection("purchasesPurchases").catch(function () { return []; })
-  ]).then(function (res) {
-    mgrReqs = res[0];
-    mgrAmounts = {};
-    res[1].forEach(function (a) { mgrAmounts[a._id] = a.amountHalalas || ""; });
-    mgrInventory = res[2] || [];
-    mgrPurchases = res[3] || [];
+function loadManagerInventory(force) {
+  if (!force && mgrInventoryLoaded && cacheFresh(mgrInvAt)) {
     renderManager();
+    return Promise.resolve(mgrInventory);
+  }
+  return listCollection("purchasesInventory")
+    .then(function (inv) {
+      mgrInventory = inv || [];
+      mgrInventoryLoaded = true;
+      mgrInvCountOnly = mgrInventory.length;
+      mgrInvAt = Date.now();
+      renderManager();
+      return mgrInventory;
+    })
+    .catch(function (e) {
+      if (!mgrInventoryLoaded) {
+        mgrInventory = [];
+        mgrInventoryLoaded = true;
+      }
+      renderManager();
+      toast(arabicError(e));
+      return mgrInventory;
+    });
+}
+function loadManager(withToast, force) {
+  if (withToast) toast("جارٍ تحديث القائمة…");
+  if (!force && mgrDataLoaded && cacheFresh(mgrCacheAt)) {
+    renderManager();
+    if (mgrTab === "inventory") loadManagerInventory(false);
+    return Promise.resolve();
+  }
+  if (!force) {
+    var restored = restoreCache("mgrData");
+    if (restored && restored.value) {
+      mgrReqs = restored.value.reqs || [];
+      mgrAmounts = restored.value.amounts || {};
+      mgrPurchases = restored.value.purchases || [];
+      mgrInvCountOnly = restored.value.invCount;
+      mgrDataLoaded = true;
+      mgrCacheAt = restored.at;
+      renderManager();
+      if (mgrTab === "inventory") loadManagerInventory(false);
+      return Promise.resolve();
+    }
+  }
+  var reqsP = listCollection("purchasesRequests");
+  var purP = listCollection("purchasesPurchases")
+    .catch(function () { return []; });
+  var invCountP = (mgrInventoryLoaded && cacheFresh(mgrInvAt) && !force)
+    ? Promise.resolve(mgrInventory.length)
+    : countDocs("purchasesInventory", null)
+        .catch(function () {
+          return mgrInventoryLoaded ? mgrInventory.length
+            : mgrInvCountOnly;
+        });
+  return Promise.all([reqsP, purP, invCountP]).then(function (res) {
+    mgrReqs = res[0];
+    mgrPurchases = res[1] || [];
+    mgrInvCountOnly = res[2];
+    // المبالغ للمشتراة/المؤرشفة فقط وبأقل قراءات، لا قائمة
+    // المبالغ كلها عند كل تحميل.
+    var done = mgrReqs.filter(function (r) {
+      return r.status === "bought" || r.status === "archived";
+    });
+    return amountsFor(done, null).then(function (amountById) {
+      mgrAmounts = amountById;
+      mgrDataLoaded = true;
+      mgrCacheAt = Date.now();
+      persistCache("mgrData", {
+        reqs: mgrReqs, amounts: mgrAmounts,
+        purchases: mgrPurchases, invCount: mgrInvCountOnly
+      }, mgrCacheAt);
+      renderManager();
+      // قائمة الجرد تُعاد قراءتها فقط إن كان قسمها مفتوحًا أو
+      // ضغط المسؤول زر التحديث، لا عند كل تعديل طلب.
+      if (mgrTab === "inventory" || (withToast && mgrInventoryLoaded))
+        return loadManagerInventory(force);
+      if (force) mgrInvAt = 0;
+    });
   }).catch(function (e) { toast(arabicError(e)); });
 }
 function mgrItemCard(r) {
@@ -2888,7 +3104,7 @@ function renderManagerInventory() {
           createdAt: r.createdAt || now, updatedAt: now
         }).then(function () {
           toast("تم حفظ تعديل الجرد ✓");
-          loadManager(false);
+          loadManagerInventory(true);
         }).catch(function (e) { toast(arabicError(e)); });
       });
     });
@@ -2902,7 +3118,7 @@ function renderManagerInventory() {
             deleteDoc("purchasesInventory/" + id)
               .then(function () {
                 toast("تم حذف الصنف من الجرد");
-                loadManager(false);
+                loadManagerInventory(true);
               })
               .catch(function (e) { toast(arabicError(e)); });
           });
@@ -3002,7 +3218,7 @@ function deleteManagerPurchaseEntries(entries, doneMsg) {
   chain.then(function () {
     toast(failed === 0 ? doneMsg
       : "حُذف " + deleted + " صنف وتعذّر حذف " + failed + "، حاول مرة ثانية");
-    loadManager(false);
+    loadManager(false, true);
   });
 }
 function askDeleteManagerPurchases(entries, askText, doneMsg) {
@@ -3178,7 +3394,7 @@ function renderManagerPurchases() {
       section: $("mpurSection").value
     }).then(function () {
       toast("تم حفظ الشراء");
-      loadManager(false);
+      loadManager(false, true);
     }).catch(function (e) { toast(arabicError(e)); });
   });
   Array.prototype.forEach.call(
@@ -3189,14 +3405,19 @@ function renderManagerPurchases() {
             if (!yes) return;
             deleteDoc("purchasesPurchases/" +
               btn.getAttribute("data-mpurdel"))
-              .then(function () { loadManager(false); })
+              .then(function () { loadManager(false, true); })
               .catch(function (e) { toast(arabicError(e)); });
           });
       });
     });
 }
 function renderManager() {
-  $("mgrInvCount").textContent = mgrInventory.length;
+  $("mgrInvCount").textContent =
+    (mgrInventoryLoaded && cacheFresh(mgrInvAt))
+    ? mgrInventory.length
+    : (mgrInvCountOnly === null || mgrInvCountOnly === undefined
+        ? (mgrInventoryLoaded ? mgrInventory.length : "…")
+        : mgrInvCountOnly);
   $("mgrPurCount").textContent = mgrPurchaseEntries().length;
   if (mgrTab === "inventory") { renderManagerInventory(); return; }
   if (mgrTab === "purchases") { renderManagerPurchases(); return; }
@@ -3266,7 +3487,7 @@ function renderManager() {
         setDoc("purchasesRequests/" + r._id, data)
           .then(function () {
             toast(data.status === "bought" ? "تم الشراء ✓" : "أُرجع لانتظار الشراء");
-            loadManager(false);
+            loadManager(false, true);
           })
           .catch(function (e) { toast(arabicError(e)); });
       });
@@ -3287,7 +3508,7 @@ function renderManager() {
           branchKey: r.branchKey || "", item: r.item || ""
         }).then(function () {
           toast("تم حفظ المبلغ");
-          loadManager(false);
+          loadManager(false, true);
         }).catch(function (e) { toast(arabicError(e)); });
       });
     });
@@ -3303,7 +3524,7 @@ function renderManager() {
                 return deleteDoc("purchasesAmounts/" + id)
                   .catch(function () {});
               })
-              .then(function () { toast("تم حذف الطلب"); loadManager(false); })
+              .then(function () { toast("تم حذف الطلب"); loadManager(false, true); })
               .catch(function (e) { toast(arabicError(e)); });
           });
       });
@@ -3315,10 +3536,11 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-mtab]"),
       mgrTab = b.getAttribute("data-mtab");
       if (mgrTab === "food") mgrSection = "مواد غذائية";
       else if (mgrTab === "veg") mgrSection = "خضروات وفواكه";
-      renderManager();
+      if (mgrTab === "inventory") loadManagerInventory(false);
+      else renderManager();
     });
   });
-$("mgrRefreshBtn").addEventListener("click", function () { loadManager(true); });
+$("mgrRefreshBtn").addEventListener("click", function () { loadManager(true, true); });
 $("mgrLogoutBtn").addEventListener("click", logout);
 function mgrTitle() {
   return "متطلبات الفروع — " + mgrSection;
