@@ -16,6 +16,7 @@ import type {
 } from '../types';
 import { assertValidIsoCalendarDate } from '../services/excelReportService';
 import { buildClosingReviewedNotifications } from './notifications';
+import { upsertDailySummaryBestEffort } from '../services/dailySummaryService';
 
 export type ShiftClosingConflictCode =
   | 'SLOT_ALREADY_APPROVED'
@@ -591,6 +592,7 @@ export async function executeAtomicReviewShiftClosing(params: {
   const archiveDocRef = doc(db, 'closingArchives', closingId);
   const safeActorName = buildSafeReviewActorName(reviewerName, reviewerEmail);
 
+  let approvedClosing: ShiftClosing | null = null;
   await runTransaction(db, async (tx) => {
     // 1. Read & lock all closings in this slot in deterministic sorted order
     let freshTarget: ShiftClosing | null = null;
@@ -647,6 +649,9 @@ export async function executeAtomicReviewShiftClosing(params: {
       rejectionReason: action === 'reject' ? cleanRejectionReason : '',
     };
     tx.update(closingDocRef, updateData);
+    if (action === 'approve') {
+      approvedClosing = { ...freshTarget, ...updateData } as ShiftClosing;
+    }
 
     const logId = `log_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const logRef = doc(db, 'auditLogs', logId);
@@ -701,5 +706,10 @@ export async function executeAtomicReviewShiftClosing(params: {
     reviewNotifs.forEach((n) => {
       tx.set(doc(db, 'notifications', n.id), n);
     });
-  });
+    });
+
+  // Daily summary for reports: best-effort, never blocks approval.
+  if (approvedClosing) {
+    await upsertDailySummaryBestEffort(db, approvedClosing);
+  }
 }

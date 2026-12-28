@@ -207,6 +207,10 @@ import {
 } from '../services/archiveSyncService';
 import { isDriveSessionFailure } from '../services/archiveFailure';
 import {
+  deleteDailySummaryBestEffort,
+  upsertDailySummaryBestEffort,
+} from '../services/dailySummaryService';
+import {
   computePurchaseReport,
   DEFAULT_PURCHASE_REPORT_FILTERS,
   fetchPurchaseItemsForInvoice,
@@ -3361,6 +3365,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const auditLogId = `log_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
     const auditLogDocRef = doc(db, 'auditLogs', auditLogId);
     let nowIso = new Date().toISOString();
+    let correctedClosing: ShiftClosing | null = null;
+    let correctedFromDate: string | null = null;
 
     try {
       // Date correction must not move a closing into an occupied slot.
@@ -3443,6 +3449,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         };
 
         transaction.update(closingDocRef, updatedPayload);
+        correctedClosing = { ...existing, ...updatedPayload } as ShiftClosing;
+        correctedFromDate = dateChanged ? existing.date : null;
 
         // 5. Mark existing Drive archive as stale atomically if it was already archived / stale / failed-with-proof
         if (archiveSnap.exists()) {
@@ -3496,6 +3504,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
         correctionNotifs.forEach((n) => transaction.set(doc(db, 'notifications', n.id), n));
       });
+      // Refresh the daily summary (best-effort); drop the old-date row
+      // when the correction moved the closing to another date.
+      const correctedSummaryClosing = correctedClosing as ShiftClosing | null;
+      if (correctedSummaryClosing) {
+        if (correctedFromDate) {
+          await deleteDailySummaryBestEffort(db, {
+            orgId: correctedSummaryClosing.orgId,
+            branchId: correctedSummaryClosing.branchId,
+            date: correctedFromDate,
+            period: correctedSummaryClosing.period,
+          });
+        }
+        await upsertDailySummaryBestEffort(db, correctedSummaryClosing);
+      }
     } catch (error: any) {
       console.error('Error in administrative correction transaction:', error);
       throw error;

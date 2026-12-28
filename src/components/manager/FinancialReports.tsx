@@ -14,6 +14,10 @@ import {
 } from '../../services/excelReportService';
 import { fetchOrganizationPurchasesForReport } from '../../services/purchaseReportService';
 import { buildUnifiedBranchReport } from '../../utils/unifiedBranchReport';
+import { mergeClosingsWithSummaries } from '../../utils/dailySummaries';
+import { fetchDailySummaries } from '../../services/dailySummaryService';
+import { db } from '../../lib/firebase';
+import type { DailySummary } from '../../types';
 import type { Purchase } from '../../types';
 import {
   BadgeVariant,
@@ -93,7 +97,39 @@ export const FinancialReports: React.FC = () => {
   const firstOfMonth = localDateStr(new Date(now.getFullYear(), now.getMonth(), 1));
   const firstOfYear = localDateStr(new Date(now.getFullYear(), 0, 1));
 
-  const filtered = closings.filter((c) => {
+  // Daily summaries for approved closings in the chosen range. When they
+  // are unavailable (rules/index unpublished, quota) the fetch returns []
+  // and the report uses the loaded closings exactly as before.
+  const [dailySummaries, setDailySummaries] = useState<DailySummary[]>([]);
+  const summaryFrom =
+    dateFilterType === 'today' ? todayStr
+    : dateFilterType === 'week' ? oneWeekAgo
+    : dateFilterType === 'month' ? firstOfMonth
+    : dateFilterType === 'year' ? firstOfYear
+    : dateFilterType === 'custom' ? fromDate || undefined
+    : undefined;
+  const summaryTo =
+    dateFilterType === 'custom' ? toDate || undefined
+    : dateFilterType === 'today' || dateFilterType === 'week' ? todayStr
+    : undefined;
+  React.useEffect(() => {
+    if (!currentOrg?.id || statusScope === 'pending_review' || statusScope === 'draft') {
+      setDailySummaries([]);
+      return;
+    }
+    let cancelled = false;
+    fetchDailySummaries(db, currentOrg.id, summaryFrom, summaryTo).then((list) => {
+      if (!cancelled) setDailySummaries(list);
+    });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentOrg?.id, statusScope, summaryFrom, summaryTo]);
+  const reportClosings = React.useMemo(
+    () => mergeClosingsWithSummaries(closings, dailySummaries),
+    [closings, dailySummaries]
+  );
+
+  const filtered = reportClosings.filter((c) => {
     if (statusScope !== 'all' && c.status !== statusScope) return false;
 
     if (dateFilterType === 'today' && c.date !== todayStr) return false;
@@ -203,7 +239,7 @@ export const FinancialReports: React.FC = () => {
       .map((p) => ({ ...p, branchName: p.branchName || branchNameById.get(p.branchId) || '' }));
     // Closings keep the approval scope; employee/period filters do not
     // apply to the day-level unified view.
-    const closingsInScope = closings
+    const closingsInScope = reportClosings
       .filter((c) => statusScope === 'all' || c.status === statusScope)
       .filter((c) => inRange(c.date))
       .filter((c) => selectedBranchId === 'all' || c.branchId === selectedBranchId);
@@ -211,7 +247,7 @@ export const FinancialReports: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     unifiedPurchases,
-    closings,
+    reportClosings,
     branches,
     statusScope,
     dateFilterType,

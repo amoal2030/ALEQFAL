@@ -534,6 +534,29 @@ export interface ShiftClosing {
   updatedAt: string;
 }
 
+/** One aggregated row per org+branch+date+shift for approved closings,
+ *  maintained on approval/correction so reports can read summaries. */
+export interface DailySummary {
+  id: string;
+  orgId: string;
+  branchId: string;
+  branchName: string;
+  employeeId: string;
+  employeeName: string;
+  closingId: string;
+  date: string; // YYYY-MM-DD
+  period: ShiftPeriod;
+  cashSales: number;
+  cardSales: number;
+  totalSales: number;
+  expenses: number;
+  remainingInBox: number;
+  netPeriod: number;
+  closingsCount: number;
+  status: 'approved';
+  updatedAt: string;
+}
+
 export interface AttachmentItem {
   id: string;
   orgId: string;
