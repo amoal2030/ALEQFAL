@@ -229,10 +229,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     </div>
                   </div>
                 )}
-                {errorMsg.includes('amoal2030.github.io') && (
+                {(errorMsg.includes('aleqfal.com') || errorMsg.includes('amoal2030.github.io')) && (
                   <div className="pt-2 mt-2 border-t border-rose-500/20 text-[11px] font-mono-num">
                     {tr('النطاق المطلوب إضافته:', 'Required domain:', 'مطلوبہ ڈومین:')}{' '}
-                    <span className="font-bold underline select-all">amoal2030.github.io</span>
+                    <span className="font-bold underline select-all">aleqfal.com</span>
                   </div>
                 )}
               </div>
