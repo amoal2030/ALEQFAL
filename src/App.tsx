@@ -18,6 +18,7 @@ import { Dashboard } from './components/Dashboard';
 import { SuperAdminDashboard } from './components/superadmin/SuperAdminDashboard';
 import { LegalPage } from './components/LegalPage';
 import { AppLoadingScreen } from './components/common/AppLoadingScreen';
+import { PullToRefresh } from './components/common/PullToRefresh';
 import { canRenderTenantDashboard } from './utils/tenantAccess';
 import {
   AppPageRoute,
@@ -260,6 +261,7 @@ export default function App() {
     <ThemeProvider>
       <LanguageProvider>
         <AuthProvider>
+          <PullToRefresh />
           <AppContent />
         </AuthProvider>
       </LanguageProvider>
