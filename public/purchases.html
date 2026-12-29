@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>المشتريات 4.26</title>
-<meta name="version" content="4.26">
+<title>المشتريات 4.27</title>
+<meta name="version" content="4.27">
 <meta name="theme-color" content="#063f2e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,6 +16,8 @@
 <style>
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
+  html { overscroll-behavior-y: contain; }
+  #pullHint { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 60; background: #fff; color: #063f2e; border: 1.5px solid #c4dece; border-radius: 999px; padding: 8px 18px; font-weight: 700; box-shadow: 0 6px 18px rgba(6,63,46,.18); }
   body {
     margin: 0; color: #10231a;
     background: linear-gradient(180deg, #e4f2e9 0, #eef6f1 220px, #eef6f1 100%);
@@ -304,6 +306,7 @@
   </div>
 </div>
 <div id="printArea" aria-hidden="true"></div>
+<div id="pullHint" hidden>اسحب للتحديث ↓</div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <div class="modal-back" id="confirmBack">
@@ -3636,6 +3639,55 @@ $("mgrPdfBtn").addEventListener("click", function () {
 $("mgrPrintBtn").addEventListener("click", function () {
   if (mgrTab === "purchases") printManagerPurchases(); else printManager();
 });
+
+
+// السحب لأسفل للتحديث في كل الشاشات: العامل والمسؤول والدخول.
+(function () {
+  var startY = -1, pulling = false, refreshing = false;
+  function hint(text, show) {
+    var h = $("pullHint");
+    if (text) h.textContent = text;
+    h.hidden = !show;
+  }
+  document.addEventListener("touchstart", function (e) {
+    if (refreshing || e.touches.length !== 1) { startY = -1; return; }
+    startY = (window.scrollY <= 0) ? e.touches[0].clientY : -1;
+    pulling = false;
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (startY < 0 || refreshing) return;
+    var dy = e.touches[0].clientY - startY;
+    if (dy > 24 && window.scrollY <= 0) {
+      pulling = true;
+      hint(dy > 72 ? "اترك للتحديث" : "اسحب للتحديث ↓", true);
+      e.preventDefault();
+    }
+  }, { passive: false });
+  function end(e) {
+    if (startY < 0) return;
+    var dy = (e.changedTouches && e.changedTouches[0])
+      ? e.changedTouches[0].clientY - startY : 0;
+    var was = pulling;
+    startY = -1; pulling = false;
+    if (!was || dy <= 72 || e.type !== "touchend") { hint(null, false); return; }
+    refreshing = true;
+    hint("جارٍ التحديث…", true);
+    var done = function () {
+      refreshing = false;
+      hint(null, false);
+    };
+    var p;
+    if (localStorage.getItem("purchases.mode") === "manager")
+      p = loadManager(true, true);
+    else if (branchKey)
+      p = loadList(true, true);
+    else { toast("تم التحديث ✓"); p = Promise.resolve(); }
+    Promise.resolve(p).then(done, done);
+    setTimeout(done, 4000);
+  }
+  document.addEventListener("touchend", end, { passive: true });
+  document.addEventListener("touchcancel", end, { passive: true });
+})();
 
 // ---------- البداية ----------
 if (localStorage.getItem("purchases.mode") === "manager") {
