@@ -4,7 +4,7 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(({ command }) => {
-  const base = process.env.VITE_BASE_PATH || '/'; // custom domain aleqfal.com serves at root
+  const base = process.env.VITE_BASE_PATH || (command === 'build' ? '/ALEQFAL/' : '/');
 
   // Build stamp in Asia/Riyadh, shown in the dashboard header so the user
   // can confirm his phone picked up the newly published version.
