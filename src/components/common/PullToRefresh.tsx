@@ -14,10 +14,20 @@ import { useLanguage } from '../../context/LanguageContext';
 import {
   PULL_REFRESH_THRESHOLD,
   dampedPullDistance,
+  pullGestureDirection,
   shouldTriggerRefresh,
 } from '../../utils/pullToRefresh';
 
 const REFRESHED_FLAG = 'aleqfal-pull-refreshed';
+
+function pageScrollTop(): number {
+  return Math.max(
+    window.scrollY || 0,
+    document.scrollingElement?.scrollTop || 0,
+    document.documentElement?.scrollTop || 0,
+    document.body?.scrollTop || 0
+  );
+}
 
 function gestureBlocked(target: EventTarget | null): boolean {
   const el = target instanceof Element ? target : null;
@@ -31,7 +41,7 @@ function gestureBlocked(target: EventTarget | null): boolean {
   while (node && node !== document.body) {
     if (node instanceof HTMLElement && node.scrollHeight > node.clientHeight + 4) {
       const overflowY = window.getComputedStyle(node).overflowY;
-      if (overflowY === 'auto' || overflowY === 'scroll') return true;
+      if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollTop > 0) return true;
     }
     node = node.parentElement;
   }
@@ -45,6 +55,7 @@ export const PullToRefresh: React.FC = () => {
   const [showDone, setShowDone] = useState(false);
   const startY = useRef<number | null>(null);
   const rawDy = useRef(0);
+  const direction = useRef<'pull' | 'scroll' | 'undecided'>('undecided');
   const refreshingRef = useRef(false);
 
   // Confirm the refresh once, right after the reload it caused.
@@ -64,33 +75,44 @@ export const PullToRefresh: React.FC = () => {
   useEffect(() => {
     const onTouchStart = (e: TouchEvent) => {
       if (refreshingRef.current || e.touches.length !== 1) return;
-      if (window.scrollY > 0) return;
+      if (pageScrollTop() > 0) return;
       if (gestureBlocked(e.target)) return;
       startY.current = e.touches[0].clientY;
       rawDy.current = 0;
+      direction.current = 'undecided';
     };
 
     const onTouchMove = (e: TouchEvent) => {
       if (startY.current === null || refreshingRef.current) return;
-      if (window.scrollY > 0) {
-        startY.current = null;
+      rawDy.current = e.touches[0].clientY - startY.current;
+      if (direction.current === 'undecided') {
+        direction.current = pullGestureDirection(rawDy.current, pageScrollTop());
+      }
+      if (direction.current !== 'pull') {
+        // Normal scrolling (page down, or back up through the page):
+        // release the touch completely and never preventDefault it.
+        if (direction.current === 'scroll') startY.current = null;
         setPull(0);
         return;
       }
-      rawDy.current = e.touches[0].clientY - startY.current;
-      if (rawDy.current > 0) {
-        // Own the gesture: stop native overscroll / browser pull-to-refresh.
-        e.preventDefault();
-        setPull(dampedPullDistance(rawDy.current));
-      } else {
+      if (pageScrollTop() > 0 || rawDy.current <= 0) {
+        // Page moved or finger pushed back past the start: hand the
+        // gesture back to scrolling so returning up is never blocked.
+        startY.current = null;
+        direction.current = 'scroll';
         setPull(0);
+        return;
       }
+      // Own the gesture: stop native overscroll / browser pull-to-refresh.
+      e.preventDefault();
+      setPull(dampedPullDistance(rawDy.current));
     };
 
     const onTouchEnd = () => {
       if (startY.current === null) return;
-      const dy = rawDy.current;
+      const dy = direction.current === 'pull' ? rawDy.current : 0;
       startY.current = null;
+      direction.current = 'undecided';
       rawDy.current = 0;
       if (shouldTriggerRefresh(dy) && !refreshingRef.current) {
         refreshingRef.current = true;

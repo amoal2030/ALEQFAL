@@ -9,6 +9,7 @@ import {
   PULL_REFRESH_MAX,
   PULL_REFRESH_THRESHOLD,
   dampedPullDistance,
+  pullGestureDirection,
   shouldTriggerRefresh,
 } from '../utils/pullToRefresh';
 
@@ -44,7 +45,8 @@ runTest('mounted once at app root so every screen gets it', () => {
 });
 
 runTest('only from page top, blocked while typing or modal open', () => {
-  assert.match(component, /window\.scrollY > 0/);
+  assert.match(component, /pageScrollTop\(\) > 0/);
+  assert.match(component, /document\.scrollingElement/);
   assert.match(component, /input, textarea, select/);
   assert.match(component, /fixed\.inset-0/);
 });
@@ -52,7 +54,19 @@ runTest('only from page top, blocked while typing or modal open', () => {
 runTest('release past threshold reloads data and confirms after', () => {
   assert.match(component, /window\.location\.reload\(\)/);
   assert.match(component, /تم تحديث البيانات/);
-  assert.match(indexCss, /overscroll-behavior-y: contain/);
+  assert.doesNotMatch(indexCss, /overscroll-behavior-y: contain/);
+  assert.match(indexCss, /overflow-x: clip/);
+});
+
+runTest('scrolling back up / page down is never intercepted', () => {
+  // Finger first moves up (scroll page down): normal scroll, not pull.
+  assert.equal(pullGestureDirection(-40, 0), 'scroll');
+  // Finger moves down while already scrolled (returning to top): scroll.
+  assert.equal(pullGestureDirection(40, 300), 'scroll');
+  // Only a clear downward pull at the very top engages refresh.
+  assert.equal(pullGestureDirection(40, 0), 'pull');
+  assert.equal(pullGestureDirection(3, 0), 'undecided');
+  assert.match(component, /direction\.current !== 'pull'/);
 });
 
 console.log(`pullToRefresh: ${passed} passed`);
