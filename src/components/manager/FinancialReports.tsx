@@ -66,18 +66,6 @@ const STATUS_MAP: Record<
 export const FinancialReports: React.FC = () => {
   const { closings, branches, employees, currentOrg, userProfile, loadOlderClosings } = useAuth();
 
-  // Quota guard: the live listener keeps a recent window; full closing
-  // history loads only when the chosen filter can reach beyond it.
-  const [dateFilterType, setDateFilterType] = useState<'today' | 'week' | 'month' | 'year' | 'all' | 'custom'>('month');
-  React.useEffect(() => {
-    if (dateFilterType === 'year') {
-      // Current-year report reads only this year's closings, not all history.
-      void loadOlderClosings(`${new Date().getFullYear()}-01-01`).catch(() => {});
-    } else if (dateFilterType === 'all') {
-      void loadOlderClosings().catch(() => {});
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dateFilterType]);
   const { language, tr } = useLanguage();
   const effectivePerms = resolveEffectivePermissions(userProfile);
   const canExport = effectivePerms.canExportReports;
@@ -88,6 +76,41 @@ export const FinancialReports: React.FC = () => {
   const [selectedBranchId, setSelectedBranchId] = useState<string>('all');
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string>('all');
   const [selectedPeriod, setSelectedPeriod] = useState<string>('all');
+
+  // Quota guard: the live listener keeps a recent 30-day window; older
+  // history loads only when the chosen filter can reach beyond it.
+  // A custom range must load from its start date too — otherwise a range
+  // starting before the window (e.g. 1 Dec picked on 1 Jan) silently
+  // exported without its first days.
+  const [dateFilterType, setDateFilterType] = useState<'today' | 'week' | 'month' | 'year' | 'all' | 'custom'>('month');
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState(false);
+  const [historyRetry, setHistoryRetry] = useState(0);
+  React.useEffect(() => {
+    const neededFrom =
+      dateFilterType === 'year'
+        ? `${new Date().getFullYear()}-01-01`
+        : dateFilterType === 'all'
+          ? ''
+          : dateFilterType === 'custom' && fromDate
+            ? fromDate
+            : null;
+    if (neededFrom === null) return;
+    let cancelled = false;
+    setHistoryLoading(true);
+    setHistoryError(false);
+    loadOlderClosings(neededFrom || undefined)
+      .catch(() => {
+        if (!cancelled) setHistoryError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setHistoryLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dateFilterType, fromDate, historyRetry]);
 
   const localDateStr = (d: Date) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -147,6 +170,26 @@ export const FinancialReports: React.FC = () => {
 
     return true;
   });
+
+  // Closings in the chosen range still awaiting approval: with the
+  // approved-only scope they are absent from the statement, so name the
+  // count and dates instead of leaving the gap unexplained.
+  const pendingInRange = closings.filter((c) => {
+    if (c.status !== 'pending_review') return false;
+    if (dateFilterType === 'today' && c.date !== todayStr) return false;
+    if (dateFilterType === 'week' && (c.date < oneWeekAgo || c.date > todayStr)) return false;
+    if (dateFilterType === 'month' && c.date < firstOfMonth) return false;
+    if (dateFilterType === 'year' && c.date < firstOfYear) return false;
+    if (dateFilterType === 'custom') {
+      if (fromDate && c.date < fromDate) return false;
+      if (toDate && c.date > toDate) return false;
+    }
+    if (selectedBranchId !== 'all' && c.branchId !== selectedBranchId) return false;
+    if (selectedEmployeeId !== 'all' && c.employeeId !== selectedEmployeeId) return false;
+    if (selectedPeriod !== 'all' && c.period !== selectedPeriod) return false;
+    return true;
+  });
+  const pendingDates = Array.from(new Set(pendingInRange.map((c) => c.date))).sort();
 
   const employeeFilterOptions = React.useMemo(() => {
     const map = new Map<string, { uid: string; label: string; isHistoricalOnly: boolean }>();
@@ -329,6 +372,7 @@ export const FinancialReports: React.FC = () => {
     p === 'morning' ? tr('صباحية', 'Morning', 'صبح') : tr('مسائية', 'Evening', 'شام');
 
   const handleExportCSV = () => {
+    if (historyLoading) return;
     exportClosingsToCSV(filtered, currency);
   };
 
@@ -352,6 +396,7 @@ export const FinancialReports: React.FC = () => {
   };
 
   const handlePrint = () => {
+    if (historyLoading) return;
     window.print();
   };
 
@@ -377,7 +422,7 @@ export const FinancialReports: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleRequestUnifiedExport}
-                    disabled={exportingXlsx || pendingUnifiedExport}
+                    disabled={exportingXlsx || pendingUnifiedExport || historyLoading}
                     className={`${BTN_SUCCESS} w-full sm:w-auto`}
                   >
                     <FileSpreadsheet className="w-4 h-4" />
@@ -389,7 +434,7 @@ export const FinancialReports: React.FC = () => {
                   </button>
                 )}
 
-                <button type="button" onClick={handleExportCSV} className={BTN_SECONDARY}>
+                <button type="button" onClick={handleExportCSV} disabled={historyLoading} className={BTN_SECONDARY}>
                   <Download className="w-4 h-4 text-[#0E7C5B] dark:text-[#6FD3AE]" />
                   <span>{tr('تصدير (CSV)', 'Export CSV', 'CSV ایکسپورٹ')}</span>
                 </button>
@@ -397,7 +442,7 @@ export const FinancialReports: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleExportXlsx}
-                  disabled={exportingXlsx}
+                  disabled={exportingXlsx || historyLoading}
                   className={BTN_SECONDARY}
                 >
                   <FileSpreadsheet className="w-4 h-4" />
@@ -408,7 +453,7 @@ export const FinancialReports: React.FC = () => {
                   </span>
                 </button>
 
-                <button type="button" onClick={handlePrint} className={BTN_PRIMARY}>
+                <button type="button" onClick={handlePrint} disabled={historyLoading} className={BTN_PRIMARY}>
                   <Printer className="w-4 h-4" />
                   <span>{tr('طباعة التقرير / PDF', 'Print / PDF', 'پرنٹ / PDF')}</span>
                 </button>
@@ -425,6 +470,43 @@ export const FinancialReports: React.FC = () => {
           }
         />
       </div>
+
+      {historyLoading && (
+        <div className="no-print px-4 py-3 rounded-xl text-xs font-bold bg-[#ECFDF5] dark:bg-[#053F30] text-[#064E3B] dark:text-slate-200 border border-[#CDEBDD] dark:border-[#1F5C46]">
+          {tr(
+            'جارٍ تحميل إقفالات الفترة كاملة... انتظر قبل التصدير حتى لا يخرج الكشف ناقصًا.',
+            'Loading the full period closings... wait before exporting so the statement is not incomplete.',
+            'مکمل مدت کی کلوزنگز لوڈ ہو رہی ہیں... ایکسپورٹ سے پہلے انتظار کریں۔'
+          )}
+        </div>
+      )}
+      {historyError && !historyLoading && (
+        <div className="no-print flex flex-wrap items-center justify-between gap-2 px-4 py-3 rounded-xl text-xs font-bold bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-200 border border-red-200 dark:border-red-800">
+          <span>
+            {tr(
+              'تعذر تحميل إقفالات الفترة كاملة، فقد يكون الكشف ناقصًا. لا تصدّره الآن.',
+              'Could not load the full period closings; the statement may be incomplete. Do not export it now.',
+              'مکمل مدت کی کلوزنگز لوڈ نہیں ہو سکیں؛ بیان نامکمل ہو سکتا ہے۔'
+            )}
+          </span>
+          <button
+            type="button"
+            onClick={() => setHistoryRetry((n) => n + 1)}
+            className="px-3 py-1.5 rounded-xl bg-red-600 text-white"
+          >
+            {tr('إعادة المحاولة', 'Retry', 'دوبارہ کوشش')}
+          </button>
+        </div>
+      )}
+      {statusScope === 'approved' && pendingInRange.length > 0 && (
+        <div className="no-print px-4 py-3 rounded-xl text-xs font-bold bg-amber-50 dark:bg-amber-950 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800">
+          {tr(
+            `تنبيه: ${pendingInRange.length} إقفال بانتظار الاعتماد داخل هذه الفترة (${pendingDates.join('، ')})، وهي غير داخلة في هذا الكشف حتى تُعتمد.`,
+            `Note: ${pendingInRange.length} closing(s) in this period (${pendingDates.join(', ')}) await approval and are not in this statement until approved.`,
+            `نوٹ: اس مدت میں ${pendingInRange.length} کلوزنگز منظوری کے منتظر ہیں اور بیان میں شامل نہیں۔`
+          )}
+        </div>
+      )}
 
       {/* Report Mode Toggle (manager only for the unified view) */}
       {isManager && (
