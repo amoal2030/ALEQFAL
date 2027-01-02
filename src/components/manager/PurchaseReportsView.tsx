@@ -428,8 +428,8 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
       setArchiveFeedback({
         type: 'success',
         message: tr(
-          `تمت أرشفة فاتورة المشتريات في Google Drive بنجاح (${saved.driveExcelFileName || ''}).`,
-          `Purchase invoice archived to Google Drive successfully (${saved.driveExcelFileName || ''}).`,
+          `تمت أرشفة فاتورة المشتريات في Google Drive والتحقق منها (${saved.driveExcelFileName || ''}) وحُذفت أصنافها من القاعدة تلقائيًا وبقي الملخص.`,
+          `Purchase invoice archived and verified in Google Drive (${saved.driveExcelFileName || ''}); items purged automatically, summary remains.`,
           'خریداری انوائس Google Drive میں کامیابی سے آرکائیو ہو گئی۔'
         ),
       });
@@ -467,8 +467,8 @@ export const PurchaseReportsView: React.FC<PurchaseReportsViewProps> = ({ naviga
         setArchiveFeedback({
           type: 'success',
           message: tr(
-            `تمت أرشفة (${result.succeeded.length}) فاتورة مشتريات بنجاح في Google Drive.`,
-            `Successfully archived (${result.succeeded.length}) purchase invoice(s) to Google Drive.`,
+            `تمت أرشفة (${result.succeeded.length}) فاتورة مشتريات في Google Drive وحُذفت تفاصيلها تلقائيًا وبقيت الملخصات.`,
+            `Successfully archived (${result.succeeded.length}) purchase invoice(s) to Google Drive; details purged automatically, summaries remain.`,
             `(${result.succeeded.length}) خریداری انوائسز کامیابی سے آرکائیو ہو گئیں۔`
           ),
         });

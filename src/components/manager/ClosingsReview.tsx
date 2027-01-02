@@ -247,8 +247,8 @@ export const ClosingsReview: React.FC = () => {
       setArchiveFeedback({
         type: 'success',
         message: tr(
-          `تم إنشاء ورفع والتحقق من ملف Excel (${saved.driveExcelFileName}) — الإصدار v${saved.driveRevision}.`,
-          `Excel file (${saved.driveExcelFileName}) created, uploaded, and verified — revision v${saved.driveRevision}.`,
+          `تم إنشاء ورفع والتحقق من ملف Excel (${saved.driveExcelFileName}) — الإصدار v${saved.driveRevision}، وحُذفت تفاصيل الإقفال من القاعدة تلقائيًا وبقي الملخص.`,
+          `Excel file (${saved.driveExcelFileName}) created, uploaded, and verified — revision v${saved.driveRevision}; closing details were purged automatically, summary remains.`,
           `Excel فائل (${saved.driveExcelFileName}) تیار، اپ لوڈ اور تصدیق ہو گئی — ورژن v${saved.driveRevision}۔`
         ),
       });
@@ -293,8 +293,8 @@ export const ClosingsReview: React.FC = () => {
         setArchiveFeedback({
           type: 'success',
           message: tr(
-            `تمت أرشفة والتحقق من (${result.succeeded.length}) ملف Excel بنجاح في Google Drive.`,
-            `Successfully archived and verified (${result.succeeded.length}) Excel file(s) in Google Drive.`,
+            `تمت أرشفة والتحقق من (${result.succeeded.length}) ملف Excel في Google Drive وحُذفت تفاصيلها تلقائيًا وبقيت الملخصات.`,
+            `Successfully archived and verified (${result.succeeded.length}) Excel file(s) in Google Drive; details purged automatically, summaries remain.`,
             `Google Drive میں (${result.succeeded.length}) Excel فائلیں کامیابی سے آرکائیو اور تصدیق ہو گئیں۔`
           ),
         });

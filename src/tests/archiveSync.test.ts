@@ -362,3 +362,17 @@ test('archived closing Excel parses back and matches before purge', async () => 
     false
   );
 });
+
+
+test('auto purge after archival is wired with recursion guard', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const src = await readFile(new URL('../context/AuthContext.tsx', import.meta.url), 'utf8');
+  // Both archive paths (fresh + already-archived) auto-purge closings and purchases.
+  assert.equal(src.match(/autoPurgeClosingAfterArchive\(closing,/g)?.length, 2);
+  assert.equal(src.match(/autoPurgePurchaseAfterArchive\(purchase,/g)?.length, 2);
+  // Purge-repair re-archival must not recurse into auto purge.
+  assert.equal(src.match(/skipAutoPurge: true/g)?.length, 2);
+  // Already-purged is success, other purge failures surface after archival.
+  assert.match(src, /تعذر حذف تفاصيله تلقائيًا/);
+  assert.match(src, /تعذر حذف تفاصيلها تلقائيًا/);
+});

@@ -3893,6 +3893,59 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   /**
+   * Owner decision 2027-01-02: details are deleted automatically right
+   * after archival, once the Drive copy is verified by the purge gate
+   * itself (download back + hash + match). No manual «حذف تفاصيل الكل»
+   * press for newly archived records; the banner remains only for the
+   * pre-existing backlog. A purge failure is surfaced (archival itself
+   * already succeeded and a retry re-runs the purge idempotently),
+   * except the already-purged case, which is success.
+   */
+  const autoPurgeClosingAfterArchive = async (
+    closing: ShiftClosing,
+    archive: ClosingArchiveRecord,
+    branch?: Branch
+  ): Promise<void> => {
+    if (userProfile?.role !== 'manager') return;
+    if (closing.detailsPurgedAt || presentClosingDetailFields(closing).length === 0) return;
+    try {
+      await purgeArchivedClosingDetails(closing.id, {
+        knownClosing: closing,
+        knownArchive: archive,
+        knownBranch: branch,
+      });
+    } catch (err: any) {
+      if (String(err?.message || '').includes('لا توجد تفاصيل')) return;
+      throw new Error(
+        `أُرشف الإقفال في Google Drive وتُحقق منه، لكن تعذر حذف تفاصيله تلقائيًا: ${err?.message || err}`
+      );
+    }
+  };
+
+  const autoPurgePurchaseAfterArchive = async (
+    purchase: Purchase,
+    archive: PurchaseArchiveRecord,
+    branch?: Branch,
+    knownItems?: PurchaseLineItem[]
+  ): Promise<void> => {
+    if (userProfile?.role !== 'manager') return;
+    if (Array.isArray(purchase.items) && purchase.items.length === 0 && !knownItems?.length) return;
+    try {
+      await purgeArchivedPurchaseDetails(purchase.id, {
+        knownPurchase: purchase,
+        knownArchive: archive,
+        knownBranch: branch,
+        knownItems,
+      });
+    } catch (err: any) {
+      if (String(err?.message || '').includes('لا توجد أصناف')) return;
+      throw new Error(
+        `أُرشفت الفاتورة في Google Drive وتُحقق منها، لكن تعذر حذف تفاصيلها تلقائيًا: ${err?.message || err}`
+      );
+    }
+  };
+
+  /**
    * Manager-only real Excel (.xlsx) archival to Google Drive with deduplication,
    * version chain preservation, and mandatory read-back verification prior to marking 'archived'.
    */
@@ -3901,6 +3954,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     options?: {
       interactiveAuthIfNeeded?: boolean;
       forceReArchive?: boolean;
+      skipAutoPurge?: boolean;
     } & ClosingArchiveKnownData
   ): Promise<ClosingArchiveRecord> => {
     const interactiveAuthIfNeeded = options?.interactiveAuthIfNeeded ?? true;
@@ -4020,6 +4074,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       prevArchive.archiveStatus === 'archived' &&
       (!closing.correctedAt || prevArchive.sourceCorrectionAt === closing.correctedAt)
     ) {
+      if (!options?.skipAutoPurge) {
+        await autoPurgeClosingAfterArchive(closing, prevArchive, branch);
+      }
       return prevArchive;
     }
 
@@ -4233,6 +4290,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
       }
 
+      if (!options?.skipAutoPurge) {
+        await autoPurgeClosingAfterArchive(closing, savedRecord, branch);
+      }
       return savedRecord;
     } catch (err: any) {
       if (!isOAuthCancellationOrConfigError(err) && activeOrgIdRef.current === targetOrgId) {
@@ -4541,6 +4601,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const saved = await archiveClosingToDrive(closingId, {
         interactiveAuthIfNeeded: true,
         forceReArchive: true,
+        skipAutoPurge: true,
         knownClosing: closing,
         knownArchive: archive,
         knownBranch:
@@ -4590,6 +4651,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     options?: {
       interactiveAuthIfNeeded?: boolean;
       forceReArchive?: boolean;
+      skipAutoPurge?: boolean;
     } & PurchaseArchiveKnownData
   ): Promise<PurchaseArchiveRecord> => {
     const interactiveAuthIfNeeded = options?.interactiveAuthIfNeeded ?? true;
@@ -4703,6 +4765,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       normalizeToIsoTimestamp(prevArchive.sourceUpdatedAt) ===
         normalizeToIsoTimestamp(purchase.updatedAt)
     ) {
+      if (!options?.skipAutoPurge) {
+        await autoPurgePurchaseAfterArchive(purchase, prevArchive, branch, options?.knownItems);
+      }
       return prevArchive;
     }
 
@@ -4880,6 +4945,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
       }
 
+      if (!options?.skipAutoPurge) {
+        await autoPurgePurchaseAfterArchive(purchase, savedRecord, branch, items);
+      }
       return savedRecord;
     } catch (err: any) {
       if (!isOAuthCancellationOrConfigError(err) && activeOrgIdRef.current === targetOrgId) {
@@ -5152,6 +5220,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const saved = await archivePurchaseToDrive(purchaseId, {
         interactiveAuthIfNeeded: true,
         forceReArchive: true,
+        skipAutoPurge: true,
         knownPurchase: purchase,
         knownArchive: archive,
         knownItems: originalItems,
